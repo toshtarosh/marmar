@@ -22,7 +22,7 @@ function Hero({ s }: { s: Section }) {
     <section className="px-4 pt-4">
       <div className="relative overflow-hidden rounded-[32px] shadow-soft ring-1 ring-marble-200">
         <div className="relative aspect-[4/5]">
-          {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Placeholder className="absolute inset-0" />}
+          {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Placeholder className="absolute inset-0 !pb-24" label={String(new Date().getFullYear() - since)} />}
           <div className="absolute inset-0 bg-gradient-to-t from-marble-50 via-marble-50/30 to-transparent" />
           <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-jade-700 shadow-soft backdrop-blur">
             <Sparkles size={13} className="text-gold-500" />{since} {t('app.since')}
@@ -32,8 +32,8 @@ function Hero({ s }: { s: Section }) {
           <h1 className="animate-fade-up font-display text-[40px] font-semibold leading-[1.02] text-ink-900">{b.title}</h1>
           {b.subtitle && <p className="mt-3 animate-fade-up text-[15px] leading-relaxed text-ink-600" style={{ animationDelay: '120ms' }}>{b.subtitle}</p>}
           <div className="mt-6 flex animate-fade-up gap-2.5" style={{ animationDelay: '220ms' }}>
-            {b.btn1 && <SmartLink to={s.content.btn1_link || '/ariza'} className="ap-btn-gold flex-1">{b.btn1}</SmartLink>}
-            {b.btn2 && <SmartLink to={s.content.btn2_link || '/ishlar'} className="ap-btn-ghost flex-1">{b.btn2}</SmartLink>}
+            {b.btn1 && <SmartLink to={s.content.btn1_link || '/ariza'} className="ap-btn-gold flex-[1.2] whitespace-nowrap !px-3">{b.btn1}</SmartLink>}
+            {b.btn2 && <SmartLink to={s.content.btn2_link || '/ishlar'} className="ap-btn-ghost flex-1 whitespace-nowrap !px-3">{b.btn2}</SmartLink>}
           </div>
         </div>
       </div>

@@ -44,6 +44,7 @@ index.html                                  ichki dastur (+ "Sayt" bo'limi)
 |---|---|
 | Ommaviy sayt | https://toshtarosh.github.io/marmar/sayt/ |
 | Admin panel | https://toshtarosh.github.io/marmar/sayt/admin |
+| **Mobil ilova (PWA)** | https://toshtarosh.github.io/marmar/sayt/ilova/ |
 | Ichki dastur (avvalgidek) | https://toshtarosh.github.io/marmar/ |
 
 `site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni yig'ib, `sayt/` papkasiga joylaydi. Qo'lda hech narsa qilinmaydi.
@@ -74,6 +75,14 @@ $$);
 
 ### Ichki dastur
 `main` branchdagi `index.html` da admin va sotuvchilar uchun **"Sayt"** bo'limi bor: arizalar, holatni o'zgartirish, **"Savdoga aylantirish"**. Token mavjud `_me()` orqali tekshiriladi; faqat `admin` va `seller` rollari kiradi (bazada tekshiriladi); tarixga xodim ismi bazadan yoziladi.
+
+## Mobil ilova (PWA)
+- Uslub: oq marmar · oltin · zumrad. Ochilishda “12 yillik mehnat” hisoblagichi.
+- Ekranlar: Asosiy, Katalog, Mahsulot, Ishlar, **12 yil tarixi**, Ariza (pastki menyu).
+- O'rnatish: iPhone — Safari → *Ulashish* → *Bosh ekranga qo'shish*; Android — Chrome'da *O'rnatish* taklifi chiqadi.
+- Internet yo'qda ham oxirgi saqlangan ma'lumotlar bilan ochiladi (service worker).
+- Boshqaruv: Admin → **Sayt kontenti → Ilova**: bosh ekran (va tashkil topgan yil), raqamlar, hikoya va iqtibos, tarix voqealari (yil, turi: yutuq / sinov / mukofot, rasm). Mahsulot, galereya, telefon va manzil sayt bilan umumiy. Ilova matnlari: **Barcha matnlar → Ilova**.
+- Do'konlar (App Store / Google Play): hisoblar ochilgach shu ilova Capacitor orqali o'raladi — dizayn va kod o'zgarmaydi.
 
 ## Tekshirish ro'yxati
 - [ ] `marmar.uz` ochiladi, til O'z/Ру almashadi.
