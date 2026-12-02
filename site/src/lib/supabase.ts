@@ -42,5 +42,9 @@ export function errMsg(e: unknown): string {
   return m || 'Xatolik yuz berdi';
 }
 
+/** Sayt joylashgan yo'l, masalan "/" yoki "/marmar/sayt/" */
+export const BASE: string = import.meta.env.BASE_URL || '/';
+export const SUPABASE_URL = url;
+
 export const MEDIA_BUCKET = 'site-media';
 export const ORDER_BUCKET = 'order-uploads';

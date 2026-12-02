@@ -45,11 +45,12 @@ Deno.serve(async (req) => {
   if (!ua || BOT.test(ua)) return new Response(null, { status: 204, headers: cors });
 
   let b: Record<string, unknown> = {};
-  try { b = await req.json(); } catch { /* bo'sh */ }
+  try { b = JSON.parse(await req.text()); } catch { /* bo'sh */ }
   if (!UUID.test(String(b.visitor_id || '')) || !UUID.test(String(b.session_id || ''))) {
     return new Response('id', { status: 400, headers: cors });
   }
-  const country = (req.headers.get('x-geo-country') || req.headers.get('cf-ipcountry') || '').toUpperCase().slice(0, 2);
+  // 1) Vercel IP-geo sarlavhasi, 2) Cloudflare, 3) brauzer vaqt mintaqasi bo'yicha taxmin
+  const country = (req.headers.get('x-geo-country') || req.headers.get('cf-ipcountry') || String(b.tz_country || '')).toUpperCase().slice(0, 2);
   let city = req.headers.get('x-geo-city') || '';
   try { city = decodeURIComponent(city); } catch { /* */ }
 

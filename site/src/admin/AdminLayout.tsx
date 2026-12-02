@@ -4,7 +4,7 @@ import {
   BarChart3, Bell, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LogOut, Menu, Package, Settings,
   ShieldCheck, ShoppingBag, Users as UsersIcon, X,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { BASE, supabase } from '../lib/supabase';
 import { cls, dateTime } from '../lib/format';
 import { ROLE_LABEL, type Perm } from '../lib/types';
 import { useAdmin } from './auth';
@@ -74,7 +74,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         toast(`Yangi buyurtma №${o.no} — ${o.name}`);
         if (settingsSound) beep();
         if (settingsBrowser && 'Notification' in window && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
-          try { new Notification('MARMAR: yangi buyurtma', { body: `№${o.no} — ${o.name}`, icon: '/favicon.png' }); } catch { /* */ }
+          try { new Notification('MARMAR: yangi buyurtma', { body: `№${o.no} — ${o.name}`, icon: BASE + 'favicon.png' }); } catch { /* */ }
         }
         window.dispatchEvent(new CustomEvent('marmar:new-order'));
       })
@@ -104,7 +104,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <div className="border-t border-white/10 p-3">
-        <a href="/" target="_blank" rel="noopener" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"><ExternalLink size={16} />Saytni ochish</a>
+        <a href={BASE} target="_blank" rel="noopener" className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5 hover:text-white"><ExternalLink size={16} />Saytni ochish</a>
         <div className="mt-2 rounded-lg bg-white/5 p-3">
           <div className="truncate text-sm font-semibold text-white">{admin?.full_name || admin?.email}</div>
           <div className="text-xs text-white/50">{admin ? ROLE_LABEL[admin.role] : ''}</div>

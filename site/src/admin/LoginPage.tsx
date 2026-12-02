@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
-import { errMsg, supabase } from '../lib/supabase';
+import { BASE, errMsg, supabase } from '../lib/supabase';
 import { useAdmin } from './auth';
 
 export default function LoginPage() {
@@ -99,7 +99,7 @@ export default function LoginPage() {
             </form>
           )}
         </div>
-        <a href="/" className="mt-5 block text-center text-xs text-white/40 hover:text-white/70">← Saytga qaytish</a>
+        <a href={BASE} className="mt-5 block text-center text-xs text-white/40 hover:text-white/70">← Saytga qaytish</a>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, Pencil, Plus, Rocket, Search, Trash2, Undo2 } from 'lucide-react';
-import { errMsg, supabase } from '../lib/supabase';
+import { BASE, errMsg, supabase } from '../lib/supabase';
 import { cls, dateTime } from '../lib/format';
 import { DEFAULT_TEXTS } from '../lib/texts';
 import type { LocalizedBlock, Section, SectionContent, SectionType, SiteText } from '../lib/types';
@@ -93,7 +93,7 @@ export default function Content() {
     <div>
       <PageHeader title="Sayt kontenti" subtitle="O'zgarishlar avval qoralama sifatida saqlanadi. Ko'rib chiqing, keyin e'lon qiling."
         actions={<>
-          <a className="a-btn-o" href="/?preview=1" target="_blank" rel="noopener"><Eye size={16} />Preview</a>
+          <a className="a-btn-o" href={BASE + '?preview=1'} target="_blank" rel="noopener"><Eye size={16} />Preview</a>
           {draftCount > 0 && <button className="a-btn-o" onClick={discard}><Undo2 size={16} />Bekor qilish</button>}
           <button className="a-btn-gold" disabled={busy || draftCount === 0} onClick={publish}><Rocket size={16} />E'lon qilish{draftCount ? ` (${draftCount})` : ''}</button>
         </>} />

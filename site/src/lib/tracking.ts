@@ -1,3 +1,5 @@
+import { SUPABASE_URL } from './supabase';
+
 // Maxsus tashrif kuzatuvi. Shaxsni aniqlamaydi: faqat tasodifiy ID,
 // sahifa, manba va faol vaqt. Mamlakat serverda IP orqali aniqlanadi,
 // IP manzil esa saqlanmaydi.
@@ -94,14 +96,40 @@ export function detectSource(): string {
   } catch { return 'direct'; }
 }
 
+// Vercel'da /api/track (IP bo'yicha aniqroq mamlakat), boshqa hostingda to'g'ridan-to'g'ri Supabase funksiyasi
+const TRACK_URL = (import.meta.env.VITE_TRACK_URL as string | undefined) || `${SUPABASE_URL}/functions/v1/site-track`;
+
+// Brauzer vaqt mintaqasidan taxminiy mamlakat (IP ishlatilmaydi)
+const TZ_COUNTRY: Record<string, string> = {
+  'Asia/Tashkent': 'UZ', 'Asia/Samarkand': 'UZ', 'Asia/Almaty': 'KZ', 'Asia/Qyzylorda': 'KZ', 'Asia/Aqtobe': 'KZ',
+  'Asia/Aqtau': 'KZ', 'Asia/Oral': 'KZ', 'Asia/Atyrau': 'KZ', 'Asia/Qostanay': 'KZ', 'Asia/Bishkek': 'KG', 'Asia/Dushanbe': 'TJ',
+  'Asia/Ashgabat': 'TM', 'Asia/Kabul': 'AF', 'Asia/Baku': 'AZ', 'Asia/Tbilisi': 'GE', 'Asia/Yerevan': 'AM',
+  'Europe/Moscow': 'RU', 'Europe/Samara': 'RU', 'Europe/Volgograd': 'RU', 'Europe/Kaliningrad': 'RU', 'Europe/Saratov': 'RU',
+  'Europe/Ulyanovsk': 'RU', 'Europe/Astrakhan': 'RU', 'Europe/Kirov': 'RU', 'Asia/Yekaterinburg': 'RU', 'Asia/Omsk': 'RU',
+  'Asia/Novosibirsk': 'RU', 'Asia/Barnaul': 'RU', 'Asia/Tomsk': 'RU', 'Asia/Novokuznetsk': 'RU', 'Asia/Krasnoyarsk': 'RU',
+  'Asia/Irkutsk': 'RU', 'Asia/Chita': 'RU', 'Asia/Yakutsk': 'RU', 'Asia/Vladivostok': 'RU', 'Asia/Magadan': 'RU',
+  'Asia/Sakhalin': 'RU', 'Asia/Kamchatka': 'RU', 'Europe/Istanbul': 'TR', 'Asia/Seoul': 'KR', 'Asia/Dubai': 'AE',
+  'Asia/Riyadh': 'SA', 'Asia/Kolkata': 'IN', 'Asia/Shanghai': 'CN', 'Asia/Urumqi': 'CN', 'Asia/Tokyo': 'JP',
+  'Europe/Berlin': 'DE', 'Europe/London': 'GB', 'Europe/Paris': 'FR', 'Europe/Rome': 'IT', 'Europe/Madrid': 'ES',
+  'Europe/Warsaw': 'PL', 'Europe/Prague': 'CZ', 'Europe/Kyiv': 'UA', 'Europe/Kiev': 'UA', 'Europe/Minsk': 'BY',
+  'Europe/Vilnius': 'LT', 'Europe/Riga': 'LV', 'Europe/Tallinn': 'EE', 'Europe/Amsterdam': 'NL', 'Europe/Vienna': 'AT',
+  'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Phoenix': 'US',
+  'America/Los_Angeles': 'US', 'America/Anchorage': 'US', 'America/Detroit': 'US', 'Pacific/Honolulu': 'US',
+  'America/Toronto': 'CA', 'America/Vancouver': 'CA', 'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU',
+};
+function tzCountry(): string | null {
+  try { return TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || null; } catch { return null; }
+}
+
 function send(body: Record<string, unknown>, beacon = false) {
-  const json = JSON.stringify(body);
+  // text/plain — CORS preflight talab qilmaydi
+  const json = JSON.stringify({ ...body, tz_country: tzCountry() });
   try {
     if (beacon && navigator.sendBeacon) {
-      navigator.sendBeacon('/api/track', new Blob([json], { type: 'application/json' }));
+      navigator.sendBeacon(TRACK_URL, new Blob([json], { type: 'text/plain' }));
       return;
     }
-    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: json, keepalive: true }).catch(() => {});
+    fetch(TRACK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: json, keepalive: true }).catch(() => {});
   } catch { /* */ }
 }
 
