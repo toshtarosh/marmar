@@ -11,16 +11,19 @@ const PERM_LABEL: Record<string, string> = {
   settings: 'Sozlamalar', users: 'Administratorlar', audit: 'Audit log',
 };
 
+// Supabase Edge Function `admin-users` (service key faqat Supabase ichida)
 async function api(body: unknown) {
-  const { data } = await supabase.auth.getSession();
-  const r = await fetch('/api/admin-users', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Server xatosi');
-  return j;
+  const { data, error } = await supabase.functions.invoke('admin-users', { body });
+  if (error) {
+    let code = 'Server xatosi';
+    try {
+      const ctx = (error as { context?: Response }).context;
+      const j = ctx ? await ctx.json() : null;
+      if (j?.error) code = j.error;
+    } catch { /* */ }
+    throw new Error(code);
+  }
+  return data;
 }
 
 export default function Users() {

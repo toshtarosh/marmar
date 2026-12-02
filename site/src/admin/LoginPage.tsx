@@ -39,24 +39,22 @@ export default function LoginPage() {
     if (password.length < 8) return setErr("Parol kamida 8 belgidan iborat bo'lsin");
     setBusy(true);
     try {
-      let s = (await supabase.auth.getSession()).data.session;
-      if (!s) {
-        const r = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name } } });
-        if (r.error) {
-          // foydalanuvchi allaqachon bor bo'lsa — kirib ko'ramiz
-          const l = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-          if (l.error) throw r.error;
-          s = l.data.session;
-        } else {
-          s = r.data.session;
+      const s = (await supabase.auth.getSession()).data.session;
+      if (s) {
+        // allaqachon kirgan foydalanuvchi — o'zini bosh admin qiladi
+        const { error } = await supabase.rpc('site_claim_first_admin', { p_name: name.trim() });
+        if (error) throw error;
+      } else {
+        // email xatisiz, tasdiqlangan hisob server tomonida yaratiladi
+        const { error } = await supabase.functions.invoke('first-admin', { body: { email: email.trim(), password, full_name: name.trim() } });
+        if (error) {
+          let code = errMsg(error);
+          try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) code = errMsg(j.error); } catch { /* */ }
+          throw new Error(code);
         }
+        const l = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (l.error) throw l.error;
       }
-      if (!s) {
-        setInfo("Emailingizga tasdiqlash xati yuborildi. Tasdiqlab, shu sahifaga qaytib kiring. (Yoki Supabase → Authentication → Users → Add user orqali foydalanuvchi yarating.)");
-        return;
-      }
-      const { error } = await supabase.rpc('site_claim_first_admin', { p_name: name.trim() });
-      if (error) throw error;
       await supabase.rpc('site_log_login');
       await refresh();
     } catch (e2) {

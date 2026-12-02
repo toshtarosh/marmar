@@ -1,7 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || '';
-const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || '';
+// Ochiq (public) qiymatlar — brauzerda ko'rinishi normal, ma'lumotlar RLS bilan himoyalangan.
+// Vercel'da VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY berilsa, o'shalar ishlatiladi.
+const DEFAULT_URL = 'https://mjhthzxdctpdpsgpkawe.supabase.co';
+const DEFAULT_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaHRoenhkY3RwZHBzZ3BrYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjY4NDksImV4cCI6MjExMTIwMjg0OX0.zuY9RbtedvncYzkMifvys-rxNH0USJVz5w2txlaij5Q';
+
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL;
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_ANON;
 
 export const supabaseConfigured = Boolean(url && key);
 
@@ -25,7 +30,8 @@ const ERRORS: Record<string, string> = {
   BAD_EMAIL: "Email noto'g'ri",
   BAD_ROLE: "Rol noto'g'ri",
   SELF: "O'zingizni o'chira olmaysiz",
-  SERVER_NOT_CONFIGURED: 'Server sozlanmagan (SUPABASE_SERVICE_ROLE_KEY)',
+  DB_ERROR: 'Bazaga yozib bo\'lmadi',
+  AUTH_ERROR: 'Foydalanuvchini yaratib bo\'lmadi',
   'Invalid login credentials': "Email yoki parol noto'g'ri",
 };
 
