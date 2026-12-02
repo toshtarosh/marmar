@@ -1,4 +1,4 @@
-name: Saytni yig'ish (GitHub Pages /sayt)
+name: Saytni yig'ish (toshtarosh.uz)
 
 on:
   push:
@@ -30,16 +30,16 @@ jobs:
       - name: Yig'ish
         working-directory: site
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/sayt/
+          VITE_BASE: /
         run: npm run build
-      - name: sayt/ papkasiga joylash
+      - name: Domen ildiziga joylash (ichki dastur /ustaxona/ da qoladi)
         run: |
-          rm -rf sayt
-          cp -r site/dist sayt
+          rm -rf assets ilova index.html favicon.png
+          cp -r site/dist/. .
           touch .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A sayt .nojekyll
+          git add -A assets ilova index.html favicon.png .nojekyll
           if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
           git commit -m "sayt: avtomatik yig'ildi (${GITHUB_SHA::7})"
           git push

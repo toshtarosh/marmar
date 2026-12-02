@@ -39,20 +39,23 @@ index.html                                  ichki dastur (+ "Sayt" bo'limi)
 - Maxfiy (service role) kalit faqat Supabase ichida — Vercel'ga kerak emas.
 - Mijoz SMS-kabineti vaqtincha o'chirilgan (Eskiz ulanganda Sozlamalar'dan yoqiladi).
 
-### 1. Sayt manzillari (GitHub Pages — avtomatik)
+### 1. Manzillar (domen: toshtarosh.uz, GitHub Pages)
 | | Manzil |
 |---|---|
-| Ommaviy sayt | https://toshtarosh.github.io/marmar/sayt/ |
-| Admin panel | https://toshtarosh.github.io/marmar/sayt/admin |
-| **Mobil ilova (PWA)** | https://toshtarosh.github.io/marmar/sayt/ilova/ |
-| Ichki dastur (avvalgidek) | https://toshtarosh.github.io/marmar/ |
+| Ommaviy sayt | https://toshtarosh.uz/ |
+| Admin panel | https://toshtarosh.uz/admin |
+| **Mobil ilova (PWA)** | https://toshtarosh.uz/ilova/ |
+| Ichki dastur (xodimlar) | https://toshtarosh.uz/ustaxona/ |
 
-`site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni yig'ib, `sayt/` papkasiga joylaydi. Qo'lda hech narsa qilinmaydi.
+DNS (domen registratorida): `@` → A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; `www` → CNAME `toshtarosh.github.io`. Domen repodagi `CNAME` fayli orqali ulangan.
+Eski `toshtarosh.github.io/marmar/...` havolalari avtomatik yangi domenga o'tadi; xodimlarning `#c=` havolalari `/ustaxona/` ga yo'naltiriladi.
+
+`site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni yig'ib, domen ildiziga (`index.html`, `assets/`, `ilova/`) joylaydi. Ichki dastur `ustaxona/` papkasida. Qo'lda hech narsa qilinmaydi.
 
 *Muqobil:* Vercel'ga ham joylash mumkin (`vercel.json` tayyor, kalit kerak emas) — u holda mamlakat IP bo'yicha aniqroq aniqlanadi.
 
 ### 2. Bosh administrator
-`https://toshtarosh.github.io/marmar/sayt/admin` → **Bosh administratorni yaratish** → ism, email, parol (kamida 8 belgi). Email xati kelmaydi — hisob darhol tayyor. Bu oyna faqat birinchi marta ishlaydi, shuning uchun saytni joylagan zahoti bajaring.
+`https://toshtarosh.uz/admin` → **Bosh administratorni yaratish** → ism, email, parol (kamida 8 belgi). Email xati kelmaydi — hisob darhol tayyor. Bu oyna faqat birinchi marta ishlaydi, shuning uchun saytni joylagan zahoti bajaring.
 
 ### 3. Domen (MARMAR.uz)
 Domen ulanganda sayt `marmar.uz` ildizida ishlashi uchun build `VITE_BASE=/` bilan qilinadi (Vercel yoki alohida Pages repo). Bu bosqichni domen tayyor bo'lganda birga qilamiz.

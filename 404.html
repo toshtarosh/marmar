@@ -1,11 +1,17 @@
 <!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><title>MARMAR</title>
 <script>
-// GitHub Pages: /marmar/sayt/... ichidagi sahifalarni (masalan /admin) React ilovasiga yo'naltiramiz
+// GitHub Pages: React ilovalarining ichki sahifalarini (masalan /admin, /ilova/tarix) to'g'ri ochish
 (function () {
-  var l = window.location, m = l.pathname.match(/^(\/[^/]+\/sayt\/ilova)(\/.*)?$/) || l.pathname.match(/^(\/[^/]+\/sayt)(\/.*)?$/);
-  if (m) { l.replace(m[1] + '/?__p=' + encodeURIComponent((m[2] || '/') + l.search) + l.hash); }
+  var l = window.location, p = l.pathname;
+  if (/[?&]__p=/.test(l.search)) return;                       // qayta yo'naltirish halqasidan himoya
+  if (/^\/sayt(\/|$)/.test(p)) { l.replace(p.replace(/^\/sayt/, '') + l.search + l.hash); return; }   // eski havolalar
+  if (/^\/marmar(\/|$)/.test(p)) { l.replace(p.replace(/^\/marmar(\/sayt)?/, '') + l.search + l.hash); return; }
+  if (/^\/ustaxona(\/|$)/.test(p)) { l.replace('/ustaxona/' + l.hash); return; }
+  var m = p.match(/^(\/ilova)(\/.*)?$/);
+  if (m) { l.replace('/ilova/?__p=' + encodeURIComponent((m[2] || '/') + l.search) + l.hash); return; }
+  l.replace('/?__p=' + encodeURIComponent(p + l.search) + l.hash);
 })();
 </script>
 <style>body{font-family:system-ui;background:#0b0b0c;color:#ccc;display:grid;place-items:center;min-height:100vh;margin:0}</style>
-</head><body><p>Sahifa topilmadi · <a style="color:#c9a14e" href="./">MARMAR</a></p></body></html>
+</head><body><p>Sahifa topilmadi · <a style="color:#c9a14e" href="/">MARMAR</a></p></body></html>
