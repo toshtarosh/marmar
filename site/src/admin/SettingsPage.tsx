@@ -1,0 +1,147 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Plus, Save, Trash2 } from 'lucide-react';
+import { errMsg, supabase } from '../lib/supabase';
+import { mergeSettings } from '../lib/site';
+import type { Lang, SiteSettings } from '../lib/types';
+import { ImageField } from './media';
+import { Field, Loading, PageHeader, Toggle, useToast } from './ui';
+
+function Box({ title, children, desc }: { title: string; children: ReactNode; desc?: string }) {
+  return (
+    <div className="a-card">
+      <h3 className="font-bold">{title}</h3>
+      {desc && <p className="mt-0.5 text-xs text-slate-500">{desc}</p>}
+      <div className="mt-4 space-y-4">{children}</div>
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  const toast = useToast();
+  const [s, setS] = useState<SiteSettings | null>(null);
+  const [orig, setOrig] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.from('site_settings').select('value').eq('key', 'main').maybeSingle().then(({ data, error }) => {
+      if (error) toast(errMsg(error), 'err');
+      const v = mergeSettings((data?.value as Partial<SiteSettings>) || null);
+      setS(v); setOrig(JSON.stringify(v));
+    });
+  }, [toast]);
+
+  if (!s) return <Loading />;
+  const set = (v: Partial<SiteSettings>) => setS({ ...s, ...v });
+  const dirty = JSON.stringify(s) !== orig;
+
+  const save = async () => {
+    setBusy(true);
+    const clean: SiteSettings = {
+      ...s,
+      phones: s.phones.map((p) => p.trim()).filter(Boolean),
+      map_embed: (s.map_embed.match(/src="([^"]+)"/)?.[1] || s.map_embed).trim(),
+      languages: s.languages.length ? s.languages : ['uz'],
+      default_lang: s.languages.includes(s.default_lang) ? s.default_lang : (s.languages[0] || 'uz'),
+    };
+    const { error } = await supabase.from('site_settings').upsert({ key: 'main', value: clean });
+    setBusy(false);
+    if (error) return toast(errMsg(error), 'err');
+    setS(clean); setOrig(JSON.stringify(clean)); toast('Sozlamalar saqlandi va saytda qo\'llandi');
+  };
+
+  const toggleLang = (l: Lang, on: boolean) => set({ languages: on ? Array.from(new Set([...s.languages, l])) as Lang[] : s.languages.filter((x) => x !== l) });
+
+  return (
+    <div className="pb-20">
+      <PageHeader title="Sozlamalar" subtitle="Saqlangandan so'ng saytda darhol qo'llanadi"
+        actions={<button className="a-btn" disabled={!dirty || busy} onClick={save}><Save size={16} />Saqlash</button>} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Box title="Asosiy">
+          <Field label="Sayt nomi"><input className="a-input" value={s.site_name} onChange={(e) => set({ site_name: e.target.value })} /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ImageField label="Logotip" value={s.logo} onChange={(url) => set({ logo: url })} folder="logo" hint="Shaffof fonli PNG yoki SVG" />
+            <ImageField label="Favicon" value={s.favicon} onChange={(url) => set({ favicon: url })} folder="logo" aspect={1} hint="Kvadrat, 256×256" />
+          </div>
+          <div>
+            <div className="a-label">Sayt tillari</div>
+            <div className="flex gap-6">
+              <Toggle checked={s.languages.includes('uz')} onChange={(v) => toggleLang('uz', v)} label="O'zbekcha" />
+              <Toggle checked={s.languages.includes('ru')} onChange={(v) => toggleLang('ru', v)} label="Ruscha" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Standart til"><select className="a-input" value={s.default_lang} onChange={(e) => set({ default_lang: e.target.value as Lang })}><option value="uz">O'zbekcha</option><option value="ru">Ruscha</option></select></Field>
+            <Field label="Valyuta"><select className="a-input" value={s.currency} onChange={(e) => set({ currency: e.target.value })}><option value="UZS">So'm (UZS)</option><option value="USD">Dollar (USD)</option></select></Field>
+          </div>
+        </Box>
+
+        <Box title="Aloqa va manzil">
+          <div>
+            <div className="a-label">Telefon raqamlari</div>
+            <div className="space-y-2">
+              {s.phones.map((p, i) => (
+                <div key={i} className="flex gap-2">
+                  <input className="a-input" value={p} placeholder="+998 90 123 45 67" onChange={(e) => set({ phones: s.phones.map((x, j) => (j === i ? e.target.value : x)) })} />
+                  <button className="a-btn-danger !px-2.5" onClick={() => set({ phones: s.phones.filter((_, j) => j !== i) })} aria-label="O'chirish"><Trash2 size={15} /></button>
+                </div>
+              ))}
+              <button className="a-btn-o !py-1.5 text-xs" onClick={() => set({ phones: [...s.phones, '+998 '] })}><Plus size={14} />Raqam qo'shish</button>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Telegram" hint="@username yoki havola"><input className="a-input" value={s.telegram} onChange={(e) => set({ telegram: e.target.value })} /></Field>
+            <Field label="Instagram" hint="@username yoki havola"><input className="a-input" value={s.instagram} onChange={(e) => set({ instagram: e.target.value })} /></Field>
+            <Field label="Manzil (O'zbekcha)"><input className="a-input" value={s.address_uz} onChange={(e) => set({ address_uz: e.target.value })} /></Field>
+            <Field label="Manzil (Ruscha)"><input className="a-input" value={s.address_ru} onChange={(e) => set({ address_ru: e.target.value })} /></Field>
+            <Field label="Ish vaqti (O'zbekcha)"><textarea className="a-input" rows={2} value={s.hours_uz} placeholder="Du–Sh: 8:00–18:00" onChange={(e) => set({ hours_uz: e.target.value })} /></Field>
+            <Field label="Ish vaqti (Ruscha)"><textarea className="a-input" rows={2} value={s.hours_ru} placeholder="Пн–Сб: 8:00–18:00" onChange={(e) => set({ hours_ru: e.target.value })} /></Field>
+          </div>
+          <Field label="Xarita havolasi" hint="Google Maps yoki Yandex xaritada “Ulashish” havolasi"><input className="a-input" value={s.map_link} onChange={(e) => set({ map_link: e.target.value })} /></Field>
+          <Field label="Google Maps embed" hint="Google Maps → Ulashish → Xaritani joylashtirish → HTML kodni shu yerga qo'ying"><textarea className="a-input font-mono text-xs" rows={2} value={s.map_embed} onChange={(e) => set({ map_embed: e.target.value })} /></Field>
+        </Box>
+
+        <Box title="SEO" desc="Google qidiruvida ko'rinadigan sarlavha va tavsif">
+          <Field label="SEO title (O'zbekcha)"><input className="a-input" value={s.seo.title_uz} onChange={(e) => set({ seo: { ...s.seo, title_uz: e.target.value } })} /></Field>
+          <Field label="SEO title (Ruscha)"><input className="a-input" value={s.seo.title_ru} onChange={(e) => set({ seo: { ...s.seo, title_ru: e.target.value } })} /></Field>
+          <Field label="SEO description (O'zbekcha)"><textarea className="a-input" rows={2} value={s.seo.desc_uz} onChange={(e) => set({ seo: { ...s.seo, desc_uz: e.target.value } })} /></Field>
+          <Field label="SEO description (Ruscha)"><textarea className="a-input" rows={2} value={s.seo.desc_ru} onChange={(e) => set({ seo: { ...s.seo, desc_ru: e.target.value } })} /></Field>
+        </Box>
+
+        <Box title="Sayt holati">
+          <Toggle checked={s.maintenance} onChange={(v) => set({ maintenance: v })} label="Saytni vaqtincha to'xtatish (texnik ishlar)" />
+          {s.maintenance && <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Mijozlar faqat quyidagi xabarni ko'radi. Siz /?preview=1 orqali saytni ko'rishingiz mumkin.</p>}
+          <Field label="Xabar (O'zbekcha)"><textarea className="a-input" rows={2} value={s.maintenance_uz} onChange={(e) => set({ maintenance_uz: e.target.value })} /></Field>
+          <Field label="Xabar (Ruscha)"><textarea className="a-input" rows={2} value={s.maintenance_ru} onChange={(e) => set({ maintenance_ru: e.target.value })} /></Field>
+          <Toggle checked={s.sms_login} onChange={(v) => set({ sms_login: v })} label="Mijozlar SMS orqali ro'yxatdan o'tishi" />
+        </Box>
+
+        <Box title="Analitika">
+          <Toggle checked={s.analytics.enabled} onChange={(v) => set({ analytics: { ...s.analytics, enabled: v } })} label="Tashriflarni kuzatish" />
+          <Field label="Statistikani saqlash muddati (kun)" hint="Eski tashrif ma'lumotlari shu muddatdan keyin o'chiriladi (README: avtomatik tozalash)">
+            <input className="a-input" type="number" min={30} max={1825} value={s.analytics.retention_days} onChange={(e) => set({ analytics: { ...s.analytics, retention_days: Math.max(30, Number(e.target.value) || 365) } })} />
+          </Field>
+        </Box>
+
+        <Box title="Bildirishnomalar">
+          <Toggle checked={s.notifications.sound} onChange={(v) => set({ notifications: { ...s.notifications, sound: v } })} label="Yangi buyurtmada ovozli signal" />
+          <Toggle checked={s.notifications.browser} onChange={(v) => set({ notifications: { ...s.notifications, browser: v } })} label="Brauzer bildirishnomasi (panel yopiq tabda bo'lsa ham)" />
+        </Box>
+
+        <Box title="Cookie va maxfiylik">
+          <Toggle checked={s.privacy.cookie_banner} onChange={(v) => set({ privacy: { ...s.privacy, cookie_banner: v } })} label="Rozilik oynasini ko'rsatish" />
+          <Field label="Maxfiylik siyosati (O'zbekcha)"><textarea className="a-input" rows={5} value={s.privacy.policy_uz} onChange={(e) => set({ privacy: { ...s.privacy, policy_uz: e.target.value } })} /></Field>
+          <Field label="Maxfiylik siyosati (Ruscha)"><textarea className="a-input" rows={5} value={s.privacy.policy_ru} onChange={(e) => set({ privacy: { ...s.privacy, policy_ru: e.target.value } })} /></Field>
+        </Box>
+      </div>
+
+      {dirty && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:left-64">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-2">
+            <span className="text-sm text-slate-600">Saqlanmagan o'zgarishlar bor</span>
+            <button className="a-btn" disabled={busy} onClick={save}><Save size={16} />Saqlash</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

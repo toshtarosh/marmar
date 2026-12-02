@@ -1,0 +1,250 @@
+export type Lang = 'uz' | 'ru';
+
+export type AdminRole = 'super_admin' | 'content_manager' | 'order_manager' | 'analytics_viewer';
+export type Perm = 'content' | 'products' | 'orders' | 'analytics' | 'settings' | 'users' | 'audit';
+
+export const ROLE_PERMS: Record<AdminRole, Perm[]> = {
+  super_admin: ['content', 'products', 'orders', 'analytics', 'settings', 'users', 'audit'],
+  content_manager: ['content', 'products'],
+  order_manager: ['orders'],
+  analytics_viewer: ['analytics'],
+};
+
+export const ROLE_LABEL: Record<AdminRole, string> = {
+  super_admin: 'Super admin',
+  content_manager: 'Kontent menejer',
+  order_manager: 'Buyurtmalar menejeri',
+  analytics_viewer: 'Statistika kuzatuvchisi',
+};
+
+export interface AdminUser {
+  user_id: string;
+  email: string;
+  full_name: string;
+  role: AdminRole;
+  active: boolean;
+  created_at: string;
+}
+
+export interface SiteSettings {
+  site_name: string;
+  logo: string;
+  favicon: string;
+  phones: string[];
+  telegram: string;
+  instagram: string;
+  address_uz: string;
+  address_ru: string;
+  hours_uz: string;
+  hours_ru: string;
+  map_link: string;
+  map_embed: string;
+  languages: Lang[];
+  default_lang: Lang;
+  currency: string;
+  seo: { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
+  maintenance: boolean;
+  maintenance_uz: string;
+  maintenance_ru: string;
+  analytics: { enabled: boolean; retention_days: number };
+  notifications: { sound: boolean; browser: boolean };
+  privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
+  sms_login: boolean;
+}
+
+export const DEFAULT_SETTINGS: SiteSettings = {
+  site_name: 'MARMAR', logo: '', favicon: '', phones: [], telegram: '', instagram: '',
+  address_uz: '', address_ru: '', hours_uz: '', hours_ru: '', map_link: '', map_embed: '',
+  languages: ['uz', 'ru'], default_lang: 'uz', currency: 'UZS',
+  seo: { title_uz: 'MARMAR', title_ru: 'MARMAR', desc_uz: '', desc_ru: '' },
+  maintenance: false, maintenance_uz: '', maintenance_ru: '',
+  analytics: { enabled: true, retention_days: 365 },
+  notifications: { sound: true, browser: true },
+  privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
+  sms_login: true,
+};
+
+export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom';
+
+export interface LocalizedBlock {
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  btn1?: string;
+  btn2?: string;
+  steps?: { t: string; d: string }[];
+}
+
+export interface SectionContent {
+  uz?: LocalizedBlock;
+  ru?: LocalizedBlock;
+  image?: string;
+  image_mobile?: string;
+  btn1_link?: string;
+  btn2_link?: string;
+  show_map?: boolean;
+}
+
+export interface Section {
+  id: string;
+  key: string;
+  type: SectionType;
+  sort: number;
+  enabled: boolean;
+  content: SectionContent;
+  draft: SectionContent | null;
+  draft_sort: number | null;
+  draft_enabled: boolean | null;
+  updated_at: string;
+}
+
+export interface SiteText {
+  key: string;
+  grp: string;
+  uz: string;
+  ru: string;
+  uz_draft: string | null;
+  ru_draft: string | null;
+}
+
+export interface Category {
+  id: string;
+  slug: string;
+  name_uz: string;
+  name_ru: string;
+  sort: number;
+  visible: boolean;
+}
+
+export interface Product {
+  id: string;
+  category_id: string | null;
+  name_uz: string;
+  name_ru: string;
+  desc_uz: string;
+  desc_ru: string;
+  price: number | null;
+  images: string[];
+  visible: boolean;
+  featured: boolean;
+  sort: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Media {
+  id: string;
+  path: string;
+  url: string;
+  folder: string;
+  alt_uz: string;
+  alt_ru: string;
+  width: number | null;
+  height: number | null;
+  in_gallery: boolean;
+  sort: number;
+  created_at: string;
+}
+
+export type OrderStatus =
+  | 'new' | 'accepted' | 'contacted' | 'estimating' | 'production' | 'ready' | 'installed' | 'completed' | 'cancelled';
+
+export const ORDER_STATUSES: OrderStatus[] = [
+  'new', 'accepted', 'contacted', 'estimating', 'production', 'ready', 'installed', 'completed', 'cancelled',
+];
+
+export const STATUS_LABEL: Record<OrderStatus, { uz: string; ru: string }> = {
+  new: { uz: 'Yangi', ru: 'Новая' },
+  accepted: { uz: 'Qabul qilindi', ru: 'Принята' },
+  contacted: { uz: "Bog'lanildi", ru: 'Связались' },
+  estimating: { uz: 'Hisob-kitob qilinmoqda', ru: 'Расчёт стоимости' },
+  production: { uz: 'Ishlab chiqarishga yuborildi', ru: 'В производстве' },
+  ready: { uz: 'Tayyor', ru: 'Готово' },
+  installed: { uz: "O'rnatildi", ru: 'Установлено' },
+  completed: { uz: 'Yakunlandi', ru: 'Завершено' },
+  cancelled: { uz: 'Bekor qilindi', ru: 'Отменено' },
+};
+
+export interface Order {
+  id: string;
+  no: number;
+  name: string;
+  phone: string;
+  country: string | null;
+  product_id: string | null;
+  product_name: string;
+  comment: string;
+  attachments: string[];
+  source: string;
+  lang: Lang;
+  status: OrderStatus;
+  internal_sale: string | null;
+  admin_note: string;
+  session_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderHistory {
+  id: number;
+  order_id: string;
+  status_from: OrderStatus | null;
+  status_to: OrderStatus;
+  note: string;
+  by_name: string | null;
+  at: string;
+}
+
+export interface SessionRow {
+  id: string;
+  visitor_id: string;
+  started_at: string;
+  last_seen: string;
+  country: string | null;
+  city: string | null;
+  device: string | null;
+  os: string | null;
+  browser: string | null;
+  source: string;
+  referrer: string | null;
+  landing: string | null;
+  lang: string | null;
+  pages: number;
+  active_sec: number;
+  ordered: boolean;
+}
+
+export interface AuditRow {
+  id: number;
+  at: string;
+  user_id: string | null;
+  email: string | null;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  before: unknown;
+  after: unknown;
+}
+
+export interface Stats {
+  visitors_today: number;
+  visitors_total: number;
+  visitors: number;
+  sessions: number;
+  pageviews: number;
+  avg_active_sec: number;
+  converted: number;
+  orders_today: number;
+  orders_total: number;
+  orders: number;
+  orders_new: number;
+  orders_progress: number;
+  orders_done: number;
+  orders_cancelled: number;
+  devices: Record<string, number>;
+  countries: { country: string; sessions: number; orders: number }[];
+  sources: { source: string; sessions: number }[];
+  top_pages: { path: string; views: number }[];
+  top_products: { id: string; name: string; views: number; orders: number }[];
+  daily: { day: string; visitors: number; orders: number }[];
+}

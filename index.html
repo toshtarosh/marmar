@@ -167,10 +167,12 @@ const CATS=['Yodgorlik tosh','Plita','Gul tuvak','Panjara','Bordyur','Xizmat','B
 const IST={new:'Kutilmoqda',work:'Jarayonda',done:'Oʻrnatildi'};
 const DEF_TERMS=['Buyurtmachi yozuv matni, sanalar va rasmni shartnomani imzolashdan oldin tekshirib tasdiqlaydi. Tasdiqlangandan keyingi oʻzgartirishlar qoʻshimcha haq evaziga bajariladi.','Qoldiq summa yodgorlik oʻrnatilgan kuni toʻliq toʻlanadi.','Ob-havo sababli oʻrnatish sanasi tomonlar kelishuvi bilan koʻchirilishi mumkin.','Ishlab chiqarishga berilgan buyurtma uchun oldindan toʻlangan summa qaytarilmaydi.','Nizolar muzokara yoʻli bilan, kelishilmasa amaldagi qonunchilik asosida hal qilinadi.'].join('\n');
 const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',check:'<path d="M4 12l5 5L20 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',play:'<path d="M7 4l13 8-13 8z"/>',send:'<path d="M3 11l18-8-8 18-2-8z"/>'};
+I.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 const S={ready:false,online:true,hasUsers:undefined,netErr:'',busy:false,cache:{users:{},products:{},sales:{},meta:{}},meId:null,tab:null,view:null,draft:null,form:null,q:{sales:'',stock:'',pick:''},sf:'all',z:lsGet('marmar_z',1),notes:{},pay:{},pending:false};
 const COLS=['users','products','sales','meta'];
+S.site={list:[],nw:0,ok:false,err:''};
 const NOBUSY=new Set(['tab','back','zoom','fontSheet','stk','copyContract','copySms','copyEng','copyLink','backupCopy','sf','me','openSale','contract']);
 document.documentElement.style.setProperty('--z',S.z);
 
@@ -189,7 +191,7 @@ async function rpc(fn,args={}){
   if(!r.ok){const m=String((j&&(j.message||j.msg))||t||r.status);if(m==='AUTH'&&SES&&fn!=='login'){dropSession(true)}throw new Error(m)}
   return j}
 function startSession(r){SES={token:r.token,id:r.id};lsSet('marmar_ses',SES);S.meId=r.id;since=null}
-function dropSession(expired){SES=null;lsSet('marmar_ses',null);lsSet('marmar_cache',null);S.meId=null;since=null;S.view=null;S.tab=null;S.draft=null;COLS.forEach(c=>S.cache[c]={});if(S.hasUsers===undefined)S.hasUsers=true;render();if(expired)toast(ERR.AUTH)}
+function dropSession(expired){SES=null;lsSet('marmar_ses',null);lsSet('marmar_cache',null);S.meId=null;since=null;S.view=null;S.tab=null;S.draft=null;S.site={list:[],nw:0,ok:false,err:''};COLS.forEach(c=>S.cache[c]={});if(S.hasUsers===undefined)S.hasUsers=true;render();if(expired)toast(ERR.AUTH)}
 let since=null,pullP=null,again=false;
 function pull(){if(!SES)return Promise.resolve();if(pullP){again=true;return pullP}pullP=doPull().finally(()=>{pullP=null;if(again){again=false;pull()}});return pullP}
 async function doPull(){try{const full=since===null;const r=await rpc('pull',{p_token:SES.token,p_since:since});if(!SES)return;
@@ -205,6 +207,7 @@ async function init(){
   if(SES){S.meId=SES.id;const c=lsGet('marmar_cache',null);if(c&&c.cache&&c.id===SES.id){COLS.forEach(k=>S.cache[k]=c.cache[k]||{});S.ready=true;render()}await pull();if(!S.ready){S.ready=true;render()}}
   else{try{S.hasUsers=await rpc('has_users')}catch(e){S.hasUsers=null;S.netErr=errText(e.message)}S.ready=true;render()}
   setInterval(()=>{if(SES&&document.visibilityState==='visible')pull()},8000);
+  setTimeout(()=>siteLoad(),1500);setInterval(()=>{if(SES&&document.visibilityState==='visible')siteLoad()},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 }
 const isForm=()=>!me()||S.tab==='new'||(S.view&&['newsale','product','user','settings','me'].includes(S.view.t));
@@ -250,10 +253,10 @@ function loginV(){return `<div class="login">${STONE}<span class="logo">${esc(se
 function setupV(){return `<div class="login">${STONE}<span class="logo">MARMAR</span><p class="tag">Birinchi sozlash: admin hisobini yarating</p>
 <form id="sf"><div class="grp"><input id="sn" placeholder="Ismingiz" autocomplete="name" aria-label="Ismingiz"><input id="sl" placeholder="Login" autocapitalize="none" autocorrect="off" aria-label="Login"><input id="sp" type="password" placeholder="Parol (kamida 4 belgi)" autocomplete="new-password" aria-label="Parol"></div><button class="btn" type="submit">Admin hisobini yaratish</button></form></div>`}
 function offlineV(){return `<div class="login">${STONE}<span class="logo">MARMAR</span><p class="tag">${S.online===false?'Internet yoʻq yoki server javob bermayapti. Ulanish tiklanganda maʼlumotlar oʻzi yangilanadi.':'Maʼlumotlar yuklanmoqda…'}</p><button class="btn o" data-a="retry">Qayta urinish</button><button class="btn d" data-a="logout2">Chiqish</button></div>`}
-const TABS={admin:[['home','Bosh','home'],['sales','Savdo','cart'],['stock','Ombor','box'],['jobs','Ishlar','tool'],['more','Boshqa','more']],seller:[['new','Yangi savdo','plus'],['sales','Savdolarim','cart'],['stock','Ombor','box'],['jobs','Oʻrnatish','tool']],installer:[['jobs','Ishlarim','tool'],['done','Bajarilgan','check']],operator:[['design','Navbat','doc'],['ddone','Tayyor','check']]};
+const TABS={admin:[['home','Bosh','home'],['sales','Savdo','cart'],['site','Sayt','globe'],['stock','Ombor','box'],['jobs','Ishlar','tool'],['more','Boshqa','more']],seller:[['new','Yangi savdo','plus'],['sales','Savdolarim','cart'],['site','Sayt','globe'],['stock','Ombor','box'],['jobs','Oʻrnatish','tool']],installer:[['jobs','Ishlarim','tool'],['done','Bajarilgan','check']],operator:[['design','Navbat','doc'],['ddone','Tayyor','check']]};
 function topV(u){const ini=String(u.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();return `<header class="top"><button class="av" data-a="me" aria-label="Mening hisobim">${esc(ini)}</button><span class="logo">${esc(settings().company)}</span><button class="nb" data-a="fontSheet" aria-label="Harf oʻlchami">Aa</button></header>`}
 function tabsV(u){const dq=sales().filter(s=>needDesign(s)&&dst(s)!=='done').length;const open=sales().filter(s=>s.status!=='cancelled'&&s.install&&s.install.needed&&s.install.status!=='done'&&(u.role==='admin'||(u.role==='seller'?s.sellerId===u.id:s.install.installerId===u.id))).length;
-  return `<nav class="tabs">${TABS[u.role].map(([id,l,i])=>`<button class="${S.tab===id&&!S.view?'on':''}" data-a="tab" data-id="${id}">${ic(i)}${l}${id==='jobs'&&open?`<span class="badge">${open}</span>`:''}${id==='design'&&dq?`<span class="badge">${dq}</span>`:''}</button>`).join('')}</nav>`}
+  return `<nav class="tabs">${TABS[u.role].map(([id,l,i])=>`<button class="${S.tab===id&&!S.view?'on':''}" data-a="tab" data-id="${id}">${ic(i)}${l}${id==='jobs'&&open?`<span class="badge">${open}</span>`:''}${id==='design'&&dq?`<span class="badge">${dq}</span>`:''}${id==='site'&&S.site.nw?`<span class="badge">${S.site.nw}</span>`:''}</button>`).join('')}</nav>`}
 function render(){
   S.pending=false;const a=$('#app');document.body.classList.remove('in');
   if(!S.ready)return;
@@ -276,7 +279,7 @@ function body(u){
     if(v.t==='settings')return back+settingsV();
     if(v.t==='me')return back+meV(u);
   }
-  switch(S.tab){case 'home':return homeV(u);case 'new':return newSaleV();case 'sales':return salesV(u);case 'stock':return stockV(u);case 'jobs':return u.role==='installer'?myJobsV(u,false):jobsV(u);case 'done':return myJobsV(u,true);case 'more':return moreV();case 'design':return designV(u,false);case 'ddone':return designV(u,true)}
+  switch(S.tab){case 'home':return homeV(u);case 'new':return newSaleV();case 'sales':return salesV(u);case 'stock':return stockV(u);case 'jobs':return u.role==='installer'?myJobsV(u,false):jobsV(u);case 'done':return myJobsV(u,true);case 'site':return siteV(u);case 'more':return moreV();case 'design':return designV(u,false);case 'ddone':return designV(u,true)}
   return '';
 }
 const stat=(l,v,c='')=>`<div class="stat"><span>${l}</span><b class="${c}">${v}</b></div>`;
@@ -321,6 +324,22 @@ function productFormV(){const f=S.form;return `<h1 class="h1">${f.id?'Mahsulotni
   <div class="g2">${M('Ombordagi soni','form.stock',f.stock)}${M('Ogohlantirish chegarasi','form.minStock',f.minStock)}</div>
   <p class="mute sm">“Xizmat” turidagi mahsulot (portret oʻyish, yozuv va h.k.) ombordan ayirilmaydi.</p></div>
   <button class="btn" data-a="saveProd">${ic('check')} Saqlash</button>${f.id?`<button class="btn d" data-a="delProd">${ic('trash')} Oʻchirish</button>`:''}`}
+
+/* --- saytdan buyurtmalar (MARMAR.uz) --- */
+const SST={new:'Yangi',accepted:'Qabul qilindi',contacted:'Bogʻlanildi',estimating:'Hisob-kitob',production:'Ishlab chiqarishda',ready:'Tayyor',installed:'Oʻrnatildi',completed:'Yakunlandi',cancelled:'Bekor qilindi'};
+let siteP=null;
+function siteLoad(){const u=me();if(!SES||!u||!['admin','seller'].includes(u.role))return Promise.resolve();if(siteP)return siteP;
+  siteP=rpc('site_internal_orders',{p_token:SES.token}).then(r=>{const list=(r&&r.orders)||[],nw=(r&&r.new)||0;const ch=JSON.stringify(list)!==JSON.stringify(S.site.list)||nw!==S.site.nw||!S.site.ok;S.site={list,nw,ok:true,err:''};if(ch&&SES)soft()})
+  .catch(e=>{const m=String(e&&e.message||'');S.site={...S.site,ok:true,err:/site_internal|Could not find|does not exist|SITE_LINK/i.test(m)?'Sayt bilan bogʻlanish hali sozlanmagan (SQL migratsiyani ishga tushiring)':errText(m)};if(SES)soft()})
+  .finally(()=>{siteP=null});return siteP}
+function siteV(u){const L=S.site;
+  if(!L.ok){siteLoad();return '<h1 class="h1">Saytdan buyurtmalar</h1><div class="empty">Yuklanmoqda…</div>'}
+  return `<h1 class="h1">Saytdan buyurtmalar</h1><p class="mute sm" style="margin-top:0">MARMAR.uz saytidan kelgan arizalar. Holatni shu yerda oʻzgartirsangiz, admin panelda ham yangilanadi.</p>${L.err?`<div class="card" style="color:#ff6b6b">${esc(L.err)}</div>`:''}
+  ${L.list.length?L.list.map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="t"><b>№${esc(o.no)}</b> · ${esc(o.name)}</div><div class="mute sm">${fmtD(String(o.created_at||'').slice(0,10))}${o.product?' · '+esc(o.product):''}${o.country?' · '+esc(o.country):''}</div></div><span class="chip ${o.status==='new'?'red':o.status==='completed'?'done':o.status==='cancelled'?'gray':'work'}">${SST[o.status]||esc(o.status)}</span></div>
+   ${o.comment?`<div class="pre" style="margin-top:8px">${esc(o.comment)}</div>`:''}${o.files?`<div class="mute sm" style="margin-top:6px">${o.files} ta rasm biriktirilgan — admin panelda koʻring</div>`:''}${o.sale?`<div class="mute sm" style="margin-top:6px">Savdo №${esc(o.sale)} bilan bogʻlangan</div>`:''}
+   <div class="g2" style="margin-top:10px"><a class="btn o" href="tel:${esc(telHref(o.phone))}">${ic('phone')} ${esc(o.phone)}</a><select data-a2="siteSt" data-id="${esc(o.id)}" aria-label="Holat">${Object.entries(SST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select></div>
+   ${!o.sale&&o.status!=='cancelled'?`<button class="btn" style="margin-top:8px" data-a="siteToSale" data-id="${esc(o.id)}">${ic('plus')} Savdoga aylantirish</button>`:''}</div>`).join(''):'<div class="empty">Hozircha saytdan buyurtma yoʻq</div>'}`}
+document.addEventListener('change',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.a2==='siteSt')A.siteSt(el)});
 
 /* --- yangi savdo --- */
 const newDraft=()=>({customer:{name:'',phone:'+998 ',address:''},deceased:{name:'',born:'',died:''},cemetery:'',engraving:'',items:[],install:{needed:true,price:0,date:'',installerId:''},discount:0,prepay:0,ready:'',note:'',design:true});
@@ -497,6 +516,11 @@ const A={
   me:()=>go({t:'me'}),
   sf:el=>{S.sf=el.dataset.id;render()},
   newsale:()=>{S.draft=S.draft||newDraft();go({t:'newsale'})},
+  siteToSale:el=>{const o=S.site.list.find(x=>x.id===el.dataset.id);if(!o)return;const u=me();const d=newDraft();d.customer.name=o.name||'';d.customer.phone=o.phone||'+998 ';
+    d.note=`Saytdan ariza №${o.no}${o.product?' · '+o.product:''}${o.comment?'\n'+o.comment:''}`;d.siteOrderId=o.id;S.draft=d;S.q.pick='';
+    if(u&&u.role==='seller'){S.tab='new';S.view=null;render();window.scrollTo(0,0)}else go({t:'newsale'});toast('Mijoz maʼlumotlari savdo formasiga oʻtkazildi')},
+  siteSt:async el=>{const o=S.site.list.find(x=>x.id===el.dataset.id);if(!o||el.value===o.status)return;const u=me();
+    try{await rpc('site_internal_set_status',{p_token:SES.token,p_id:o.id,p_status:el.value,p_actor:u?u.name:''});o.status=el.value;toast('Holat yangilandi');await siteLoad()}catch(e){el.value=o.status;toast(errText(e.message))}},
   clearDraft:async()=>{if(await ask('Forma tozalansinmi?','Tozalash',true)){S.draft=newDraft();S.q.pick='';render()}},
   addItem:el=>{const p=S.cache.products[el.dataset.id];if(!p)return;const d=S.draft;const ex=d.items.find(i=>i.pid===p.id);const have=ex?ex.qty:0;
     if(!isSvc(p)&&have+1>(+p.stock||0))return toast(`Omborda faqat ${+p.stock||0} ta bor`);
@@ -514,7 +538,7 @@ const A={
       items:d.items.map(i=>({pid:i.pid,name:i.name,price:+i.price||0,qty:+i.qty})),install:{needed:!!d.install.needed,price:d.install.needed?+d.install.price||0:0,date:d.install.date||'',installerId:d.install.installerId||'',status:'new',note:''},discount:+d.discount||0,ready:d.ready||'',note:d.note||'',design:{needed:!!d.design,status:'new',by:'',note:'',doneAt:''},
       payments:d.prepay>0?[{amount:+d.prepay,date:today(),by:u.id}]:[]};
     const r=await op('create_sale',{p_sale:s},'Saqlandi. Ombor avtomatik kamaytirildi');if(!r||!r.id)return;
-    S.cache.sales={...S.cache.sales,[r.id]:r};S.draft=null;S.q.pick='';go({t:'contract',id:r.id,back:{t:'sale',id:r.id}})},
+    S.cache.sales={...S.cache.sales,[r.id]:r};if(d.siteOrderId)rpc('site_internal_link_sale',{p_token:SES.token,p_id:d.siteOrderId,p_sale:String(r.no||''),p_actor:u?u.name:''}).then(siteLoad).catch(()=>{});S.draft=null;S.q.pick='';go({t:'contract',id:r.id,back:{t:'sale',id:r.id}})},
   openSale:el=>go({t:'sale',id:el.dataset.id,back:S.view}),
   contract:el=>go({t:'contract',id:el.dataset.id,back:S.view}),
   pay:async el=>{const s=S.cache.sales[el.dataset.id];const a=num(val('#payAmt'));if(a<=0)return toast('Summani kiriting');const c=calc(s);if(a>c.debt)return toast('Summa qoldiqdan katta: '+fmt(c.debt));
