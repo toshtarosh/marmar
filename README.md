@@ -39,16 +39,22 @@ index.html                                  ichki dastur (+ "Sayt" bo'limi)
 - Maxfiy (service role) kalit faqat Supabase ichida — Vercel'ga kerak emas.
 - Mijoz SMS-kabineti vaqtincha o'chirilgan (Eskiz ulanganda Sozlamalar'dan yoqiladi).
 
-### 1. Saytni joylash (Vercel) — 3 bosish
-1. vercel.com → **Continue with GitHub**.
-2. **Add New → Project** → `toshtarosh/marmar` → **Import**.
-3. Hech narsani o'zgartirmasdan **Deploy** (sozlamalar `vercel.json` da tayyor).
+### 1. Sayt manzillari (GitHub Pages — avtomatik)
+| | Manzil |
+|---|---|
+| Ommaviy sayt | https://toshtarosh.github.io/marmar/sayt/ |
+| Admin panel | https://toshtarosh.github.io/marmar/sayt/admin |
+| Ichki dastur (avvalgidek) | https://toshtarosh.github.io/marmar/ |
+
+`site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni yig'ib, `sayt/` papkasiga joylaydi. Qo'lda hech narsa qilinmaydi.
+
+*Muqobil:* Vercel'ga ham joylash mumkin (`vercel.json` tayyor, kalit kerak emas) — u holda mamlakat IP bo'yicha aniqroq aniqlanadi.
 
 ### 2. Bosh administrator
-`<vercel-manzil>/admin` → **Bosh administratorni yaratish** → ism, email, parol (kamida 8 belgi). Email xati kelmaydi — hisob darhol tayyor. Bu oyna faqat birinchi marta ishlaydi, shuning uchun saytni joylagan zahoti bajaring.
+`https://toshtarosh.github.io/marmar/sayt/admin` → **Bosh administratorni yaratish** → ism, email, parol (kamida 8 belgi). Email xati kelmaydi — hisob darhol tayyor. Bu oyna faqat birinchi marta ishlaydi, shuning uchun saytni joylagan zahoti bajaring.
 
-### 3. Domen
-Vercel → Project → Settings → **Domains** → `marmar.uz`, `www.marmar.uz`. Registratorda Vercel ko'rsatgan DNS yozuvlarini kiriting.
+### 3. Domen (MARMAR.uz)
+Domen ulanganda sayt `marmar.uz` ildizida ishlashi uchun build `VITE_BASE=/` bilan qilinadi (Vercel yoki alohida Pages repo). Bu bosqichni domen tayyor bo'lganda birga qilamiz.
 
 ### 4. SMS (Eskiz.uz) — keyinroq
 1. Eskiz'da shablonni tasdiqlating, masalan: `MARMAR.uz tasdiqlash kodi: {code}`.
@@ -92,6 +98,7 @@ $$);
 - Tashrif: tasodifiy ID, mamlakat/shahar, qurilma. **IP saqlanmaydi**, ism aniqlanmaydi. Mijoz cookie-oynada rad etsa — kuzatilmaydi.
 
 ## Ma'lum cheklovlar / keyingi qadamlar
+- GitHub Pages'da mamlakat brauzer vaqt mintaqasi bo'yicha aniqlanadi (IP ishlatilmaydi); shahar aniqlanmaydi. Vercel'da IP-geo bo'yicha aniqroq.
 - Mamlakatlar **reyting kartochkalari** bilan ko'rsatiladi; geografik dunyo xaritasi keyingi bosqichda qo'shilishi mumkin.
 - E'lon qilinmagan qoralamalar API orqali texnik jihatdan o'qilishi mumkin (saytda faqat admin preview'da ko'rinadi) — maxfiy ma'lumotni qoralamaga yozmang.
 - Telegram bot orqali yangi buyurtma xabari — keyingi bosqich uchun tavsiya.
