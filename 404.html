@@ -3,7 +3,7 @@
 <script>
 // GitHub Pages: /marmar/sayt/... ichidagi sahifalarni (masalan /admin) React ilovasiga yo'naltiramiz
 (function () {
-  var l = window.location, m = l.pathname.match(/^(\/[^/]+\/sayt)(\/.*)?$/);
+  var l = window.location, m = l.pathname.match(/^(\/[^/]+\/sayt\/ilova)(\/.*)?$/) || l.pathname.match(/^(\/[^/]+\/sayt)(\/.*)?$/);
   if (m) { l.replace(m[1] + '/?__p=' + encodeURIComponent((m[2] || '/') + l.search) + l.hash); }
 })();
 </script>

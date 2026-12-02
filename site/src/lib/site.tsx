@@ -45,7 +45,8 @@ function readPreviewFlag(): boolean {
   } catch { return false; }
 }
 
-export function SiteProvider({ children }: { children: ReactNode }) {
+/** scope="site" — ommaviy sayt bo'limlari; scope="app" — mobil ilova bo'limlari (kalit "app_" bilan) */
+export function SiteProvider({ children, scope = 'site' }: { children: ReactNode; scope?: 'site' | 'app' }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
@@ -121,8 +122,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     const eff = rawSections.map((s) => preview
       ? { ...s, content: s.draft ?? s.content, sort: s.draft_sort ?? s.sort, enabled: s.draft_enabled ?? s.enabled }
       : s);
-    return eff.filter((s) => s.enabled).sort((a, b) => a.sort - b.sort);
-  }, [rawSections, preview]);
+    return eff
+      .filter((s) => s.enabled && (scope === 'app' ? s.key.startsWith('app_') : !s.key.startsWith('app_')))
+      .sort((a, b) => a.sort - b.sort);
+  }, [rawSections, preview, scope]);
 
   const textMap = useMemo(() => {
     const m: Record<string, { uz: string; ru: string }> = {};
@@ -153,6 +156,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       btn1: main.btn1 || fb.btn1,
       btn2: main.btn2 || fb.btn2,
       steps: main.steps?.length ? main.steps : fb.steps,
+      quote: main.quote || fb.quote,
+      quote_author: main.quote_author || fb.quote_author,
     };
   }, [lang]);
 
@@ -166,14 +171,14 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     const title = lang === 'ru' ? settings.seo.title_ru : settings.seo.title_uz;
     const desc = lang === 'ru' ? settings.seo.desc_ru : settings.seo.desc_uz;
-    if (title && !location.pathname.startsWith('/admin')) document.title = title;
+    if (title && !location.pathname.includes('/admin')) document.title = scope === 'app' ? settings.site_name || title : title;
     const md = document.querySelector('meta[name="description"]');
     if (md && desc) md.setAttribute('content', desc);
     if (settings.favicon) {
       const l = document.querySelector('link[rel="icon"]');
       if (l) l.setAttribute('href', settings.favicon);
     }
-  }, [lang, settings]);
+  }, [lang, settings, scope]);
 
   const value: SiteCtx = {
     ready, error, settings, sections, categories, products, gallery, lang, setLang, t, block, loc, preview,

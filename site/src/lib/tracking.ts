@@ -77,6 +77,9 @@ export function detectSource(): string {
     const q = new URLSearchParams(location.search);
     const utm = (q.get('utm_source') || '').toLowerCase();
     if (utm) return utm.slice(0, 40);
+    // o'rnatilgan mobil ilovadan ochilgan
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (standalone) return 'ilova';
     const ua = navigator.userAgent;
     if (/telegram/i.test(ua)) return 'telegram';
     if (/instagram/i.test(ua)) return 'instagram';

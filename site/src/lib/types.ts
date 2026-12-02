@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   sms_login: true,
 };
 
-export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom';
+export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom' | 'story' | 'timeline' | 'stats';
 
 export interface LocalizedBlock {
   title?: string;
@@ -73,6 +73,17 @@ export interface LocalizedBlock {
   btn1?: string;
   btn2?: string;
   steps?: { t: string; d: string }[];
+  quote?: string;
+  quote_author?: string;
+}
+
+export interface StatItem { value: string; suffix?: string; uz: string; ru: string }
+export interface TimelineItem {
+  year: string;
+  kind?: 'milestone' | 'trial' | 'award';
+  image?: string;
+  uz?: { t: string; d: string };
+  ru?: { t: string; d: string };
 }
 
 export interface SectionContent {
@@ -83,6 +94,8 @@ export interface SectionContent {
   btn1_link?: string;
   btn2_link?: string;
   show_map?: boolean;
+  since?: number;          // ilova: tashkil topgan yil
+  items?: (StatItem | TimelineItem)[];
 }
 
 export interface Section {
