@@ -35,6 +35,9 @@ Supabase → **SQL Editor** → har bir faylni **tartib bilan** nusxalab, **Run*
 1. `20261202000001_site_core.sql`
 2. `20261202000002_site_seed.sql`
 3. `20261202000003_internal_integration.sql`
+4. `20261202000004_site_hardening.sql`
+
+> ✅ 02.12.2026: "Marmar" loyihasiga (mjhthzxdctpdpsgpkawe) to'rttala migratsiya qo'llangan va sinovdan o'tgan, `sms-hook` funksiyasi joylangan.
 
 Fayllarni qayta ishga tushirish xavfsiz (mavjud ma'lumot o'chmaydi).
 
@@ -86,7 +89,7 @@ Ichki dastur avvalgi manzilida ishlaydi. Admin va sotuvchilarda pastki menyuda *
 - holatni o'zgartirish (admin panelda ham darhol yangilanadi, tarixga "Ism (ustaxona)" deb yoziladi);
 - **"Savdoga aylantirish"** — mijoz ismi, telefoni va izohi yangi savdo formasiga o'tadi; savdo saqlanganda ariza savdo raqami bilan bog'lanadi.
 
-Alohida login kerak emas — ichki dastur tokeni mavjud `pull()` funksiyasi orqali tekshiriladi.
+Alohida login kerak emas — ichki dastur tokeni mavjud `_me()` funksiyasi orqali tekshiriladi; faqat `admin` va `seller` rollari ruxsat oladi (bazada tekshiriladi), tarixga xodim ismi bazadan yoziladi.
 
 ---
 
@@ -114,6 +117,5 @@ Alohida login kerak emas — ichki dastur tokeni mavjud `pull()` funksiyasi orqa
 
 ## Ma'lum cheklovlar / keyingi qadamlar
 - Mamlakatlar **reyting kartochkalari** bilan ko'rsatiladi; geografik dunyo xaritasi keyingi bosqichda qo'shilishi mumkin.
-- Ichki dastur RPC'lari tokenni tekshiradi, lekin rolni (admin/sotuvchi) interfeys cheklaydi. Ichki dasturning SQL fayli berilsa, rol tekshiruvi bazaga ham qo'shiladi.
 - E'lon qilinmagan qoralamalar API orqali texnik jihatdan o'qilishi mumkin (saytda faqat admin preview'da ko'rinadi) — maxfiy ma'lumotni qoralamaga yozmang.
 - Telegram bot orqali yangi buyurtma xabari — keyingi bosqich uchun tavsiya.
