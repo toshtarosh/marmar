@@ -178,7 +178,10 @@ const NOBUSY=new Set(['tab','back','zoom','fontSheet','stk','copyContract','copy
 document.documentElement.style.setProperty('--z',S.z);
 
 /* ---------- server (Supabase) ---------- */
-const CFGK='marmar_cfg';let CFG=lsGet(CFGK,null);
+const CFGK='marmar_cfg';
+/* Ochiq (anon) ulanish qiymatlari oldindan kiritilgan — xodimlardan server manzili soʻralmaydi */
+const DEFAULT_CFG={url:'https://mjhthzxdctpdpsgpkawe.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaHRoenhkY3RwZHBzZ3BrYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjY4NDksImV4cCI6MjExMTIwMjg0OX0.zuY9RbtedvncYzkMifvys-rxNH0USJVz5w2txlaij5Q'};
+let CFG=lsGet(CFGK,null)||DEFAULT_CFG;
 const readHashCfg=()=>{const m=location.hash.match(/^#c=([A-Za-z0-9_\-=]+)/);if(!m)return false;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c.u&&c.k){CFG={url:c.u,key:c.k};lsSet(CFGK,CFG)}}catch(e){}return true};readHashCfg();
 /* havola konfiguratsiyasi manzilda qoladi — “Uy ekraniga qoʻshish”da ham ishlaydi */
 const keepCfgInUrl=()=>{try{if(CFG&&!/^#c=/.test(location.hash))history.replaceState(null,'',cfgLink())}catch(e){}};
