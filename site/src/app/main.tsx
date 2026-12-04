@@ -1,13 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SiteProvider } from '../lib/site';
 import AppShell from './AppShell';
 import Home from './pages/Home';
 import Catalog from './pages/Catalog';
 import Product from './pages/Product';
 import Works from './pages/Works';
-import Story from './pages/Story';
 import Order from './pages/Order';
 import '../index.css';
 
@@ -23,7 +22,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="katalog" element={<Catalog />} />
             <Route path="mahsulot/:id" element={<Product />} />
             <Route path="ishlar" element={<Works />} />
-            <Route path="tarix" element={<Story />} />
+            <Route path="tarix" element={<Navigate to="/ariza" replace />} />
             <Route path="ariza" element={<Order />} />
             <Route path="*" element={<Home />} />
           </Route>

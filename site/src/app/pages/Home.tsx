@@ -1,217 +1,213 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Flag, MapPin, Phone, Quote, Send, Sparkles } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Brush, Gem, Hammer, Images, Leaf, Mountain, PenTool, Phone, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { phoneHref, telegramHref } from '../../lib/format';
-import type { Section, StatItem, TimelineItem } from '../../lib/types';
-import { Counter, Eyebrow, Placeholder, ProductTile, Reveal, SectionHead } from '../ui';
-import { useSince } from '../AppShell';
+import { Empty, ProductTile, Reveal, SectionHead } from '../ui';
+import Landscape from '../Landscape';
+import { SEASON, SEASON_NAME, greeting } from '../season';
 
-function SmartLink({ to, className, children }: { to?: string; className: string; children: ReactNode }) {
-  if (!to) return null;
-  if (/^(https?:|tel:)/.test(to)) return <a href={to} className={className}>{children}</a>;
-  return <Link to={to.startsWith('#') ? '/ariza' : to} className={className}>{children}</Link>;
+const CAT_ICONS = [Mountain, Gem, PenTool, Brush, Sparkles];
+
+function Hero() {
+  const { sections, block, t, lang } = useSite();
+  const nav = useNavigate();
+  const [q, setQ] = useState('');
+  const b = block(sections.find((s) => s.key === 'app_hero'));
+  const go = (e: FormEvent) => { e.preventDefault(); nav(q.trim() ? `/katalog?q=${encodeURIComponent(q.trim())}` : '/katalog'); };
+  return (
+    <section className="relative">
+      <div className="relative mx-3 mt-1 overflow-hidden rounded-[30px]" style={{ boxShadow: 'var(--shadow)' }}>
+        <Landscape season={SEASON} className="h-[330px]" />
+        <div className="absolute inset-x-0 top-0 px-5 pt-5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-[12px] font-bold text-[color:var(--ink)] backdrop-blur">
+            <Leaf size={13} className="n-acc" />{greeting(lang)} · {SEASON_NAME[SEASON][lang]}
+          </div>
+          {b.title && <h1 className="n-title mt-3 max-w-[16ch] text-[31px] [text-shadow:0_1px_18px_rgba(255,255,255,.65)]">{b.title}</h1>}
+        </div>
+      </div>
+      <form onSubmit={go} className="relative z-10 -mt-7 px-6">
+        <label className="n-search">
+          <Search size={20} className="shrink-0 text-[color:var(--ink3)]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('app.search_ph')} enterKeyHint="search" aria-label={t('app.search_ph')} />
+        </label>
+      </form>
+      {b.subtitle && <p className="n-muted mx-6 mt-4 text-[15px] leading-relaxed">{b.subtitle}</p>}
+    </section>
+  );
 }
 
-function Hero({ s }: { s: Section }) {
-  const { block, t, gallery } = useSite();
-  const { since } = useSince();
-  const b = block(s);
-  const img = s.content.image_mobile || s.content.image || gallery[0]?.url;
+function QuickActions() {
+  const { t, settings } = useSite();
+  const items = [
+    { key: 'cat', label: t('app.quick.catalog'), icon: Gem, to: '/katalog' },
+    { key: 'works', label: t('app.quick.works'), icon: Images, to: '/ishlar' },
+    settings.phones[0] && { key: 'call', label: t('app.quick.call'), icon: Phone, href: phoneHref(settings.phones[0]) },
+    settings.telegram && { key: 'tg', label: 'Telegram', icon: Send, href: telegramHref(settings.telegram), ext: true },
+  ].filter(Boolean) as { key: string; label: string; icon: typeof Gem; to?: string; href?: string; ext?: boolean }[];
   return (
-    <section className="px-4 pt-4">
-      <div className="relative overflow-hidden rounded-[32px] shadow-soft ring-1 ring-marble-200">
-        <div className="relative aspect-[4/5]">
-          {img ? <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Placeholder className="absolute inset-0 !pb-24" label={String(new Date().getFullYear() - since)} />}
-          <div className="absolute inset-0 bg-gradient-to-t from-marble-50 via-marble-50/30 to-transparent" />
-          <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-jade-700 shadow-soft backdrop-blur">
-            <Sparkles size={13} className="text-gold-500" />{since} {t('app.since')}
-          </div>
-        </div>
-        <div className="marble-card relative -mt-28 px-5 pb-6 pt-2">
-          <h1 className="animate-fade-up font-display text-[40px] font-semibold leading-[1.02] text-ink-900">{b.title}</h1>
-          {b.subtitle && <p className="mt-3 animate-fade-up text-[15px] leading-relaxed text-ink-600" style={{ animationDelay: '120ms' }}>{b.subtitle}</p>}
-          <div className="mt-6 flex animate-fade-up gap-2.5" style={{ animationDelay: '220ms' }}>
-            {b.btn1 && <SmartLink to={s.content.btn1_link || '/ariza'} className="ap-btn-gold flex-[1.2] whitespace-nowrap !px-3">{b.btn1}</SmartLink>}
-            {b.btn2 && <SmartLink to={s.content.btn2_link || '/ishlar'} className="ap-btn-ghost flex-1 whitespace-nowrap !px-3">{b.btn2}</SmartLink>}
-          </div>
-        </div>
+    <section className="mt-6 grid grid-cols-4 gap-2 px-4">
+      {items.map((it) => {
+        const inner = (
+          <>
+            <span className="n-soft grid h-14 w-14 place-items-center rounded-[20px] text-[color:var(--acc-d)]"><it.icon size={24} /></span>
+            <span className="mt-1.5 text-[12px] font-bold text-[color:var(--ink)]">{it.label}</span>
+          </>
+        );
+        return it.to
+          ? <Link key={it.key} to={it.to} className="n-press flex flex-col items-center">{inner}</Link>
+          : <a key={it.key} href={it.href} target={it.ext ? '_blank' : undefined} rel={it.ext ? 'noopener noreferrer' : undefined} className="n-press flex flex-col items-center">{inner}</a>;
+      })}
+    </section>
+  );
+}
+
+function Categories() {
+  const { categories, products, loc, t } = useSite();
+  if (!categories.length) return null;
+  return (
+    <section className="mt-9">
+      <SectionHead title={t('app.cats')} to="/katalog" />
+      <div className="no-scrollbar snap-x-mand flex scroll-px-5 gap-3 overflow-x-auto px-5 pb-2">
+        {categories.map((c, i) => {
+          const Icon = CAT_ICONS[i % CAT_ICONS.length];
+          const img = products.find((p) => p.category_id === c.id && p.images[0])?.images[0];
+          const n = products.filter((p) => p.category_id === c.id).length;
+          return (
+            <Link key={c.id} to={`/katalog?cat=${c.id}`} className="n-card n-press snap-start-al flex w-[148px] shrink-0 flex-col overflow-hidden">
+              <div className="relative h-[92px]" style={{ background: 'linear-gradient(160deg, var(--sky) 0%, var(--acc-soft) 100%)' }}>
+                {img
+                  ? <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  : <span className="absolute inset-0 grid place-items-center text-[color:var(--acc-d)]"><Icon size={30} strokeWidth={1.7} /></span>}
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-3">
+                <div className="line-clamp-2 text-[14px] font-bold leading-snug">{loc(c, 'name')}</div>
+                {n > 0 && <div className="n-muted mt-1 text-[12px] font-semibold">{n} {t('app.models')}</div>}
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function Stats({ s }: { s: Section }) {
-  const { block, lang } = useSite();
-  const items = (s.content.items || []) as StatItem[];
-  if (!items.length) return null;
+function Popular() {
+  const { products, t, sections, block } = useSite();
+  const featured = products.filter((p) => p.featured);
+  const list = (featured.length ? featured : products).slice(0, 10);
+  const b = block(sections.find((s) => s.key === 'app_products'));
+  if (!list.length) return null;
+  return (
+    <section className="mt-9">
+      <SectionHead title={t('app.popular')} subtitle={b.subtitle} to="/katalog" />
+      {list.length > 2 ? (
+        <div className="no-scrollbar snap-x-mand flex scroll-px-5 gap-3 overflow-x-auto px-5 pb-3">
+          {list.map((p) => <ProductTile key={p.id} p={p} wide />)}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 px-4">{list.map((p) => <ProductTile key={p.id} p={p} />)}</div>
+      )}
+    </section>
+  );
+}
+
+function Benefits() {
+  const { t } = useSite();
+  const items = [
+    { icon: Mountain, k: 'b1' }, { icon: PenTool, k: 'b2' }, { icon: Hammer, k: 'b3' }, { icon: Wallet, k: 'b4' },
+  ];
   return (
     <section className="mt-10">
-      <SectionHead s={s} />
-      <div className="no-scrollbar snap-x-mand flex gap-3 overflow-x-auto px-5 pb-2">
+      <SectionHead title={t('app.benefits')} />
+      <div className="grid grid-cols-2 gap-3 px-4">
         {items.map((it, i) => (
-          <Reveal key={i} delay={i * 90} className="snap-start-al shrink-0">
-            <div className="ap-card marble-card w-[42vw] max-w-[180px] p-4">
-              <div className="gold-text font-display text-[46px] font-bold leading-none tabular-nums"><Counter value={it.value} />{it.suffix}</div>
-              <div className="mt-2 text-[13px] font-semibold leading-snug text-ink-600">{lang === 'ru' ? it.ru || it.uz : it.uz}</div>
+          <Reveal key={it.k} delay={i * 70}>
+            <div className="n-card h-full p-4">
+              <span className="n-soft grid h-11 w-11 place-items-center rounded-[14px] text-[color:var(--acc-d)]"><it.icon size={21} /></span>
+              <div className="mt-3 text-[15px] font-bold leading-snug">{t(`app.${it.k}.t`)}</div>
+              <div className="n-muted mt-1 text-[13px] leading-snug">{t(`app.${it.k}.d`)}</div>
             </div>
           </Reveal>
         ))}
       </div>
-      {block(s).subtitle && <p className="px-5 text-[13px] text-ink-500">{block(s).subtitle}</p>}
     </section>
   );
 }
 
-function Story({ s }: { s: Section }) {
-  const { block } = useSite();
-  const b = block(s);
+function Steps() {
+  const { t } = useSite();
   return (
-    <section className="mt-12 px-4">
-      <Reveal>
-        <div className="ap-card marble-card overflow-hidden">
-          {s.content.image && <img src={s.content.image} alt="" className="aspect-[16/10] w-full object-cover" />}
-          <div className="p-6">
-            <Eyebrow>MARMAR</Eyebrow>
-            <h2 className="mt-2 font-display text-[32px] font-semibold leading-tight text-ink-900">{b.title}</h2>
-            {b.body && <p className="mt-3 whitespace-pre-line text-[15px] leading-[1.7] text-ink-600">{b.body}</p>}
-            {b.quote && (
-              <figure className="mt-6 rounded-[20px] bg-jade-50 p-5 ring-1 ring-jade-100">
-                <Quote size={22} className="text-jade-500" />
-                <blockquote className="mt-2 font-display text-[21px] italic leading-snug text-jade-900">{b.quote}</blockquote>
-                {b.quote_author && <figcaption className="mt-3 text-[12px] font-bold uppercase tracking-[0.18em] text-jade-700">— {b.quote_author}</figcaption>}
-              </figure>
-            )}
+    <section className="mt-10">
+      <SectionHead title={t('app.steps')} />
+      <div className="n-card mx-4 p-2">
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="flex gap-3.5 rounded-[16px] p-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[color:var(--acc)] text-[15px] font-extrabold text-white">{n}</span>
+            <div className="min-w-0 pt-0.5">
+              <div className="text-[15px] font-bold leading-snug">{t(`app.s${n}.t`)}</div>
+              <div className="n-muted mt-0.5 text-[13px] leading-snug">{t(`app.s${n}.d`)}</div>
+            </div>
           </div>
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-export function kindMeta(kind: TimelineItem['kind']) {
-  if (kind === 'trial') return { icon: Flag, ring: 'ring-amber-200', dot: 'bg-gradient-to-br from-amber-300 to-amber-600', key: 'app.trial' };
-  if (kind === 'award') return { icon: Award, ring: 'ring-gold-300', dot: 'gold-grad', key: 'app.award' };
-  return { icon: Sparkles, ring: 'ring-jade-100', dot: 'jade-grad', key: 'app.milestone' };
-}
-
-function TimelinePreview({ s }: { s: Section }) {
-  const { t, lang } = useSite();
-  const items = ((s.content.items || []) as TimelineItem[]).slice().sort((a, b) => Number(b.year) - Number(a.year)).slice(0, 3);
-  if (!items.length) return null;
-  return (
-    <section className="mt-12">
-      <SectionHead s={s} to="/tarix" toLabel={t('app.tab.story')} />
-      <div className="relative mx-5 pl-7">
-        <div className="absolute bottom-2 left-[9px] top-2 w-[2px] origin-top animate-grow-y rounded bg-gradient-to-b from-gold-500 via-jade-500 to-gold-300" />
-        {items.map((it, i) => {
-          const k = kindMeta(it.kind);
-          const tx = (lang === 'ru' ? it.ru : it.uz) || it.uz || { t: '', d: '' };
-          return (
-            <Reveal key={i} delay={i * 120} className="relative mb-4">
-              <span className={`absolute -left-7 top-4 grid h-5 w-5 place-items-center rounded-full ${k.dot} ring-4 ring-marble-50`} />
-              <div className="ap-card bg-white p-4">
-                <div className="gold-text font-display text-[28px] font-bold leading-none">{it.year}</div>
-                <div className="mt-1.5 font-semibold text-ink-900">{tx.t}</div>
-                {tx.d && <div className="mt-1 text-[13px] leading-relaxed text-ink-500">{tx.d}</div>}
-              </div>
-            </Reveal>
-          );
-        })}
-        <Link to="/tarix" className="ml-[-4px] inline-flex items-center gap-1.5 text-[14px] font-bold text-jade-700">{t('app.read_story')}<ArrowRight size={15} /></Link>
-      </div>
-    </section>
-  );
-}
-
-function Products({ s }: { s: Section }) {
-  const { products } = useSite();
-  const featured = products.filter((p) => p.featured);
-  const list = (featured.length ? featured : products).slice(0, 10);
-  if (!list.length) return null;
-  return (
-    <section className="mt-12">
-      <SectionHead s={s} to="/katalog" />
-      <div className="no-scrollbar snap-x-mand flex gap-3 overflow-x-auto px-5 pb-3">
-        {list.map((p) => <ProductTile key={p.id} p={p} wide />)}
-      </div>
-    </section>
-  );
-}
-
-function GalleryPreview({ s }: { s: Section }) {
-  const { gallery } = useSite();
-  if (!gallery.length) return null;
-  const g = gallery.slice(0, 5);
-  return (
-    <section className="mt-12">
-      <SectionHead s={s} to="/ishlar" />
-      <div className="grid grid-cols-2 gap-2.5 px-5">
-        {g.map((m, i) => (
-          <Reveal key={m.id} delay={i * 70} className={i === 0 ? 'col-span-2' : ''}>
-            <Link to="/ishlar" className="block overflow-hidden rounded-[22px] shadow-soft ring-1 ring-marble-200">
-              <img src={m.url} alt="" loading="lazy" className={i === 0 ? 'aspect-[16/10] w-full object-cover' : 'aspect-square w-full object-cover'} />
-            </Link>
-          </Reveal>
         ))}
       </div>
     </section>
   );
 }
 
-export function ContactCard({ s }: { s?: Section }) {
-  const { block, settings, lang, t } = useSite();
-  const b = block(s);
-  const address = lang === 'ru' ? settings.address_ru : settings.address_uz;
-  const hours = lang === 'ru' ? settings.hours_ru : settings.hours_uz;
+function WorksPreview() {
+  const { gallery, t, sections, block } = useSite();
+  if (!gallery.length) return null;
+  const b = block(sections.find((s) => s.key === 'app_gallery'));
   return (
-    <section className="mt-12 px-4">
-      <Reveal>
-        <div className="jade-grad relative overflow-hidden rounded-[30px] p-6 text-white shadow-jade">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold-400/25 blur-2xl" />
-          <div className="text-[11px] font-bold uppercase tracking-[0.28em] text-gold-300">{t('app.contacts')}</div>
-          <h2 className="mt-2 font-display text-[30px] font-semibold leading-tight">{b.title || t('order.title')}</h2>
-          {b.subtitle && <p className="mt-2 text-[14px] leading-relaxed text-white/80">{b.subtitle}</p>}
-          <div className="mt-5 space-y-2.5">
-            {settings.phones.map((p) => (
-              <a key={p} href={phoneHref(p)} className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-[16px] font-bold ring-1 ring-white/15 backdrop-blur"><Phone size={18} className="text-gold-300" />{p}</a>
-            ))}
-            {settings.telegram && (
-              <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-[15px] font-semibold ring-1 ring-white/15"><Send size={18} className="text-gold-300" />{t('btn.telegram')}</a>
-            )}
-            {address && (
-              <a href={settings.map_link || undefined} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 px-1 pt-1 text-[14px] text-white/85"><MapPin size={18} className="mt-0.5 shrink-0 text-gold-300" />{address}</a>
-            )}
-            {hours && <div className="whitespace-pre-line px-1 text-[13px] text-white/70">{t('footer.hours')}: {hours}</div>}
-          </div>
-          <Link to="/ariza" className="ap-btn-gold mt-6 w-full">{t('nav.order')}<ArrowRight size={17} /></Link>
+    <section className="mt-10">
+      <SectionHead title={b.title || t('app.tab.works')} subtitle={b.subtitle} to="/ishlar" />
+      <div className="grid grid-cols-3 gap-2 px-4">
+        {gallery.slice(0, 6).map((m, i) => (
+          <Link key={m.id} to="/ishlar" className={`n-press overflow-hidden rounded-[16px] ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
+            <img src={m.url} alt="" loading="lazy" className="aspect-square h-full w-full object-cover" />
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ConsultCard() {
+  const { t, settings } = useSite();
+  return (
+    <section className="mt-10 px-4">
+      <div className="relative overflow-hidden rounded-[26px] p-6 text-white" style={{ background: 'linear-gradient(150deg, var(--acc) 0%, var(--acc-d) 100%)', boxShadow: 'var(--shadow)' }}>
+        <ShieldCheck size={26} className="opacity-90" />
+        <div className="n-serif mt-3 text-[24px] font-semibold leading-tight">{t('app.cta.title')}</div>
+        <p className="mt-2 text-[14px] leading-relaxed text-white/85">{t('app.cta.text')}</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="n-btn !bg-white !text-[color:var(--acc-d)] !shadow-none"><Phone size={17} />{t('app.quick.call')}</a>}
+          <Link to="/ariza" className="n-btn !bg-white/15 !shadow-none ring-1 ring-white/30">{t('app.form')}</Link>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
 
 export default function Home() {
-  const { sections, settings } = useSite();
-  const { since } = useSince();
+  const { settings, products, t } = useSite();
   return (
     <>
-      {sections.map((s) => {
-        switch (s.type) {
-          case 'hero': return <Hero key={s.id} s={s} />;
-          case 'stats': return <Stats key={s.id} s={s} />;
-          case 'story': return <Story key={s.id} s={s} />;
-          case 'timeline': return <TimelinePreview key={s.id} s={s} />;
-          case 'products': return <Products key={s.id} s={s} />;
-          case 'gallery': return <GalleryPreview key={s.id} s={s} />;
-          case 'contact': return <ContactCard key={s.id} s={s} />;
-          default: return null;
-        }
-      })}
-      <footer className="mt-12 px-5 text-center">
-        <div className="gold-hair mx-auto w-32" />
-        <div className="mt-4 font-display text-[18px] tracking-[0.3em] text-ink-500">{settings.site_name}</div>
-        <div className="mt-1 text-[11px] text-ink-400">© {since}–{new Date().getFullYear()}</div>
+      <Hero />
+      <QuickActions />
+      <Categories />
+      <Popular />
+      {!products.length && (
+        <div className="mt-9"><Empty icon={<Gem size={28} />} title={t('app.catalog_soon')} text={t('app.catalog_soon_d')} /></div>
+      )}
+      <Benefits />
+      <Steps />
+      <WorksPreview />
+      <ConsultCard />
+      <footer className="n-muted mt-10 px-5 text-center text-[12px]">
+        <div className="n-serif text-[16px] font-semibold tracking-[0.14em] text-[color:var(--ink)]">{settings.site_name}</div>
+        <div className="mt-1">© {new Date().getFullYear()}</div>
       </footer>
     </>
   );

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, ImagePlus, Loader2, Phone, Send, X } from 'lucide-react';
+import { CheckCircle2, Clock, ImagePlus, Loader2, MapPin, Phone, Send, X } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { errMsg } from '../../lib/supabase';
 import { newClientToken, submitOrder } from '../../lib/order';
 import { phoneHref, telegramHref } from '../../lib/format';
-import { Eyebrow } from '../ui';
+import Landscape from '../Landscape';
+import { SEASON } from '../season';
 
+/** "Aloqa" bo'limi: tezkor aloqa, ariza va biz haqimizda */
 export default function Order() {
-  const { t, products, loc, lang, settings } = useSite();
+  const { t, products, loc, lang, settings, sections, block } = useSite();
   const [q] = useSearchParams();
   const [token, setToken] = useState(newClientToken);
   const [name, setName] = useState('');
@@ -26,6 +28,11 @@ export default function Order() {
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   const product = products.find((p) => p.id === pid) || null;
+  const contact = block(sections.find((s) => s.key === 'app_contact'));
+  const story = block(sections.find((s) => s.key === 'app_story'));
+  const address = lang === 'ru' ? settings.address_ru : settings.address_uz;
+  const hours = lang === 'ru' ? settings.hours_ru : settings.hours_uz;
+  const mapHref = settings.map_link || (address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '');
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -46,66 +53,94 @@ export default function Order() {
   if (done !== null) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center px-8 text-center">
-        <div className="jade-grad grid h-24 w-24 animate-scale-in place-items-center rounded-full text-white shadow-jade"><CheckCircle2 size={48} /></div>
-        <h1 className="mt-6 font-display text-[32px] font-semibold leading-tight text-ink-900">{t('order.success_title')}</h1>
-        <p className="mt-3 text-ink-600">{t('order.success_body')}</p>
-        <div className="gold-text mt-2 font-display text-[48px] font-bold">№{done}</div>
-        <button className="ap-btn-ghost mt-8" onClick={() => setDone(null)}>OK</button>
+        <div className="grid h-24 w-24 place-items-center rounded-full bg-[color:var(--acc)] text-white"><CheckCircle2 size={48} /></div>
+        <h1 className="n-title mt-6">{t('order.success_title')}</h1>
+        <p className="n-muted mt-3">{t('order.success_body')}</p>
+        <div className="n-acc mt-2 text-[40px] font-extrabold">№{done}</div>
+        <button className="n-btn-soft mt-8 w-full max-w-[260px]" onClick={() => setDone(null)}>OK</button>
       </div>
     );
   }
 
   return (
-    <div className="px-4 pt-6">
-      <div className="px-1">
-        <Eyebrow>{t('app.tab.order')}</Eyebrow>
-        <h1 className="ap-title mt-2">{t('order.title')}</h1>
-        <p className="mt-2 text-[14px] text-ink-500">{t('order.subtitle')}</p>
+    <div className="pt-1">
+      <div className="relative mx-3 overflow-hidden rounded-[28px]" style={{ boxShadow: 'var(--shadow)' }}>
+        <Landscape season={SEASON} className="h-[150px]" particles={false} />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/85 to-transparent px-5 pb-4 pt-10">
+          <h1 className="n-title text-[27px]">{contact.title || t('app.tab.contact')}</h1>
+        </div>
+      </div>
+      {contact.subtitle && <p className="n-muted mx-5 mt-3 text-[15px] leading-relaxed">{contact.subtitle}</p>}
+
+      {/* tezkor aloqa */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 px-4">
+        {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="n-btn"><Phone size={18} />{t('app.quick.call')}</a>}
+        {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="n-btn-ghost"><Send size={18} />Telegram</a>}
       </div>
 
-      {(settings.phones[0] || settings.telegram) && (
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
-          {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="ap-btn-jade !px-3 !text-[14px]"><Phone size={17} />{t('btn.call')}</a>}
-          {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="ap-btn-ghost !px-3 !text-[14px]"><Send size={17} />Telegram</a>}
+      {(address || hours || settings.phones.length > 0) && (
+        <div className="n-card mx-4 mt-4 divide-y divide-[color:var(--line)] px-4">
+          {settings.phones.map((p) => (
+            <a key={p} href={phoneHref(p)} className="flex items-center gap-3 py-3.5"><Phone size={18} className="n-acc shrink-0" /><span className="text-[16px] font-bold">{p}</span></a>
+          ))}
+          {address && (
+            <a href={mapHref || undefined} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 py-3.5">
+              <MapPin size={18} className="n-acc mt-0.5 shrink-0" />
+              <span className="min-w-0"><span className="block text-[15px] font-semibold">{address}</span>{mapHref && <span className="n-acc text-[13px] font-bold">{t('app.map')}</span>}</span>
+            </a>
+          )}
+          {hours && <div className="flex items-start gap-3 py-3.5"><Clock size={18} className="n-acc mt-0.5 shrink-0" /><span className="whitespace-pre-line text-[14px]">{hours}</span></div>}
         </div>
       )}
 
-      <form onSubmit={submit} className="ap-card marble-card mt-5 space-y-4 p-5">
-        <div><label className="ap-label" htmlFor="ao-name">{t('order.name')} *</label><input id="ao-name" className="ap-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></div>
-        <div><label className="ap-label" htmlFor="ao-phone">{t('order.phone')} *</label><input id="ao-phone" className="ap-input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></div>
+      {/* ariza */}
+      <form onSubmit={submit} className="n-card mx-4 mt-6 space-y-4 p-5">
         <div>
-          <label className="ap-label" htmlFor="ao-prod">{t('order.product')}</label>
-          <select id="ao-prod" className="ap-input" value={pid} onChange={(e) => setPid(e.target.value)}>
+          <div className="n-h2 !text-[21px]">{t('app.form')}</div>
+          <p className="n-muted mt-1 text-[13px]">{t('order.subtitle')}</p>
+        </div>
+        <div><label className="n-label" htmlFor="ao-name">{t('order.name')} *</label><input id="ao-name" className="n-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></div>
+        <div><label className="n-label" htmlFor="ao-phone">{t('order.phone')} *</label><input id="ao-phone" className="n-input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></div>
+        <div>
+          <label className="n-label" htmlFor="ao-prod">{t('order.product')}</label>
+          <select id="ao-prod" className="n-input" value={pid} onChange={(e) => setPid(e.target.value)}>
             <option value="">{t('order.product_none')}</option>
             {products.map((p) => <option key={p.id} value={p.id}>{loc(p, 'name')}</option>)}
           </select>
         </div>
-        <div><label className="ap-label" htmlFor="ao-com">{t('order.comment')}</label><textarea id="ao-com" className="ap-input min-h-[110px]" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('order.comment_ph')} maxLength={3000} /></div>
+        <div><label className="n-label" htmlFor="ao-com">{t('order.comment')}</label><textarea id="ao-com" className="n-input" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('order.comment_ph')} maxLength={3000} /></div>
         <div>
-          <span className="ap-label">{t('order.files')}</span>
+          <span className="n-label">{t('order.files')}</span>
           <div className="flex flex-wrap gap-2">
             {files.map((f, i) => (
-              <div key={i} className="relative h-20 w-20 overflow-hidden rounded-2xl ring-1 ring-marble-300">
-                {/^image\/(jpeg|png|webp)/.test(f.type) ? <img src={previews[i]} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-marble-100 p-1 text-center text-[10px] text-ink-500">{f.name}</div>}
-                <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-ink-900/70 text-white" aria-label="O'chirish"><X size={13} /></button>
+              <div key={i} className="relative h-20 w-20 overflow-hidden rounded-2xl ring-1 ring-[color:var(--line)]">
+                {/^image\/(jpeg|png|webp)/.test(f.type) ? <img src={previews[i]} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center bg-[#f1f4f6] p-1 text-center text-[10px]">{f.name}</div>}
+                <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white" aria-label="O'chirish"><X size={13} /></button>
               </div>
             ))}
-            {files.length < 6 && <button type="button" onClick={() => fileRef.current?.click()} className="grid h-20 w-20 place-items-center rounded-2xl border-2 border-dashed border-gold-400/60 bg-white text-gold-600"><ImagePlus size={24} /></button>}
+            {files.length < 6 && <button type="button" onClick={() => fileRef.current?.click()} className="n-soft grid h-20 w-20 place-items-center rounded-2xl text-[color:var(--acc-d)]" aria-label={t('order.files')}><ImagePlus size={24} /></button>}
           </div>
-          <p className="mt-1.5 text-[12px] text-ink-400">{t('order.files_hint')}</p>
+          <p className="n-muted mt-1.5 text-[12px]">{t('order.files_hint')}</p>
           <input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => {
             const ok = Array.from((e.target.files || []) as ArrayLike<File>).filter((f: File) => (/^image\//.test(f.type) || f.type === 'application/pdf') && f.size < 15_000_000);
             setFiles((c) => [...c, ...ok].slice(0, 6)); e.target.value = '';
           }} />
         </div>
-        <label className="flex items-start gap-3 text-[13px] leading-snug text-ink-600">
-          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#0d6d4e]" />{t('order.consent')}
+        <label className="flex items-start gap-3 text-[13px] leading-snug text-[color:var(--ink2)]">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--acc)]" />{t('order.consent')}
         </label>
-        {err && <div className="rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-700 ring-1 ring-red-100">{err}</div>}
-        <button type="submit" disabled={busy} className="ap-btn-gold w-full !py-4 !text-[16px]">
+        {err && <div className="rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-700">{err}</div>}
+        <button type="submit" disabled={busy} className="n-btn w-full">
           {busy ? <><Loader2 size={18} className="animate-spin" />{t('order.sending')}</> : t('order.send')}
         </button>
       </form>
+
+      {(story.title || story.body) && (
+        <div className="n-card mx-4 mt-6 p-5">
+          <div className="n-h2 !text-[21px]">{story.title || t('app.about')}</div>
+          {story.body && <p className="n-muted mt-2 whitespace-pre-line text-[15px] leading-[1.7]">{story.body}</p>}
+        </div>
+      )}
     </div>
   );
 }
