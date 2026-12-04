@@ -2,7 +2,7 @@
 // Sahifa: tarmoq birinchi (offline bo'lsa saqlangan nusxa).
 // Yig'ilgan fayllar (assets) va rasmlar: kesh birinchi.
 // Supabase ma'lumotlari (GET): tarmoq birinchi, offline bo'lsa oxirgi saqlangan javob.
-const V = 'marmar-ilova-v1';
+const V = 'marmar-ilova-v2';
 const SHELL = './';
 
 self.addEventListener('install', (e) => {
