@@ -338,7 +338,7 @@ function productFormV(){const f=S.form;return `<h1 class="h1">${f.id?'Mahsulotni
   <p class="mute sm">“Xizmat” turidagi mahsulot (portret oʻyish, yozuv va h.k.) ombordan ayirilmaydi.</p></div>
   <button class="btn" data-a="saveProd">${ic('check')} Saqlash</button>${f.id?`<button class="btn d" data-a="delProd">${ic('trash')} Oʻchirish</button>`:''}`}
 
-/* --- saytdan buyurtmalar (MARMAR.uz) --- */
+/* --- saytdan buyurtmalar (toshtarosh.uz) --- */
 const SST={new:'Yangi',accepted:'Qabul qilindi',contacted:'Bogʻlanildi',estimating:'Hisob-kitob',production:'Ishlab chiqarishda',ready:'Tayyor',installed:'Oʻrnatildi',completed:'Yakunlandi',cancelled:'Bekor qilindi'};
 let siteP=null;
 function siteLoad(){const u=me();if(!SES||!u||!['admin','seller'].includes(u.role))return Promise.resolve();if(siteP)return siteP;
@@ -347,10 +347,10 @@ function siteLoad(){const u=me();if(!SES||!u||!['admin','seller'].includes(u.rol
   .finally(()=>{siteP=null});return siteP}
 function siteV(u){const L=S.site;
   if(!L.ok){siteLoad();return '<h1 class="h1">Saytdan buyurtmalar</h1><div class="empty">Yuklanmoqda…</div>'}
-  return `<h1 class="h1">Saytdan buyurtmalar</h1><p class="mute sm" style="margin-top:0">MARMAR.uz saytidan kelgan arizalar. Holatni shu yerda oʻzgartirsangiz, admin panelda ham yangilanadi.</p>${L.err?`<div class="card" style="color:#ff6b6b">${esc(L.err)}</div>`:''}
+  return `<h1 class="h1">Saytdan buyurtmalar</h1><p class="mute sm" style="margin-top:0">toshtarosh.uz saytidan kelgan arizalar. Holatni shu yerda oʻzgartirsangiz, admin panelda ham yangilanadi.</p>${L.err?`<div class="card" style="color:#ff6b6b">${esc(L.err)}</div>`:''}
   ${L.list.length?L.list.map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="t"><b>№${esc(o.no)}</b> · ${esc(o.name)}</div><div class="mute sm">${fmtD(String(o.created_at||'').slice(0,10))}${o.product?' · '+esc(o.product):''}${o.country?' · '+esc(o.country):''}</div></div><span class="chip ${o.status==='new'?'red':o.status==='completed'?'done':o.status==='cancelled'?'gray':'work'}">${SST[o.status]||esc(o.status)}</span></div>
    ${o.comment?`<div class="pre" style="margin-top:8px">${esc(o.comment)}</div>`:''}${o.files?`<div class="mute sm" style="margin-top:6px">${o.files} ta rasm biriktirilgan — admin panelda koʻring</div>`:''}${o.sale?`<div class="mute sm" style="margin-top:6px">Savdo №${esc(o.sale)} bilan bogʻlangan</div>`:''}
-   <div class="g2" style="margin-top:10px"><a class="btn o" href="tel:${esc(telHref(o.phone))}">${ic('phone')} ${esc(o.phone)}</a><select data-a2="siteSt" data-id="${esc(o.id)}" aria-label="Holat">${Object.entries(SST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div style="margin-top:10px;display:grid;gap:8px"><a class="btn o" style="margin:0;white-space:nowrap" href="tel:${esc(telHref(o.phone))}">${ic('phone')} ${esc(o.phone)}</a><select data-a2="siteSt" data-id="${esc(o.id)}" aria-label="Holat">${Object.entries(SST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select></div>
    ${!o.sale&&o.status!=='cancelled'?`<button class="btn" style="margin-top:8px" data-a="siteToSale" data-id="${esc(o.id)}">${ic('plus')} Savdoga aylantirish</button>`:''}</div>`).join(''):'<div class="empty">Hozircha saytdan buyurtma yoʻq</div>'}`}
 document.addEventListener('change',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.a2==='siteSt')A.siteSt(el)});
 

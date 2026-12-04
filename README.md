@@ -5,8 +5,8 @@ Bitta Supabase bazasi atrofida uchta qism:
 | Qism | Qayerda | Kim uchun |
 |---|---|---|
 | **Ichki dastur "MARMAR ustaxona"** | `ustaxona/index.html` | Xodimlar: savdo, ombor, ishlar + **yangi "Sayt" bo'limi** |
-| **Ommaviy sayt** | `site/` → `MARMAR.uz` | Mijozlar: katalog, galereya, ariza, SMS kabinet (UZ/RU) |
-| **Admin panel** | `site/` → `MARMAR.uz/admin` | Egasi va administratorlar |
+| **Ommaviy sayt** | `site/` → `toshtarosh.uz` | Mijozlar: katalog, galereya, ariza, SMS kabinet (UZ/RU) |
+| **Admin panel** | `site/` → `toshtarosh.uz/admin` | Egasi va administratorlar |
 | **Baza** | `supabase/migrations/*.sql` | Hammasi uchun bitta |
 
 Mavjud ichki dastur jadvallari va funksiyalari **o'zgartirilmagan**. Barcha yangi obyektlar `site_` prefiksi bilan.
@@ -54,11 +54,11 @@ index.html                                  ichki dastur (+ "Sayt" bo'limi)
 ### 2. Bosh administrator
 `https://toshtarosh.github.io/marmar/sayt/admin` → **Bosh administratorni yaratish** → ism, email, parol (kamida 8 belgi). Email xati kelmaydi — hisob darhol tayyor. Bu oyna faqat birinchi marta ishlaydi, shuning uchun saytni joylagan zahoti bajaring.
 
-### 3. Domen (MARMAR.uz)
-Domen ulanganda sayt `marmar.uz` ildizida ishlashi uchun build `VITE_BASE=/` bilan qilinadi (Vercel yoki alohida Pages repo). Bu bosqichni domen tayyor bo'lganda birga qilamiz.
+### 3. Domen (toshtarosh.uz)
+Domen ulanganda sayt `toshtarosh.uz` ildizida ishlashi uchun build `VITE_BASE=/` bilan qilinadi (Vercel yoki alohida Pages repo). Bu bosqichni domen tayyor bo'lganda birga qilamiz.
 
 ### 4. SMS (Eskiz.uz) — keyinroq
-1. Eskiz'da shablonni tasdiqlating, masalan: `MARMAR.uz tasdiqlash kodi: {code}`.
+1. Eskiz'da shablonni tasdiqlating, masalan: `toshtarosh.uz tasdiqlash kodi: {code}`.
 2. Supabase → Authentication → Providers → **Phone** yoqing.
 3. Authentication → **Hooks** → *Send SMS hook* → HTTPS → `https://mjhthzxdctpdpsgpkawe.supabase.co/functions/v1/sms-hook`.
 4. Edge Functions → **Secrets**: `SEND_SMS_HOOK_SECRET` (Hooks'dagi `v1,whsec_...`), `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM`, `SMS_TEMPLATE`.
@@ -85,7 +85,7 @@ $$);
 - Do'konlar (App Store / Google Play): hisoblar ochilgach shu ilova Capacitor orqali o'raladi — dizayn va kod o'zgarmaydi.
 
 ## Tekshirish ro'yxati
-- [ ] `marmar.uz` ochiladi, til O'z/Ру almashadi.
+- [ ] `toshtarosh.uz` ochiladi, til O'z/Ру almashadi.
 - [ ] Ariza yuboring (rasm bilan) → "Rahmat, ariza №…" chiqadi.
 - [ ] Admin panelda ovozli signal + bildirishnoma, **Buyurtmalar**da ariza va rasmlar ko'rinadi.
 - [ ] Ichki dasturda **Sayt** bo'limida shu ariza ko'rinadi; holatni o'zgartiring → admin panel tarixida ko'rinadi.

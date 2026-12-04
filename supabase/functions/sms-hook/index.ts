@@ -6,7 +6,7 @@
 //   SEND_SMS_HOOK_SECRET   — Auth → Hooks bo'limida berilgan "v1,whsec_..." qiymat
 //   ESKIZ_EMAIL, ESKIZ_PASSWORD — Eskiz kabinetidagi login
 //   ESKIZ_FROM             — jo'natuvchi nomi (odatda "4546" yoki tasdiqlangan nik)
-//   SMS_TEMPLATE           — ixtiyoriy, masalan: "MARMAR.uz tasdiqlash kodi: {code}"
+//   SMS_TEMPLATE           — ixtiyoriy, masalan: "toshtarosh.uz tasdiqlash kodi: {code}"
 //                            (Eskiz faqat oldindan tasdiqlangan shablonni yuboradi!)
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0';
 
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const tpl = Deno.env.get('SMS_TEMPLATE') ?? 'MARMAR.uz tasdiqlash kodi: {code}';
+  const tpl = Deno.env.get('SMS_TEMPLATE') ?? 'toshtarosh.uz tasdiqlash kodi: {code}';
   try {
     await sendSms(data.user.phone, tpl.replace('{code}', data.sms.otp));
   } catch (e) {
