@@ -6,7 +6,7 @@ export default function HomePage() {
   return (
     <>
       {error && error !== 'NOT_CONFIGURED' && (
-        <div className="bg-red-900/40 px-4 py-2 text-center text-xs text-red-200">Ma'lumotlarni yuklashda xatolik: {error}</div>
+        <div className="bg-red-50 px-4 py-2 text-center text-xs text-red-700">Ma'lumotlarni yuklashda xatolik: {error}</div>
       )}
       {sections.map((s) => <RenderSection key={s.id} s={s} />)}
     </>

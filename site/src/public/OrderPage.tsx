@@ -9,7 +9,7 @@ export default function OrderPage() {
     <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 md:py-20">
       <div className="gold-line mb-5" />
       <h1 className="section-title">{t('order.title')}</h1>
-      <p className="mb-8 mt-3 text-white/60">{t('order.subtitle')}</p>
+      <p className="n-muted mb-8 mt-3">{t('order.subtitle')}</p>
       <OrderForm productId={q.get('product') || undefined} />
     </div>
   );

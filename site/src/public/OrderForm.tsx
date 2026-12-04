@@ -85,17 +85,17 @@ export default function OrderForm({ productId }: { productId?: string }) {
 
   if (done !== null) {
     return (
-      <div className="rounded-2xl border border-gold-500/30 bg-granite-900 p-8 text-center">
-        <CheckCircle2 className="mx-auto text-gold-400" size={48} />
-        <h3 className="mt-4 font-display text-2xl text-white">{t('order.success_title')}</h3>
-        <p className="mt-2 text-white/65">{t('order.success_body')} <b className="text-gold-300">№{done}</b></p>
+      <div className="rounded-2xl n-card p-8 text-center">
+        <CheckCircle2 className="mx-auto n-acc" size={48} />
+        <h3 className="mt-4 section-title !text-2xl">{t('order.success_title')}</h3>
+        <p className="mt-2 text-[color:var(--ink2)]">{t('order.success_body')} <b className="n-acc">№{done}</b></p>
         <button className="btn-ghost mt-6" onClick={() => setDone(null)}>OK</button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/5 bg-granite-900 p-5 sm:p-7">
+    <form onSubmit={submit} className="space-y-4 n-card p-5 sm:p-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="of-name">{t('order.name')} *</label>
@@ -121,23 +121,23 @@ export default function OrderForm({ productId }: { productId?: string }) {
         <span className="label">{t('order.files')}</span>
         <div className="flex flex-wrap gap-2">
           {files.map((f, i) => (
-            <div key={i} className="relative h-20 w-20 overflow-hidden rounded-xl border border-white/10 bg-granite-850">
-              {/^image\/(jpeg|png|webp)/.test(f.type) ? <img src={previews[i]} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center p-1 text-center text-[10px] text-white/60">{f.name}</div>}
+            <div key={i} className="relative h-20 w-20 overflow-hidden rounded-xl bg-[#f1f4f6]">
+              {/^image\/(jpeg|png|webp)/.test(f.type) ? <img src={previews[i]} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center p-1 text-center text-[10px] text-[color:var(--ink2)]">{f.name}</div>}
               <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white" aria-label="O'chirish"><X size={14} /></button>
             </div>
           ))}
           {files.length < 6 && (
-            <button type="button" onClick={() => fileRef.current?.click()} className="grid h-20 w-20 place-items-center rounded-xl border border-dashed border-white/20 text-white/50 hover:border-gold-400 hover:text-gold-300"><ImagePlus size={22} /></button>
+            <button type="button" onClick={() => fileRef.current?.click()} className="grid h-20 w-20 place-items-center rounded-xl n-soft text-[color:var(--ink2)]"><ImagePlus size={22} /></button>
           )}
         </div>
-        <p className="mt-1.5 text-xs text-white/40">{t('order.files_hint')}</p>
+        <p className="mt-1.5 text-xs text-[color:var(--ink2)]">{t('order.files_hint')}</p>
         <input ref={fileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
       </div>
-      <label className="flex items-start gap-3 text-sm text-white/65">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#c9a14e]" />
+      <label className="flex items-start gap-3 text-sm text-[color:var(--ink2)]">
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[color:var(--acc)]" />
         {t('order.consent')}
       </label>
-      {err && <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">{err}</div>}
+      {err && <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{err}</div>}
       <button type="submit" disabled={busy} className="btn-gold w-full !py-3.5 text-base">
         {busy ? <><Loader2 size={18} className="animate-spin" />{t('order.sending')}</> : t('order.send')}
       </button>

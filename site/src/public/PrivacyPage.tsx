@@ -10,8 +10,8 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
       <div className="gold-line mb-5" />
       <h1 className="section-title">{t('privacy.title')}</h1>
-      <div className="mt-8 whitespace-pre-line leading-relaxed text-white/70">{text}</div>
-      <div className="mt-10 flex flex-wrap items-center gap-3 rounded-2xl border border-white/5 bg-granite-900 p-5 text-sm text-white/70">
+      <div className="n-muted mt-8 whitespace-pre-line leading-relaxed">{text}</div>
+      <div className="n-card n-muted mt-10 flex flex-wrap items-center gap-3 p-5 text-sm">
         <span className="flex-1">{t('cookie.text')}</span>
         <button className={c === 'yes' ? 'btn-gold !py-2' : 'btn-ghost !py-2'} onClick={() => { setConsent('yes'); setC('yes'); }}>{t('cookie.accept')}</button>
         <button className={c === 'no' ? 'btn-gold !py-2' : 'btn-ghost !py-2'} onClick={() => { setConsent('no'); setC('no'); }}>{t('cookie.decline')}</button>

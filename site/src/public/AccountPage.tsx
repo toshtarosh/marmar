@@ -78,33 +78,33 @@ export default function AccountPage() {
     await supabase.from('site_customers').update({ full_name: name.trim().slice(0, 120) }).eq('user_id', session.user.id);
   };
 
-  if (loading) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="animate-spin text-gold-400" /></div>;
+  if (loading) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="animate-spin n-acc" /></div>;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-14 sm:px-6 md:py-20">
       <div className="gold-line mb-5" />
       <h1 className="section-title">{t('account.title')}</h1>
 
-      {!session && !settings.sms_login && <p className="mt-6 text-white/60">{t('account.disabled')}</p>}
+      {!session && !settings.sms_login && <p className="mt-6 text-[color:var(--ink2)]">{t('account.disabled')}</p>}
 
       {!session && settings.sms_login && (
-        <div className="mt-8 rounded-2xl border border-white/5 bg-granite-900 p-6">
-          <p className="mb-5 text-sm text-white/60">{t('account.intro')}</p>
+        <div className="mt-8 n-card p-6">
+          <p className="mb-5 text-sm text-[color:var(--ink2)]">{t('account.intro')}</p>
           {step === 'phone' ? (
             <form onSubmit={sendCode} className="space-y-4">
               <div><label className="label">{t('account.phone')}</label><input className="field" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-              {err && <div className="text-sm text-red-300">{err}</div>}
+              {err && <div className="text-sm text-red-600">{err}</div>}
               <button className="btn-gold w-full" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <MessageSquare size={16} />}{t('account.send_code')}</button>
             </form>
           ) : (
             <form onSubmit={verify} className="space-y-4">
-              <div className="text-sm text-white/70">{normPhone(phone)}</div>
+              <div className="text-sm text-[color:var(--ink2)]">{normPhone(phone)}</div>
               <div><label className="label">{t('account.code')}</label><input className="field text-center text-2xl tracking-[0.5em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus /></div>
-              {err && <div className="text-sm text-red-300">{err}</div>}
+              {err && <div className="text-sm text-red-600">{err}</div>}
               <button className="btn-gold w-full" disabled={busy || code.length < 4}>{busy && <Loader2 size={16} className="animate-spin" />}{t('account.verify')}</button>
               <div className="flex justify-between text-sm">
-                <button type="button" className="text-white/50 hover:text-white" onClick={() => setStep('phone')}>{t('btn.back')}</button>
-                <button type="button" className="text-gold-400 disabled:text-white/30" disabled={wait > 0 || busy} onClick={() => sendCode()}>{t('account.resend')}{wait > 0 ? ` (${wait})` : ''}</button>
+                <button type="button" className="text-[color:var(--ink2)] hover:text-[color:var(--ink)]" onClick={() => setStep('phone')}>{t('btn.back')}</button>
+                <button type="button" className="n-acc disabled:opacity-40" disabled={wait > 0 || busy} onClick={() => sendCode()}>{t('account.resend')}{wait > 0 ? ` (${wait})` : ''}</button>
               </div>
             </form>
           )}
@@ -114,10 +114,10 @@ export default function AccountPage() {
       {session && (
         <div className="mt-8 space-y-6">
           {!session.user.phone ? (
-            <p className="rounded-2xl border border-white/5 bg-granite-900 p-5 text-sm text-white/60">Siz administrator hisobi bilan kirgansiz. Mijoz kabineti uchun avval chiqing.</p>
+            <p className="n-card p-5 text-sm text-[color:var(--ink2)]">Siz administrator hisobi bilan kirgansiz. Mijoz kabineti uchun avval chiqing.</p>
           ) : (
-            <div className="rounded-2xl border border-white/5 bg-granite-900 p-5">
-              <div className="text-sm text-white/50">+{session.user.phone.replace(/^\+/, '')}</div>
+            <div className="n-card p-5">
+              <div className="text-sm text-[color:var(--ink2)]">+{session.user.phone.replace(/^\+/, '')}</div>
               <div className="mt-3 flex gap-2">
                 <input className="field" placeholder={t('account.name')} value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} maxLength={120} />
               </div>
@@ -125,17 +125,17 @@ export default function AccountPage() {
           )}
           {session.user.phone && (
             <div>
-              <h2 className="mb-3 font-display text-2xl text-white">{t('account.my_orders')}</h2>
+              <h2 className="mb-3 section-title !text-2xl">{t('account.my_orders')}</h2>
               {orders.length ? (
                 <div className="space-y-2">
                   {orders.map((o) => (
-                    <div key={o.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-granite-900 p-4">
-                      <div><div className="font-semibold text-white">№{o.no} {o.product_name && <span className="font-normal text-white/60">· {o.product_name}</span>}</div><div className="text-xs text-white/40">{dateOnly(o.created_at)}</div></div>
-                      <span className="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-semibold text-gold-300">{STATUS_LABEL[o.status]?.[lang] || o.status}</span>
+                    <div key={o.id} className="flex items-center justify-between n-card !rounded-[16px] p-4">
+                      <div><div className="font-semibold text-[color:var(--ink)]">№{o.no} {o.product_name && <span className="font-normal text-[color:var(--ink2)]">· {o.product_name}</span>}</div><div className="text-xs text-[color:var(--ink2)]">{dateOnly(o.created_at)}</div></div>
+                      <span className="rounded-full n-soft px-3 py-1 text-xs font-semibold n-acc">{STATUS_LABEL[o.status]?.[lang] || o.status}</span>
                     </div>
                   ))}
                 </div>
-              ) : <p className="text-white/50">{t('account.no_orders')}</p>}
+              ) : <p className="text-[color:var(--ink2)]">{t('account.no_orders')}</p>}
             </div>
           )}
           <button className="btn-ghost" onClick={() => supabase.auth.signOut()}><LogOut size={16} />{t('account.logout')}</button>

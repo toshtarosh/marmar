@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Gem } from 'lucide-react';
+import { ArrowUpRight, Mountain } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { money } from '../lib/format';
 import type { Product } from '../lib/types';
@@ -13,20 +13,19 @@ export default function ProductCard({ p }: { p: Product }) {
   const cat = categories.find((c) => c.id === p.category_id);
   const img = p.images[0];
   return (
-    <Link to={`/mahsulot/${p.id}`} className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-granite-900 transition hover:border-gold-500/40">
-      <div className="relative aspect-[4/5] overflow-hidden bg-granite-850">
+    <Link to={`/mahsulot/${p.id}`} className="n-card group relative flex flex-col overflow-hidden transition hover:-translate-y-1">
+      <div className="relative aspect-[4/5] overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 30% 20%, #f4f6f7 0%, #dfe5e9 55%, #c9d2d8 100%)' }}>
         {img
           ? <img src={img} alt={loc(p, 'name')} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-          : <div className="grid h-full w-full place-items-center text-white/15"><Gem size={48} /></div>}
-        {p.featured && <span className="absolute left-3 top-3 rounded-full bg-gold-500 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-granite-950">{t('catalog.featured')}</span>}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-granite-900 to-transparent" />
+          : <div className="grid h-full w-full place-items-center text-[#8a97a3]"><Mountain size={44} strokeWidth={1.6} /></div>}
+        {p.featured && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[color:var(--acc-d)]">{t('catalog.featured')}</span>}
       </div>
       <div className="flex flex-1 flex-col p-4">
-        {cat && <div className="text-[11px] font-semibold uppercase tracking-wider text-gold-500/80">{loc(cat, 'name')}</div>}
-        <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-white">{loc(p, 'name')}</h3>
+        {cat && <div className="n-muted text-[12px] font-semibold">{loc(cat, 'name')}</div>}
+        <h3 className="mt-0.5 text-[16px] font-bold leading-snug">{loc(p, 'name')}</h3>
         <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="text-sm font-semibold text-gold-300">{priceText(p, settings.currency, lang, t('price.on_request'))}</span>
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-white/10 text-white/60 transition group-hover:border-gold-400 group-hover:text-gold-300"><ArrowUpRight size={16} /></span>
+          <span className="n-acc text-[15px] font-extrabold">{priceText(p, settings.currency, lang, t('price.on_request'))}</span>
+          <span className="n-soft grid h-8 w-8 place-items-center rounded-full text-[color:var(--acc-d)] transition"><ArrowUpRight size={16} /></span>
         </div>
       </div>
     </Link>
