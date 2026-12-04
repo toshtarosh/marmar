@@ -1,5 +1,10 @@
-name: Saytni yig'ish (GitHub Pages /sayt)
+name: Saytni yig'ish (toshtarosh.uz)
 
+# site/ dagi kod o'zgarganda sayt yig'ilib, repo ildiziga joylanadi:
+#   toshtarosh.uz           — ommaviy sayt
+#   toshtarosh.uz/admin     — admin panel
+#   toshtarosh.uz/ilova/    — mobil ilova
+#   toshtarosh.uz/ustaxona/ — ichki dastur (ustaxona/index.html, yig'ilmaydi)
 on:
   push:
     branches: [main]
@@ -30,16 +35,20 @@ jobs:
       - name: Yig'ish
         working-directory: site
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/sayt/
+          VITE_BASE: /
         run: npm run build
-      - name: sayt/ papkasiga joylash
+      - name: Ildizga joylash
         run: |
-          rm -rf sayt
-          cp -r site/dist sayt
+          rm -rf assets ilova
+          cp -r site/dist/. .
+          # Xodimlar havolasi (#c=...) ichki dasturga yo'naltiriladi
+          sed -i '0,/<head>/s|<head>|<head><script>if(/^#c=/.test(location.hash))location.replace("ustaxona/"+location.hash)</script>|' index.html
+          grep -q 'ustaxona/' index.html
+          echo "toshtarosh.uz" > CNAME
           touch .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A sayt .nojekyll
+          git add -A index.html assets ilova favicon.png CNAME .nojekyll
           if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
           git commit -m "sayt: avtomatik yig'ildi (${GITHUB_SHA::7})"
           git push

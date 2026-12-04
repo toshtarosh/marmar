@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -143,7 +144,7 @@ button.item:not(.nochev)::after{content:"";position:absolute;right:16px;top:50%;
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body translate="no" class="notranslate">
 <div id="app"><div class="ld"><div><div class="logo" style="font-size:2rem">MARMAR</div><p>Yuklanmoqda…</p></div></div></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -178,7 +179,9 @@ document.documentElement.style.setProperty('--z',S.z);
 
 /* ---------- server (Supabase) ---------- */
 const CFGK='marmar_cfg';let CFG=lsGet(CFGK,null);
-const readHashCfg=()=>{const m=location.hash.match(/^#c=([A-Za-z0-9_\-=]+)/);if(!m)return false;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c.u&&c.k){CFG={url:c.u,key:c.k};lsSet(CFGK,CFG)}}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true};readHashCfg();
+const readHashCfg=()=>{const m=location.hash.match(/^#c=([A-Za-z0-9_\-=]+)/);if(!m)return false;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c.u&&c.k){CFG={url:c.u,key:c.k};lsSet(CFGK,CFG)}}catch(e){}return true};readHashCfg();
+/* havola konfiguratsiyasi manzilda qoladi — “Uy ekraniga qoʻshish”da ham ishlaydi */
+const keepCfgInUrl=()=>{try{if(CFG&&!/^#c=/.test(location.hash))history.replaceState(null,'',cfgLink())}catch(e){}};
 window.addEventListener('hashchange',()=>{if(readHashCfg())location.reload()});
 const cfgLink=()=>CFG?location.origin+location.pathname+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key})))).replace(/\+/g,'-').replace(/\//g,'_'):'';
 let SES=lsGet('marmar_ses',null);
@@ -204,6 +207,7 @@ async function doPull(){try{const full=since===null;const r=await rpc('pull',{p_
 async function op(fn,args,okMsg){S.busy=true;try{const r=await rpc(fn,{p_token:SES.token,...args});await pull();if(okMsg)toast(okMsg);return r||true}catch(e){toast(errText(e.message));return null}finally{S.busy=false}}
 async function init(){
   if(!CFG){S.ready=true;render();return}
+  keepCfgInUrl();
   if(SES){S.meId=SES.id;const c=lsGet('marmar_cache',null);if(c&&c.cache&&c.id===SES.id){COLS.forEach(k=>S.cache[k]=c.cache[k]||{});S.ready=true;render()}await pull();if(!S.ready){S.ready=true;render()}}
   else{try{S.hasUsers=await rpc('has_users')}catch(e){S.hasUsers=null;S.netErr=errText(e.message)}S.ready=true;render()}
   setInterval(()=>{if(SES&&document.visibilityState==='visible')pull()},8000);
@@ -473,6 +477,7 @@ function myJobsV(u,doneOnly){const js=sales().filter(s=>s.status!=='cancelled'&&
   ${st==='new'?`<button class="btn o" data-a="ist" data-id="${esc(s.id)}" data-st="work">${ic('play')} Ishni boshladim</button>`:''}<button class="btn g" data-a="ist" data-id="${esc(s.id)}" data-st="done">${ic('check')} Oʻrnatildi</button>`}</div>`}).join('')||`<div class="empty">${doneOnly?'Hali bajarilgan ish yoʻq':'Hozircha sizga biriktirilgan ish yoʻq'}</div>`}`}
 
 /* --- operator --- */
+const proofText=s=>`${settings().company}: Hurmatli ${s.customer.name}, toshga yoziladigan matnni tekshiring:\n\n${[s.deceased.name,[s.deceased.born,s.deceased.died].filter(Boolean).join(' – '),s.engraving].filter(Boolean).join('\n')}\n\nHammasi toʻgʻri boʻlsa “Tasdiqlayman” deb javob yozing.`;
 function designV(u,doneOnly){const js=sales().filter(s=>needDesign(s)&&(doneOnly?dst(s)==='done':dst(s)!=='done')).sort((a,b)=>doneOnly?(b.design.doneAt||'').localeCompare(a.design.doneAt||''):(a.ready||'9').localeCompare(b.ready||'9'));
   return `<h1 class="h1">${doneOnly?'Tayyor ishlar':'Dizayn navbati'}</h1>${doneOnly?'':`<div class="stats">${stat('Navbatda',js.filter(s=>dst(s)==='new').length)}${stat('Tayyorlanmoqda',js.filter(s=>dst(s)==='work').length)}</div>`}
   ${js.slice(0,doneOnly?40:200).map(s=>{const st=dst(s);const svc=(s.items||[]).filter(i=>isSvc(S.cache.products[i.pid])||/portret|yozuv|rasm/i.test(i.name));
@@ -481,6 +486,7 @@ function designV(u,doneOnly){const js=sales().filter(s=>needDesign(s)&&(doneOnly
   <div style="margin:10px 0">${(s.items||[]).map(i=>`<div>• ${esc(i.name)} × ${+i.qty}</div>`).join('')}</div>${svc.length?'':'<div class="mute sm" style="margin-bottom:8px">Portret xizmati tanlanmagan — faqat yozuv.</div>'}
   <div class="h2" style="margin:8px 0">Toshga yoziladigan matn</div><div class="pre" style="font-size:1.1rem;margin-bottom:10px">${esc(s.engraving||'— matn kiritilmagan —')}</div>
   <button class="btn o" data-a="copyEng" data-id="${esc(s.id)}">${ic('copy')} Matndan nusxa olish</button>
+  ${doneOnly?'':`<p class="mute sm" style="margin:0 0 10px">Matnni qoʻlda qayta yozmang — “Nusxa olish” bilan dizayn dasturiga qoʻying. Chop etishdan oldin mijozga tekshirishga yuboring:</p><div class="g2" style="margin-bottom:10px"><a class="btn o" href="https://wa.me/${esc(digits(telHref(s.customer.phone)))}?text=${encodeURIComponent(proofText(s))}" target="_blank" rel="noopener">${ic('send')} WhatsApp</a><a class="btn o" href="sms:${esc(telHref(s.customer.phone))}&body=${encodeURIComponent(proofText(s))}">${ic('msg')} SMS</a></div>`}
   ${doneOnly?`<div class="mute sm">Tayyorlagan: ${esc(uname(s.design.by))} · ${fmtD(s.design.doneAt)}</div>${s.design.note?`<div class="pre" style="margin-top:8px">${esc(s.design.note)}</div>`:''}`:`<label class="f"><span>Izoh (shrift, oʻlcham, mijoz bilan kelishuv)</span><textarea data-bind="notes.d${esc(s.id)}">${esc(S.notes['d'+s.id]??(s.design&&s.design.note)??'')}</textarea></label>
   ${st==='new'?`<button class="btn o" data-a="dst" data-id="${esc(s.id)}" data-st="work">${ic('play')} Ishni oldim</button>`:`<div class="mute sm" style="margin-bottom:8px">Ishlayapti: ${esc(uname(s.design.by))}</div>`}<button class="btn g" data-a="dst" data-id="${esc(s.id)}" data-st="done">${ic('check')} Tayyor — chop etildi</button>`}</div>`}).join('')||`<div class="empty">${doneOnly?'Hali tayyor ish yoʻq':'Navbat boʻsh'}</div>`}`}
 
@@ -595,7 +601,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.busy)return
   const busy=on=>{S.busy=on;if(btn){btn.disabled=on;btn.textContent=on?'Kuting…':bt}};
   try{
   if(e.target.id==='cf'){let u=val('#cu').trim().replace(/\/+$/,''),k=val('#ck').trim();if(!/^https:\/\/.+/.test(u))return toast('Manzil https:// bilan boshlanishi kerak');if(k.length<20)return toast('Kalitni toʻliq kiriting');
-    busy(true);const old=CFG;CFG={url:u,key:k};try{S.hasUsers=await rpc('has_users');lsSet(CFGK,CFG);S.netErr='';toast('Serverga ulandi');render()}catch(x){CFG=old;toast(x.message==='NET'?'Serverga ulanib boʻlmadi — manzilni tekshiring':'Ulanmadi: '+errText(x.message).slice(0,120))}}
+    busy(true);const old=CFG;CFG={url:u,key:k};try{S.hasUsers=await rpc('has_users');lsSet(CFGK,CFG);keepCfgInUrl();S.netErr='';toast('Serverga ulandi');render()}catch(x){CFG=old;toast(x.message==='NET'?'Serverga ulanib boʻlmadi — manzilni tekshiring':'Ulanmadi: '+errText(x.message).slice(0,120))}}
   if(e.target.id==='lf'){const l=val('#lg').trim().toLowerCase(),p=val('#pw');if(!l||!p)return toast('Login va parolni kiriting');busy(true);
     const r=await rpc('login',{p_login:l,p_pw:p});startSession(r);await pull();S.tab=null;S.view=null;render();const u=me();toast('Xush kelibsiz'+(u?', '+u.name:''))}
   if(e.target.id==='sf'){const n=val('#sn').trim(),l=val('#sl').trim().toLowerCase(),p=val('#sp');if(!n)return toast('Ismni kiriting');if(!/^[a-z0-9_.]{3,}$/.test(l))return toast('Login: kamida 3 ta lotin harf yoki raqam');if(p.length<4)return toast('Parol kamida 4 belgi');

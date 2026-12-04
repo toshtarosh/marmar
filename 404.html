@@ -1,11 +1,8 @@
-<!doctype html>
-<html lang="uz"><head><meta charset="utf-8"><title>MARMAR</title>
-<script>
-// GitHub Pages: /marmar/sayt/... ichidagi sahifalarni (masalan /admin) React ilovasiga yo'naltiramiz
-(function () {
-  var l = window.location, m = l.pathname.match(/^(\/[^/]+\/sayt\/ilova)(\/.*)?$/) || l.pathname.match(/^(\/[^/]+\/sayt)(\/.*)?$/);
-  if (m) { l.replace(m[1] + '/?__p=' + encodeURIComponent((m[2] || '/') + l.search) + l.hash); }
-})();
-</script>
-<style>body{font-family:system-ui;background:#0b0b0c;color:#ccc;display:grid;place-items:center;min-height:100vh;margin:0}</style>
-</head><body><p>Sahifa topilmadi · <a style="color:#c9a14e" href="./">MARMAR</a></p></body></html>
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>MARMAR</title><script>
+(function(){var l=location,p=l.pathname;if(l.search.indexOf('__p=')>-1)return;
+if(/^\/marmar(\/|$)/.test(p)){p=p.replace(/^\/marmar/,'')||'/';if(/^\/sayt(\/|$)/.test(p))p=p.replace(/^\/sayt/,'')||'/';l.replace(p+l.search+l.hash);return}
+if(/^\/sayt(\/|$)/.test(p)){l.replace((p.replace(/^\/sayt/,'')||'/')+l.search+l.hash);return}
+var m=p.match(/^\/ilova(\/.*)?$/);
+if(m){l.replace('/ilova/?__p='+encodeURIComponent((m[1]||'/')+l.search)+l.hash);return}
+l.replace('/?__p='+encodeURIComponent(p+l.search)+l.hash)})();
+</script></head><body style="background:#0b0b0c;color:#aaa;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><p>MARMAR · sahifa yuklanmoqda… <a style="color:#c9a14e" href="/">Bosh sahifa</a></p></body></html>

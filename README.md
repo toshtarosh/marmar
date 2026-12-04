@@ -4,7 +4,7 @@ Bitta Supabase bazasi atrofida uchta qism:
 
 | Qism | Qayerda | Kim uchun |
 |---|---|---|
-| **Ichki dastur "MARMAR ustaxona"** | `index.html` (ildizda, avvalgidek) | Xodimlar: savdo, ombor, ishlar + **yangi "Sayt" bo'limi** |
+| **Ichki dastur "MARMAR ustaxona"** | `ustaxona/index.html` | Xodimlar: savdo, ombor, ishlar + **yangi "Sayt" bo'limi** |
 | **Ommaviy sayt** | `site/` → `MARMAR.uz` | Mijozlar: katalog, galereya, ariza, SMS kabinet (UZ/RU) |
 | **Admin panel** | `site/` → `MARMAR.uz/admin` | Egasi va administratorlar |
 | **Baza** | `supabase/migrations/*.sql` | Hammasi uchun bitta |
@@ -39,15 +39,15 @@ index.html                                  ichki dastur (+ "Sayt" bo'limi)
 - Maxfiy (service role) kalit faqat Supabase ichida — Vercel'ga kerak emas.
 - Mijoz SMS-kabineti vaqtincha o'chirilgan (Eskiz ulanganda Sozlamalar'dan yoqiladi).
 
-### 1. Sayt manzillari (GitHub Pages — avtomatik)
+### 1. Sayt manzillari (toshtarosh.uz — avtomatik)
 | | Manzil |
 |---|---|
-| Ommaviy sayt | https://toshtarosh.github.io/marmar/sayt/ |
-| Admin panel | https://toshtarosh.github.io/marmar/sayt/admin |
-| **Mobil ilova (PWA)** | https://toshtarosh.github.io/marmar/sayt/ilova/ |
-| Ichki dastur (avvalgidek) | https://toshtarosh.github.io/marmar/ |
+| Ommaviy sayt | https://toshtarosh.uz/ |
+| Admin panel | https://toshtarosh.uz/admin |
+| **Mobil ilova (PWA)** | https://toshtarosh.uz/ilova/ |
+| Ichki dastur (xodimlar) | https://toshtarosh.uz/ustaxona/ (manba: `ustaxona/index.html`) |
 
-`site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni yig'ib, `sayt/` papkasiga joylaydi. Qo'lda hech narsa qilinmaydi.
+`site/` papkasidagi kod `main` ga tushganda GitHub Actions (`.github/workflows/sayt.yml`) saytni `VITE_BASE=/` bilan yig'ib, repo ildiziga (`index.html`, `assets/`, `ilova/`) joylaydi. Domen `CNAME` faylida. Eski `…github.io/marmar/…` havolalari `404.html` orqali yangi manzillarga yo'naltiriladi.
 
 *Muqobil:* Vercel'ga ham joylash mumkin (`vercel.json` tayyor, kalit kerak emas) — u holda mamlakat IP bo'yicha aniqroq aniqlanadi.
 
