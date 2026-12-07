@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f0f10">
+<meta name="theme-color" content="#0a0516">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MARMAR">
 <link rel="apple-touch-icon" href="icon.png">
@@ -12,18 +12,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MARMAR ustaxona</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: sokin, hurmatli, ishonchli — ustaxona daftari
-   IDEA: sayqallangan qora granit, unga oltin bilan oʻyilgan yozuv
-   PICTURE: kirishda oltin yozuvli tosh belgisi; ichkarida ishning oʻzi — katta raqamlar va tugmalar
-   COLOUR+TYPE: granit fon (mayda dog'li tekstura), oltin urgʻu, oq va kulrang yozuvlar; Fraunces + SF/Inter
-   LAYOUT: tepada panel, katta sarlavha, pastda tab-bar */
-:root{--z:1;color-scheme:dark;--bg:#0f0f10;--card:#1b1b1d;--card2:#26262a;--fill:#29292d;--line:rgba(120,120,128,.32);--ink:#fff;--mute:#9a9aa0;--mute2:#b9b9bf;--gold:#d9b45a;--gold2:#f0d083;--gold3:#a5802c;--soft:rgba(217,180,90,.15);--red:#ff5a4f;--green:#3ccf6a;--blue:#5aa9ff;--r:14px}
+/* VOICE: jonli, kechki shahar kayfiyati — ish kuni o'yin kabi qiziqarli
+   IDEA: tog'lar ortida botayotgan neon quyosh, ufqqa cho'zilgan yorug' to'r
+   PICTURE: kirishda neon quyosh va tog' belgisi; ichkarida katta, porlab turgan raqamlar
+   COLOUR+TYPE: tungi binafsha fon, pushti→to'q sariq→sariq quyosh gradienti, firuza urg'u; Anton (sarlavha, raqam) + Inter
+   LAYOUT: MARMARning o'z joylashuvi saqlangan: tepada panel, katta sarlavha, pastda tab-bar */
+:root{--z:1;color-scheme:dark;--bg:#0c0618;--card:#1c1033;--card2:#2a1748;--fill:#2b1a4a;--line:rgba(190,140,255,.18);--ink:#fff;--mute:#b4a3d4;--mute2:#d3c6ee;--gold:#ff3d9a;--gold2:#ff9ccf;--gold3:#ff7a2f;--cyan:#2de2e6;--sun:linear-gradient(100deg,#ff3d9a 0%,#ff7a2f 58%,#ffc93d 100%);--soft:rgba(255,61,154,.16);--red:#ff4d6d;--green:#2ee59d;--blue:#2de2e6;--r:16px}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{font-size:calc(17px * var(--z));-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.05) 0 .8px,transparent 1.3px) 0 0/7px 7px,radial-gradient(circle at 70% 60%,rgba(217,180,90,.05) 0 .9px,transparent 1.4px) 0 0/11px 11px,radial-gradient(circle at 45% 80%,rgba(0,0,0,.45) 0 1.4px,transparent 2px) 0 0/13px 13px,var(--bg);background-attachment:fixed;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-size:1rem;line-height:1.35;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(120% 60% at 50% 115%,rgba(255,122,47,.38) 0%,rgba(255,61,154,.22) 30%,transparent 62%),linear-gradient(180deg,#0a0516 0%,#150a2e 55%,#2a0f45 100%);background-attachment:fixed;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-size:1rem;line-height:1.35;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.in{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 button{font-family:inherit;cursor:pointer;letter-spacing:inherit}
 a{color:var(--gold);text-decoration:none}
@@ -174,6 +174,58 @@ button.item:not(.nochev)::after{content:"";position:absolute;right:16px;top:50%;
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .ld{min-height:100svh;display:grid;place-items:center;text-align:center;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ================= NEON TUN — tog'lar ortida botayotgan quyosh, tungi shahar ================= */
+body::before{content:"";position:fixed;left:-20%;right:-20%;bottom:0;height:38vh;z-index:-1;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(45,226,230,.55) 0 1px,transparent 1px 56px),repeating-linear-gradient(0deg,rgba(255,61,154,.6) 0 1px,transparent 1px 34px);
+  transform:perspective(320px) rotateX(62deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(0deg,#000 10%,transparent 85%);mask:linear-gradient(0deg,#000 10%,transparent 85%)}
+.logo{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.09em;font-size:1.35rem;background:var(--sun);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,61,154,.45))}
+.top{background:rgba(12,6,24,.78)!important;border-bottom:1px solid rgba(255,61,154,.22)!important}
+.av{background:var(--sun);color:#1a0b2e;box-shadow:0 0 0 2px rgba(255,255,255,.08),0 0 18px rgba(255,61,154,.5)}
+.nb{background:rgba(43,26,74,.8);color:var(--cyan)}
+.h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-style:italic;letter-spacing:.01em;font-size:2.25rem;line-height:1.05;text-shadow:0 0 22px rgba(255,61,154,.35)}
+.sub{color:var(--mute)}
+.sec{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.08em;font-size:.95rem;color:var(--cyan)}
+.card,.stat,.empty,.note{background:linear-gradient(160deg,rgba(44,22,82,.88),rgba(26,13,50,.9));border:1px solid rgba(255,61,154,.18);box-shadow:0 14px 34px -22px rgba(255,61,154,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.h2{color:#fff}
+.card .h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;font-size:1.15rem;color:var(--gold2)}
+.stat span{color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:.68rem}
+.stat b{font-family:Anton,Impact,sans-serif;font-weight:400;font-style:italic;letter-spacing:.02em;font-size:clamp(1.4rem,7vw,1.9rem);color:var(--cyan);text-shadow:0 0 14px rgba(45,226,230,.55)}
+.stat:first-child b{color:#ffd166;text-shadow:0 0 14px rgba(255,201,61,.55)}
+.stat b.low{color:var(--red)!important;text-shadow:0 0 14px rgba(255,77,109,.5)}
+.btn{background:var(--sun);color:#1a0b2e;font-weight:800;letter-spacing:.01em;box-shadow:0 10px 26px -12px rgba(255,61,154,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.o,.btn.d,.btn.g{background:rgba(43,26,74,.85);box-shadow:inset 0 0 0 1px rgba(255,61,154,.28)}
+.btn.o{color:var(--gold2)}.btn.d{color:var(--red)}.btn.g{color:var(--green);box-shadow:inset 0 0 0 1px rgba(46,229,157,.35)}
+.item{background:rgba(32,17,60,.92)}
+.card .item{background:var(--card2)}
+input,select,textarea{background-color:rgba(20,10,40,.85)!important;box-shadow:inset 0 0 0 1px rgba(190,140,255,.2)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(255,61,154,.35)!important}
+.chip{background:rgba(255,61,154,.16);color:var(--gold2)}
+.sum.big{color:#ffd166}
+.tabs{background:rgba(12,6,24,.88)!important;border-top:1px solid rgba(255,61,154,.25)!important}
+.tabs button.on{color:#fff}
+.tabs button.on .ic{color:var(--gold);fill:var(--gold);fill-opacity:.25;filter:drop-shadow(0 0 6px rgba(255,61,154,.8))}
+.tabs button.on::after{content:"";position:absolute;bottom:2px;width:22px;height:3px;border-radius:3px;background:var(--sun);box-shadow:0 0 10px rgba(255,61,154,.9)}
+.badge{background:var(--cyan);color:#0c0618;box-shadow:0 0 10px rgba(45,226,230,.8)}
+.back{color:var(--cyan)}
+.seg{background:rgba(20,10,40,.85)!important}
+.seg button.on{background:var(--sun)!important;color:#1a0b2e!important}
+.stepper button{background:rgba(43,26,74,.9);color:var(--cyan)}
+.chk input:checked{background:var(--gold);box-shadow:0 0 12px rgba(255,61,154,.6)}
+#toast{background:rgba(28,14,52,.96)!important;border:1px solid rgba(45,226,230,.45)!important;box-shadow:0 0 22px rgba(45,226,230,.35)}
+.modal .sheet,.modal .cancel{background:rgba(32,17,60,.97)!important}
+.modal .sheet button{color:var(--gold2)}
+.appicon{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 40px rgba(255,61,154,.45),0 0 80px rgba(255,122,47,.25)}
+.login .logo{font-size:2.8rem}
+.bub{background:rgba(43,26,74,.95);border:1px solid rgba(190,140,255,.16)}
+.msg.me .bub{background:var(--sun);color:#1a0b2e;border:0}
+.composer{background:rgba(12,6,24,.92)!important;border-top:1px solid rgba(255,61,154,.25)!important}
+.cbtn{background:rgba(43,26,74,.9);color:var(--cyan)}
+.cbtn.go,.mic{background:var(--sun);color:#1a0b2e;box-shadow:0 0 18px rgba(255,61,154,.55)}
+.mic.rec{background:var(--red);box-shadow:0 0 0 8px rgba(255,77,109,.25),0 0 24px rgba(255,77,109,.8)}
+.grp{background:rgba(20,10,40,.85);border:1px solid rgba(255,61,154,.28);box-shadow:0 0 24px -10px rgba(255,61,154,.5)}.grp input{background-color:transparent!important;box-shadow:none!important}.grp input+input{border-top:1px solid rgba(190,140,255,.18)}
+@media(prefers-reduced-motion:no-preference){.stat b{animation:neon 3.2s ease-in-out infinite alternate}}
+@keyframes neon{from{filter:brightness(1)}to{filter:brightness(1.2)}}
 </style>
 </head>
 <body translate="no" class="notranslate">
@@ -284,7 +336,7 @@ const M=(label,bind,v,part='')=>`<label class="f"><span>${label}</span><input da
 const chipSt=st=>`<span class="chip ${st==='done'?'done':st==='work'?'work':''}">${IST[st]||IST.new}</span>`;
 
 /* ---------- ekranlar ---------- */
-const STONE=`<svg class="appicon" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a2e"/><stop offset="1" stop-color="#070708"/></linearGradient><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d98e"/><stop offset="1" stop-color="#a5802c"/></linearGradient><pattern id="gr" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".5" fill="#fff" opacity=".07"/><circle cx="4" cy="4" r=".6" fill="#000" opacity=".35"/></pattern></defs><rect width="96" height="96" rx="22" fill="url(#ab)"/><rect width="96" height="96" rx="22" fill="url(#gr)"/><path d="M30 76V40a18 18 0 0 1 36 0v36z" fill="none" stroke="url(#ag)" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 76h48" stroke="url(#ag)" stroke-width="3.2" stroke-linecap="round"/><g stroke="url(#ag)" stroke-width="2.6" stroke-linecap="round"><path d="M40 47h16M42 54h12M40 63h16"/></g></svg>`;
+const STONE=`<svg class="appicon" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2c"/><stop offset="1" stop-color="#3a1050"/></linearGradient><linearGradient id="ns" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23d"/><stop offset=".55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ff3d9a"/></linearGradient><clipPath id="nc"><circle cx="48" cy="50" r="22"/></clipPath></defs><rect width="96" height="96" rx="22" fill="url(#nb)"/><g clip-path="url(#nc)"><rect x="20" y="26" width="56" height="48" fill="url(#ns)"/><g fill="#140a2c"><rect x="20" y="52" width="56" height="2"/><rect x="20" y="57" width="56" height="3"/><rect x="20" y="63" width="56" height="4"/></g></g><path d="M8 72 L28 52 L38 60 L52 44 L66 58 L76 50 L88 62 V96 H8Z" fill="#0c0618"/><path d="M8 72 L28 52 L38 60 L52 44 L66 58 L76 50 L88 62" fill="none" stroke="#2de2e6" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/><g stroke="#ff3d9a" stroke-width=".8" opacity=".55"><path d="M8 80H88M8 86H88M8 92H88M48 72V96M34 72L22 96M62 72L74 96"/></g></svg>`;
 function connectV(){return `<div class="login">${STONE}<span class="logo">MARMAR</span><p class="tag">Serverga ulash (bir marta)</p>
 <form id="cf"><div class="grp"><input id="cu" type="url" placeholder="https://xxxx.supabase.co" autocapitalize="none" autocorrect="off" aria-label="Server manzili"><input id="ck" placeholder="Kalit (anon yoki publishable key)" autocapitalize="none" autocorrect="off" aria-label="Kalit"></div>
 <button class="btn" type="submit">Ulash</button></form><p class="note">Bu maʼlumotlar Supabase → Project Settings → API boʻlimida turadi. Xodimlar bu oynani koʻrmaydi — admin ularga tayyor havola yuboradi.</p></div>`}
