@@ -352,6 +352,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending&&!isForm()
 
 /* ---------- yordamchilar ---------- */
 const me=()=>{const u=S.cache.users[S.meId];if(!u||u.active===false)return null;const r=SES&&SES.role;return r&&r!==u.role&&Array.isArray(u.roles)&&u.roles.includes(r)?{...u,role:r,baseRole:u.role}:u};
+/** xodimda shu vazifa bormi (asosiy yoki qo'shimcha) */
+const hasRole=(x,r)=>!!x&&(x.role===r||x.baseRole===r||(Array.isArray(x.roles)&&x.roles.includes(r)));
 /** xodimning barcha vazifalari: asosiy + qo'shimchalar */
 const rolesOf=u=>u?[u.baseRole||u.role,...(Array.isArray(u.roles)?u.roles:[])].filter((x,i,a)=>x&&a.indexOf(x)===i):[];
 const users=()=>Object.values(S.cache.users).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
@@ -552,7 +554,7 @@ function sillFormV(d){const c=sillCfg(),sl=d.sill,st=c.stones.find(x=>x.id===sl.
    <div class="stepper s"><button data-a="sillQ" data-i="${i}" data-d="-1" aria-label="Kamaytirish">${ic('minus')}</button><output>${+r.q||1}</output><button data-a="sillQ" data-i="${i}" data-d="1" aria-label="Koʻpaytirish">${ic('plus')}</button></div></div>
    <div id="p-sillp${i}">${sillPriceV(i)}</div></div>`).join('')}
   <button class="btn o s" data-a="sillAdd" style="margin-bottom:10px">${ic('plus')} Yana oʻlcham</button><div id="p-sillsum">${sillSumV()}</div><p class="mute sm" style="margin:8px 0 0">Oʻrnatish yoʻq — mijoz ustaxonadan olib ketadi. Ombordan avtomatik ayirilmaydi.</p></div>`}
-function newSaleV(){if(!S.draft)S.draft=newDraft();const d=S.draft;sillNorm(d);if(d.branch===undefined){const m0=me();d.branch=(m0&&m0.branch)||''}if(d.kind==='sill')sillLoad();const inst=users().filter(x=>x.role==='installer'&&x.active!==false);const sill=d.kind==='sill';
+function newSaleV(){if(!S.draft)S.draft=newDraft();const d=S.draft;sillNorm(d);if(d.branch===undefined){const m0=me();d.branch=(m0&&m0.branch)||''}if(d.kind==='sill')sillLoad();const inst=users().filter(x=>hasRole(x,'installer')&&x.active!==false);const sill=d.kind==='sill';
   return `<h1 class="h1">Yangi savdo</h1>
   <div class="seg">${[['memorial','Yodgorlik'],['sill','Padakolnik']].map(([k,l])=>`<button class="${d.kind===k?'on':''}" data-a="saleKind" data-id="${k}">${l}</button>`).join('')}</div>
   <div class="card"><div class="h2">1. Mijoz</div>${branches().length>1?`<label class="f"><span>Filial</span><select data-bind="draft.branch">${brOpts(d.branch||'','— belgilanmagan —')}</select></label>`:''}${F('Ism-familiyasi *','draft.customer.name',d.customer.name,'autocomplete="off"')}${F('Telefon raqami *','draft.customer.phone',d.customer.phone,'type="tel" inputmode="tel"')}${F('Manzili','draft.customer.address',d.customer.address)}</div>
@@ -566,7 +568,7 @@ function newSaleV(){if(!S.draft)S.draft=newDraft();const d=S.draft;sillNorm(d);i
   <button class="btn" data-a="saveSale">${ic('doc')} Savdoni rasmiylashtirish</button><button class="btn o" data-a="clearDraft">Formani tozalash</button>`}
 
 /* --- savdo tafsiloti --- */
-function saleV(id){const s=S.cache.sales[id];if(!s||!canSee(s))return '<div class="empty">Savdo topilmadi</div>';const u=me();const c=calc(s);const cn=s.status==='cancelled';const inst=users().filter(x=>x.role==='installer'&&x.active!==false);const ph=telHref(s.customer.phone);
+function saleV(id){const s=S.cache.sales[id];if(!s||!canSee(s))return '<div class="empty">Savdo topilmadi</div>';const u=me();const c=calc(s);const cn=s.status==='cancelled';const inst=users().filter(x=>hasRole(x,'installer')&&x.active!==false);const ph=telHref(s.customer.phone);
   return `<h1 class="h1">Savdo №${esc(s.no)} ${cn?'<span class="chip gray">Bekor qilingan</span>':''}${s.handover?'<span class="chip done">Topshirildi</span>':''}${s.archived?' <span class="chip gray">Arxivda</span>':''}</h1>
   <div class="g2" style="margin-bottom:12px"><button class="btn" data-a="contract" data-id="${esc(s.id)}">${ic('doc')} Shartnoma</button><a class="btn o" href="sms:${esc(ph)}&body=${encodeURIComponent(smsText(s))}" style="margin:0">${ic('msg')} SMS</a></div>
   <div class="card"><div class="h2">Mijoz</div><div class="t" style="font-size:1.15rem;font-weight:800">${esc(s.customer.name)}</div><div class="row" style="margin:6px 0"><a href="tel:${esc(ph)}" class="money" style="font-size:1.15rem">${ic('phone')} ${esc(s.customer.phone)}</a></div><div class="mute">${esc(s.customer.address||'')}</div><div class="mute sm" style="margin-top:6px">Sotuvchi: ${esc(uname(s.sellerId))} · ${fmtD(s.date)}${s.branch&&brName(s.branch)?' · '+esc(brName(s.branch)):''}</div></div>
@@ -795,7 +797,7 @@ function meV(u){return `<h1 class="h1">Mening hisobim</h1><div class="card"><div
 
 /* ---------- davomat (ishga keldim / ketdim) va statistika — roʻyxatlar faqat admin uchun ---------- */
 const ATT_ROLES=['seller','operator','installer'];
-const attRole=u=>!!u&&ATT_ROLES.includes(u.role);
+const attRole=u=>!!u&&ATT_ROLES.some(r=>hasRole(u,r));
 const OY=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 const OYQ=['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'];
 const HAFTA=['yak','dush','sesh','chor','pay','jum','shan'];
