@@ -50,7 +50,7 @@ export function NewsStrip({ title, className }: { title?: string; className?: st
   return (
     <section className={className}>
       <div className="mb-3 flex items-end justify-between gap-3 px-5">
-        <h2 className="n-h2">{title || t('news.title')}</h2>
+        <h2 className="n-h2">{title || t('nav.news')}</h2>
         <Link to="/yangiliklar" className="n-acc flex shrink-0 items-center gap-0.5 py-1 text-[14px] font-bold">{t('app.see_all')}<ArrowRight size={15} /></Link>
       </div>
       <div className="no-scrollbar flex snap-x-mand scroll-px-5 gap-3 overflow-x-auto px-5 pb-3">
