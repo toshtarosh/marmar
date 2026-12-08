@@ -53,6 +53,7 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'account.logout': { grp: 'Kabinet', uz: 'Chiqish', ru: 'Выйти' },
   'account.my_orders': { grp: 'Kabinet', uz: 'Mening buyurtmalarim', ru: 'Мои заявки' },
   'account.no_orders': { grp: 'Kabinet', uz: "Hozircha buyurtma yo'q", ru: 'Заявок пока нет' },
+  'account.sms_soon': { grp: 'Kabinet', uz: "SMS orqali kirish tez orada ishga tushadi. Hozircha buyurtmangizni ariza raqami va telefon raqamingiz orqali kuzatishingiz mumkin.", ru: 'Вход по SMS скоро заработает. Пока вы можете отследить заявку по её номеру и вашему телефону.' },
   'account.disabled': { grp: 'Kabinet', uz: "SMS orqali kirish vaqtincha o'chirilgan", ru: 'Вход по SMS временно отключён' },
 
   'footer.rights': { grp: 'Pastki qism', uz: 'Barcha huquqlar himoyalangan', ru: 'Все права защищены' },

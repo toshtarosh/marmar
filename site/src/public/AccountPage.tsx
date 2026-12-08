@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Loader2, LogOut, MessageSquare } from 'lucide-react';
+import { Loader2, LogOut, MessageSquare, PackageSearch } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { useSite } from '../lib/site';
 import { errMsg, supabase } from '../lib/supabase';
 import { dateOnly } from '../lib/format';
 import { STATUS_LABEL, type OrderStatus } from '../lib/types';
+import Tracker from '../features/Tracker';
 
 interface MyOrder { id: string; no: number; product_name: string; status: OrderStatus; created_at: string }
 
@@ -26,6 +27,8 @@ export default function AccountPage() {
   const [name, setName] = useState('');
   const [orders, setOrders] = useState<MyOrder[]>([]);
   const [wait, setWait] = useState(0);
+  // SMS xizmati (Eskiz) hali ulanmagan bo'lsa — xato o'rniga raqam + telefon orqali kuzatish
+  const [smsDown, setSmsDown] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
@@ -59,7 +62,13 @@ export default function AccountPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({ phone: p });
     setBusy(false);
-    if (error) return setErr(errMsg(error));
+    if (error) {
+      const code = (error as { code?: string }).code || '';
+      if (code === 'phone_provider_disabled' || code === 'sms_send_failed' || code === 'hook_timeout' || /phone provider|sending (sms|otp|confirmation)|hook/i.test(error.message)) {
+        setErr(''); setSmsDown(true); return;
+      }
+      return setErr(errMsg(error));
+    }
     setStep('code'); setWait(60);
   };
 
@@ -85,9 +94,17 @@ export default function AccountPage() {
       <div className="gold-line mb-5" />
       <h1 className="section-title">{t('account.title')}</h1>
 
-      {!session && !settings.sms_login && <p className="mt-6 text-[color:var(--ink2)]">{t('account.disabled')}</p>}
+      {!session && (!settings.sms_login || smsDown) && (
+        <div className="mt-8 space-y-5">
+          <div className="n-card flex gap-3 p-5 text-[15px] leading-relaxed text-[color:var(--ink2)]">
+            <PackageSearch size={22} className="n-acc mt-0.5 shrink-0" />
+            <p>{t('account.sms_soon')}</p>
+          </div>
+          <Tracker />
+        </div>
+      )}
 
-      {!session && settings.sms_login && (
+      {!session && settings.sms_login && !smsDown && (
         <div className="mt-8 n-card p-6">
           <p className="mb-5 text-sm text-[color:var(--ink2)]">{t('account.intro')}</p>
           {step === 'phone' ? (
