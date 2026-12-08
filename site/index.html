@@ -17,6 +17,58 @@
         if (p) history.replaceState(null, '', location.pathname.replace(/\/$/, '') + p + location.hash);
       })();
     </script>
+    <!-- Google va Yandex uchun: kompaniya va filiallar (Schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://toshtarosh.uz/#org",
+            "name": "MARMAR",
+            "url": "https://toshtarosh.uz/",
+            "logo": "https://toshtarosh.uz/favicon.png",
+            "description": "Granit va marmar yodgorlik toshlari, gravirovka, oʻrnatish, padakolniklar."
+          },
+          {
+            "@type": "LocalBusiness",
+            "@id": "https://toshtarosh.uz/#dostlik",
+            "name": "MARMAR — Doʻstlik filiali",
+            "url": "https://toshtarosh.uz/",
+            "image": "https://toshtarosh.uz/favicon.png",
+            "telephone": "+998200155050",
+            "parentOrganization": { "@id": "https://toshtarosh.uz/#org" },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Avtoshoxbekat hududi",
+              "addressLocality": "Doʻstlik tumani",
+              "addressRegion": "Jizzax viloyati",
+              "addressCountry": "UZ"
+            },
+            "geo": { "@type": "GeoCoordinates", "latitude": 40.525083, "longitude": 68.040861 },
+            "hasMap": "https://maps.app.goo.gl/7qXw45EHKvaqzR3PA"
+          },
+          {
+            "@type": "LocalBusiness",
+            "@id": "https://toshtarosh.uz/#jizzax",
+            "name": "MARMAR — Jizzax shahar filiali",
+            "url": "https://toshtarosh.uz/",
+            "image": "https://toshtarosh.uz/favicon.png",
+            "telephone": "+998880746767",
+            "parentOrganization": { "@id": "https://toshtarosh.uz/#org" },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Islom Karimov shoh koʻchasi, Xoʻja mozor qabristoni yonida",
+              "addressLocality": "Jizzax",
+              "addressRegion": "Jizzax viloyati",
+              "addressCountry": "UZ"
+            },
+            "geo": { "@type": "GeoCoordinates", "latitude": 40.142056, "longitude": 67.828806 },
+            "hasMap": "https://maps.app.goo.gl/fVL6oXebRfmE1V2Z7"
+          }
+        ]
+      }
+    </script>
   </head>
   <body style="background:#eef3f6">
     <div id="root"></div>
