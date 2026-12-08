@@ -78,7 +78,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   analytics: { enabled: true, retention_days: 365 },
   notifications: { sound: true, browser: true },
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
-  sms_login: true,
+  sms_login: false,
   calc: DEFAULT_CALC,
 };
 

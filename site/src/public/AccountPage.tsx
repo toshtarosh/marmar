@@ -6,6 +6,7 @@ import { errMsg, supabase } from '../lib/supabase';
 import { dateOnly } from '../lib/format';
 import { STATUS_LABEL, type OrderStatus } from '../lib/types';
 import Tracker from '../features/Tracker';
+import { Navigate } from 'react-router-dom';
 
 interface MyOrder { id: string; no: number; product_name: string; status: OrderStatus; created_at: string }
 
@@ -88,6 +89,8 @@ export default function AccountPage() {
   };
 
   if (loading) return <div className="grid min-h-[50vh] place-items-center"><Loader2 className="animate-spin n-acc" /></div>;
+  // SMS kirish o'chiq — eski havolalar to'g'ridan-to'g'ri buyurtmani kuzatishga o'tadi
+  if (!session && !settings.sms_login) return <Navigate to="/kuzatish" replace />;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-14 sm:px-6 md:py-20">

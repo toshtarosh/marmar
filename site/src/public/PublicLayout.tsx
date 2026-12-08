@@ -77,8 +77,9 @@ export default function PublicLayout() {
     { to: '/kuzatish', label: t('nav.track') },
     { to: '/sharhlar', label: t('nav.reviews') },
     { to: '/#about', label: t('nav.about') },
-    { to: '/kabinet', label: t('nav.account') },
-  ];
+    // SMS kabinet faqat admin Sozlamalarda yoqilganda menyuda ko'rinadi
+    settings.sms_login && { to: '/kabinet', label: t('nav.account') },
+  ].filter(Boolean) as { to: string; label: string }[];
   const phone = settings.phones[0];
   const showBanner = settings.privacy.cookie_banner && settings.analytics.enabled && consent === 'unset';
 
