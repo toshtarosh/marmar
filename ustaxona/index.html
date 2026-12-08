@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MARMAR">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MARMAR ustaxona</title>
@@ -285,6 +286,12 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px var(--gold),0 0 18p
 .ei.money{background:rgba(255,201,61,.14);color:#ffd166}
 .ei.work{background:rgba(45,226,230,.13);color:var(--cyan)}
 .ei.bad{background:rgba(255,77,109,.15);color:var(--red)}
+
+/* ---- bildirishnomalar ---- */
+.chk input{background-color:#3a2a5a!important}
+.chk input:checked{background-color:var(--gold)!important}
+.pushc .btn{margin:0}
+.ok{color:var(--green)!important}
 </style>
 </head>
 <body translate="no" class="notranslate">
@@ -314,6 +321,7 @@ const IST={new:'Kutilmoqda',work:'Jarayonda',done:'Oʻrnatildi'};
 const DEF_TERMS=['Buyurtmachi yozuv matni, sanalar va rasmni shartnomani imzolashdan oldin tekshirib tasdiqlaydi. Tasdiqlangandan keyingi oʻzgartirishlar qoʻshimcha haq evaziga bajariladi.','Qoldiq summa yodgorlik oʻrnatilgan kuni toʻliq toʻlanadi.','Ob-havo sababli oʻrnatish sanasi tomonlar kelishuvi bilan koʻchirilishi mumkin.','Ishlab chiqarishga berilgan buyurtma uchun oldindan toʻlangan summa qaytarilmaydi.','Nizolar muzokara yoʻli bilan, kelishilmasa amaldagi qonunchilik asosida hal qilinadi.'].join('\n');
 const I={mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',pause:'<path d="M8 5v14M16 5v14"/>',clip:'<path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',check:'<path d="M4 12l5 5L20 6"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',play:'<path d="M7 4l13 8-13 8z"/>',send:'<path d="M3 11l18-8-8 18-2-8z"/>'};
 I.chart='<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>';I.clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';I.lock='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';I.fwd='<path d="M9 5l7 7-7 7"/>';I.coin='<circle cx="12" cy="12" r="9"/><path d="M14.8 9.4c-.5-.9-1.5-1.4-2.8-1.4-1.7 0-2.8.8-2.8 2s1.1 1.6 2.8 1.9 2.8.8 2.8 2-1.1 2.1-2.8 2.1c-1.3 0-2.4-.5-2.9-1.5M12 6.2V8M12 16v1.8"/>';I.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';
+I.bell='<path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/>';
 I.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
@@ -331,12 +339,13 @@ const CFGK='marmar_cfg';
 const DEFAULT_CFG={url:'https://mjhthzxdctpdpsgpkawe.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qaHRoenhkY3RwZHBzZ3BrYXdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MjY4NDksImV4cCI6MjExMTIwMjg0OX0.zuY9RbtedvncYzkMifvys-rxNH0USJVz5w2txlaij5Q'};
 let CFG=lsGet(CFGK,null)||DEFAULT_CFG;
 const readHashCfg=()=>{const m=location.hash.match(/^#c=([A-Za-z0-9_\-=]+)/);if(!m)return false;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c.u&&c.k){CFG={url:c.u,key:c.k};lsSet(CFGK,CFG)}}catch(e){}return true};readHashCfg();
+const GO0=(()=>{try{return new URLSearchParams(location.search).get('go')||''}catch(e){return ''}})();
 /* havola konfiguratsiyasi manzilda qoladi — “Uy ekraniga qoʻshish”da ham ishlaydi */
 const keepCfgInUrl=()=>{try{if(CFG&&!/^#c=/.test(location.hash))history.replaceState(null,'',cfgLink())}catch(e){}};
 window.addEventListener('hashchange',()=>{if(readHashCfg())location.reload()});
 const cfgLink=()=>CFG?location.origin+location.pathname+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key})))).replace(/\+/g,'-').replace(/\//g,'_'):'';
 let SES=lsGet('marmar_ses',null);
-const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing'};
+const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing',NOSUB:'Bu telefonda bildirishnoma hali yoqilmagan',WAIT:'Biroz kuting va qayta bosing',SW:'Brauzer ruxsat bermadi'};
 function errText(m){m=String(m||'');const i=m.indexOf(':');const k=i>0?m.slice(0,i):m,arg=i>0?m.slice(i+1):'';if(k==='STOCK')return `${arg}: omborda yetarli emas`;if(k==='NOPROD')return `${arg} omborda topilmadi`;if(/function .* does not exist|Could not find the function/i.test(m))return 'Server sozlanmagan — SQL faylini Supabase’da ishga tushiring';return ERR[k]||('Xatolik: '+m)}
 async function rpc(fn,args={}){
   if(!CFG)throw new Error('NOCFG');const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
@@ -359,7 +368,7 @@ async function op(fn,args,okMsg){S.busy=true;try{const r=await rpc(fn,{p_token:S
 async function init(){
   if(!CFG){S.ready=true;render();return}
   keepCfgInUrl();
-  if(SES){S.meId=SES.id;const c=lsGet('marmar_cache',null);if(c&&c.cache&&c.id===SES.id){COLS.forEach(k=>S.cache[k]=c.cache[k]||{});S.ready=true;render()}await pull();if(!S.ready){S.ready=true;render()}attMe();attPoll()}
+  if(SES){S.meId=SES.id;const c=lsGet('marmar_cache',null);if(c&&c.cache&&c.id===SES.id){COLS.forEach(k=>S.cache[k]=c.cache[k]||{});S.ready=true;render()}await pull();if(!S.ready){S.ready=true;render()}attMe();attPoll();pushSync();if(GO0){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}goLink(GO0)}}
   else{try{S.hasUsers=await rpc('has_users')}catch(e){S.hasUsers=null;S.netErr=errText(e.message)}S.ready=true;render()}
   setInterval(()=>{if(SES&&document.visibilityState==='visible'){pull();if(S.att.me&&S.att.me.day!==today())attMe()}},8000);
   setInterval(()=>{if(SES&&document.visibilityState==='visible')attPoll()},15000);
@@ -437,7 +446,7 @@ function body(u){
     if(v.t==='stats')return back+statsV(u);
     if(v.t==='chat')return chatV(u);
   }
-  return attV(u)+tabBody(u)}
+  return attV(u)+pushBannerV(u)+tabBody(u)}
 function tabBody(u){
   switch(S.tab){case 'home':return homeV(u);case 'new':return newSaleV();case 'sales':return salesV(u);case 'stock':return stockV(u);case 'jobs':return u.role==='installer'?myJobsV(u,false):jobsV(u);case 'done':return myJobsV(u,true);case 'site':return siteV(u);case 'more':return moreV();case 'design':return designV(u,false);case 'ddone':return designV(u,true)}
   return '';
@@ -713,6 +722,7 @@ async function shrinkImg(file){if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(fi
   const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
   return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.82))}catch(e){return file}}
 document.addEventListener('change',async e=>{const el=e.target;
+  if(el.id==='pushChat'){S.push.chat=el.checked;lsSet('marmar_push_chat',el.checked);pushSync();toast(el.checked?'Chat xabarlari ham keladi':'Chat xabarlari kelmaydi');return}
   if(el.id==='pttT'){CH.ptt=el.checked;lsSet('marmar_ptt',CH.ptt);if(CH.ptt){const a=audioEl();a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';a.play().catch(()=>{});toast('Ratsiya yoqildi: ovozli xabarlar oʻzi eshittiriladi')}else{CH.queue=[];toast('Ratsiya oʻchirildi')}return}
   if(el.id==='chatFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';const isImg=/^image\//.test(f.type);const blob=isImg?await shrinkImg(f):f;
     if(blob.size>5*1048576){toast('Fayl 5 MB dan katta');return}toast('Yuborilmoqda…');
@@ -740,6 +750,7 @@ function settingsV(){const f=S.form;return `<h1 class="h1">Sozlamalar</h1><div c
 function meV(u){return `<h1 class="h1">Mening hisobim</h1><div class="card"><div class="t" style="font-size:1.2rem;font-weight:800">${esc(u.name)}</div><div class="mute">${ROLE[u.role]} · login: ${esc(u.login)}</div></div>
   <div class="card"><div class="h2">Parolni oʻzgartirish</div><label class="f"><span>Hozirgi parol</span><input id="op" type="password" autocomplete="current-password"></label><label class="f"><span>Yangi parol</span><input id="np" type="password" autocomplete="new-password"></label><button class="btn" data-a="chPw">${ic('check')} Parolni yangilash</button></div>
   <div class="card"><div class="h2">Harf oʻlchami</div><div class="row"><button class="btn o s" data-a="zoom" data-d="-1">A−</button><b class="grow" style="text-align:center;font-size:1.2rem">${Math.round(S.z*100)}%</b><button class="btn o s" data-a="zoom" data-d="1">A+</button></div></div>
+  ${pushCardV(u)}
   <button class="btn d" data-a="logout">${ic('out')} Chiqish</button>`}
 
 /* ---------- davomat (ishga keldim / ketdim) va statistika — roʻyxatlar faqat admin uchun ---------- */
@@ -859,6 +870,57 @@ function feedV(){const st=S.st,f=st.feed,d=st.day||today(),ok=f.key===d;const ro
   ${ids.length>1?`<div class="seg">${['',...ids].map(id=>`<button class="${who===id?'on':''}" data-a="stWho" data-id="${esc(id)}">${id?esc(String(uname(id)).split(' ')[0]):'Hammasi'}</button>`).join('')}</div>`:''}
   ${!ok?`<div class="mute">${f.err?esc(f.err):'Yuklanmoqda…'}</div>`:shown.length?shown.map(evV).join(''):'<div class="mute">Bu kunda harakat yoʻq.</div>'}</div>`}
 
+/* ---------- telefon bildirishnomalari (Web Push) — dastur yopiq boʻlsa ham keladi ---------- */
+const PUSH_ROLES={admin:'xodim keldi-ketdi, yangi savdo, saytdan ariza va chat',seller:'saytdan ariza, dizayn tayyor, yodgorlik oʻrnatildi va chat',operator:'yangi dizayn ishi va chat',installer:'sizga oʻrnatish biriktirilganda va chat',supervisor:'chat xabarlari'};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64uBytes=s=>{const t=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(t+'='.repeat((4-t.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+S.push={st:'',chat:lsGet('marmar_push_chat',true)!==false,busy:false};
+let swR=null;
+async function swGet(){if(!('serviceWorker' in navigator))return null;if(swR)return swR;try{swR=await navigator.serviceWorker.register('sw.js',{scope:'./'})}catch(e){swR=null}return swR}
+function pushCalc(sub){if(!pushCan())return isIOS&&!isStandalone()?'ios':'unsup';if(Notification.permission==='denied')return 'denied';return sub&&Notification.permission==='granted'?'on':'off'}
+const pushSave=sub=>rpc('push_save',{p_token:SES.token,p_sub:sub.toJSON(),p_prefs:{chat:S.push.chat},p_ua:navigator.userAgent.slice(0,200)});
+/* dastur ochilganda: obuna boʻlsa serverga qayta yozib qoʻyamiz (boshqa xodim kirgan boʻlsa ham shu telefon unga oʻtadi) */
+async function pushSync(){if(!SES)return;const reg=await swGet();let sub=null;try{sub=reg&&pushCan()?await reg.pushManager.getSubscription():null}catch(e){}
+  const st=pushCalc(sub);if(st==='on'){try{await pushSave(sub)}catch(e){}}
+  if(st!==S.push.st){S.push.st=st;if(S.view&&S.view.t==='me')render();else soft()}}
+/* faqat tugma bosilganda (iPhone ruxsat oynasini shunda koʻrsatadi) */
+async function pushOn(){if(!pushCan())return;let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+  if(perm!=='granted'){S.push.st=perm==='denied'?'denied':'off';render();return toast(perm==='denied'?'Telefon ruxsat bermadi':'Bildirishnoma yoqilmadi')}
+  S.push.busy=true;render();
+  try{const reg=await swGet();if(!reg)throw new Error('SW');await navigator.serviceWorker.ready;const key=await rpc('push_pubkey');if(!key)throw new Error('NOKEY');
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
+    await pushSave(sub);S.push.st='on';toast('Bildirishnomalar yoqildi')}
+  catch(e){toast(e.message==='NOKEY'?'Server hali tayyor emas — birozdan keyin urinib koʻring':'Yoqib boʻlmadi: '+errText(e.message))}
+  finally{S.push.busy=false;render()}}
+async function pushOff(){try{const reg=await swGet();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await rpc('push_del',{p_token:SES.token,p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}
+  S.push.st=pushCan()&&Notification.permission==='denied'?'denied':'off';render();toast('Bu telefonda bildirishnomalar oʻchirildi')}
+/* chiqishda: bu telefonga endi xabar kelmasin */
+async function pushForget(t){try{if(!t||!swR||!pushCan())return;const sub=await swR.pushManager.getSubscription();if(sub)await Promise.race([rpc('push_del',{p_token:t,p_endpoint:sub.endpoint}),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
+/* xodimning birinchi sahifasida: yoqishni taklif qilish */
+function pushBannerV(u){if(S.view||S.tab!==TABS[u.role][0][0])return '';const st=S.push.st;
+  if(st==='off'&&Notification.permission==='default'&&!lsGet('marmar_push_later',0))return `<div class="card pushc"><div class="h2">Bildirishnomalarni yoqing</div><p class="mute sm" style="margin:0 0 12px">Dastur yopiq boʻlsa ham telefonga xabar keladi: ${PUSH_ROLES[u.role]||'chat'}.</p><div class="g2"><button class="btn" data-a="pushOn">${ic('bell')} Yoqish</button><button class="btn o" data-a="pushLater">Keyinroq</button></div></div>`;
+  if(st==='ios'&&!lsGet('marmar_push_ios',0))return `<div class="card pushc"><div class="h2">Telefonga xabar kelsin desangiz</div><p class="sm" style="margin:0 0 12px">Safari pastidagi <b>Ulashish</b> → <b>«Uy ekraniga qoʻshish»</b> ni bosing, keyin dasturni oʻsha <b>MARMAR</b> belgisidan oching va bildirishnomani yoqing.</p><button class="btn o" data-a="pushIosOk">Tushunarli</button></div>`;
+  return ''}
+/* Mening hisobim → Bildirishnomalar */
+function pushCardV(u){const st=S.push.st;const what=`<p class="mute sm" style="margin:0 0 12px">Sizga keladi: ${PUSH_ROLES[u.role]||'chat'}.</p>`;let b;
+  if(st==='on')b=`<div class="sum"><span>Bu telefonda</span><b class="ok">Yoqilgan</b></div>${what}<label class="chk"><input type="checkbox" id="pushChat" ${S.push.chat?'checked':''}> Chat xabarlari ham kelsin</label><div class="g2" style="margin-top:12px"><button class="btn o" data-a="pushTest">Sinov xabari</button><button class="btn d" data-a="pushOff">Oʻchirish</button></div>`;
+  else if(st==='off')b=`${what}<button class="btn" data-a="pushOn" ${S.push.busy?'disabled':''}>${S.push.busy?'Kuting…':ic('bell')+' Yoqish'}</button>`;
+  else if(st==='denied')b=`<p class="sm" style="margin:0">Telefonda ruxsat berilmagan. iPhone: <b>Sozlamalar → Bildirishnomalar → MARMAR → Ruxsat berish</b>, keyin shu yerga qayting.</p>`;
+  else if(st==='ios')b=`<p class="sm" style="margin:0">iPhone'da bildirishnoma faqat <b>Uy ekranidagi MARMAR belgisidan</b> ochilganda ishlaydi: Safari'da <b>Ulashish → «Uy ekraniga qoʻshish»</b>, keyin oʻsha belgidan oching.</p>`;
+  else if(st==='unsup')b=`<p class="mute sm" style="margin:0">Bu telefon yoki brauzer bildirishnomani qoʻllamaydi. iPhone'da iOS 16.4 yoki yangisi kerak.</p>`;
+  else b='<p class="mute sm" style="margin:0">Tekshirilmoqda…</p>';
+  return `<div class="card"><div class="h2">Bildirishnomalar</div>${b}</div>`}
+/* bildirishnoma bosilganda kerakli joyni ochish */
+async function goLink(g){const u=me();if(!g||!u)return;
+  if(g==='chat')return go({t:'chat'});
+  if(g==='site'){if(TABS[u.role].some(t=>t[0]==='site')){S.tab='site';S.view=null;render();window.scrollTo(0,0)}return}
+  if(g==='stats'){if(u.role==='admin')A.stats();return}
+  if(g.indexOf('sale:')===0){const id=g.slice(5);if(!S.cache.sales[id])await pull();const s=S.cache.sales[id];if(s&&canSee(s))go({t:'sale',id});return}
+  S.view=null;S.tab=TABS[u.role][0][0];render();window.scrollTo(0,0)}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.go)goLink(d.go)});
+
 /* ---------- harakatlar ---------- */
 const PARTS={pick:pickList,totals:totalsV,slist:salesList,plist:stockList};
 const go=(v)=>{S.view=v;render();window.scrollTo(0,0)};
@@ -867,7 +929,7 @@ const A={
   back:()=>{const v=S.view;S.view=v&&v.back||null;render();window.scrollTo(0,0)},
   zoom:el=>{S.z=Math.min(1.6,Math.max(.8,Math.round((S.z+ +el.dataset.d*.1)*10)/10));document.documentElement.style.setProperty('--z',S.z);lsSet('marmar_z',S.z);if(fontSheet.redraw)fontSheet.redraw();if(S.view&&S.view.t==='me')render()},
   fontSheet:()=>fontSheet(),
-  logout:async()=>{if(await ask('Tizimdan chiqasizmi?','Chiqish')){const t=SES&&SES.token;dropSession(false);if(t)rpc('logout',{p_token:t}).catch(()=>{})}},
+  logout:async()=>{if(await ask('Tizimdan chiqasizmi?','Chiqish')){const t=SES&&SES.token;await pushForget(t);dropSession(false);if(t)rpc('logout',{p_token:t}).catch(()=>{})}},
   me:()=>go({t:'me'}),
   sf:el=>{S.sf=el.dataset.id;render()},
   newsale:()=>{S.draft=S.draft||newDraft();go({t:'newsale'})},
@@ -924,6 +986,11 @@ const A={
   stOpen:el=>{S.st.open=S.st.open===el.dataset.id?'':el.dataset.id;render()},
   stWho:el=>{S.st.who=el.dataset.id;render()},
   stBy:el=>{S.st.by=el.dataset.v;render()},
+  pushOn:()=>pushOn(),
+  pushOff:async()=>{if(await ask('Bu telefonga bildirishnomalar kelmasinmi?','Oʻchirish',true))pushOff()},
+  pushLater:()=>{lsSet('marmar_push_later',Date.now());render()},
+  pushIosOk:()=>{lsSet('marmar_push_ios',Date.now());render()},
+  pushTest:async()=>{try{await rpc('push_test',{p_token:SES.token});toast('Yuborildi — bir necha soniyada keladi')}catch(e){toast(errText(e.message))}},
   stDay:el=>{const d=dStart(S.st.day||today());d.setDate(d.getDate()+ +el.dataset.d);let v=ymd(d);if(v>today())v=today();S.st.day=v;S.st.who='';render();stLoad(false)},
   att:async el=>{const k=el.dataset.k;const r=await askNote(k==='in'?'Ishga kelganingizni belgilaysizmi? Rahbarga xabar boradi.':'Ishdan ketyapsizmi? Rahbarga xabar boradi.',k==='in'?'Ha, ishga keldim':'Ha, ketyapman');if(!r)return;
     S.busy=true;try{S.att.me=await rpc('att_mark',{p_token:SES.token,p_kind:k,p_note:r.note});toast(k==='in'?'Belgilandi. Xayrli ish kuni!':'Belgilandi. Yaxshi dam oling!');render()}catch(e){toast(errText(e.message));attMe()}finally{S.busy=false}},
@@ -972,7 +1039,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.busy)return
   if(e.target.id==='cf'){let u=val('#cu').trim().replace(/\/+$/,''),k=val('#ck').trim();if(!/^https:\/\/.+/.test(u))return toast('Manzil https:// bilan boshlanishi kerak');if(k.length<20)return toast('Kalitni toʻliq kiriting');
     busy(true);const old=CFG;CFG={url:u,key:k};try{S.hasUsers=await rpc('has_users');lsSet(CFGK,CFG);keepCfgInUrl();S.netErr='';toast('Serverga ulandi');render()}catch(x){CFG=old;toast(x.message==='NET'?'Serverga ulanib boʻlmadi — manzilni tekshiring':'Ulanmadi: '+errText(x.message).slice(0,120))}}
   if(e.target.id==='lf'){const l=val('#lg').trim().toLowerCase(),p=val('#pw');if(!l||!p)return toast('Login va parolni kiriting');busy(true);
-    const r=await rpc('login',{p_login:l,p_pw:p});startSession(r);await pull();S.tab=null;S.view=null;render();attMe();attPoll();const u=me();toast('Xush kelibsiz'+(u?', '+u.name:''))}
+    const r=await rpc('login',{p_login:l,p_pw:p});startSession(r);await pull();S.tab=null;S.view=null;render();attMe();attPoll();pushSync();const u=me();toast('Xush kelibsiz'+(u?', '+u.name:''))}
   if(e.target.id==='sf'){const n=val('#sn').trim(),l=val('#sl').trim().toLowerCase(),p=val('#sp');if(!n)return toast('Ismni kiriting');if(!/^[a-z0-9_.]{3,}$/.test(l))return toast('Login: kamida 3 ta lotin harf yoki raqam');if(p.length<4)return toast('Parol kamida 4 belgi');
     busy(true);const r=await rpc('setup_admin',{p_name:n,p_login:l,p_pw:p});startSession(r);await pull();render();toast('Admin yaratildi. Endi xodimlarni qoʻshing')}
   }catch(x){toast(errText(x.message))}finally{busy(false)}});
