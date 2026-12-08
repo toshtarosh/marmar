@@ -154,7 +154,7 @@ function OrderDetail({ id, onClose, onChanged }: { id: string; onClose: () => vo
       setSt(ord.status); setAdminNote(ord.admin_note || '');
       if (ord.attachments?.length) {
         const { data } = await supabase.storage.from(ORDER_BUCKET).createSignedUrls(ord.attachments, 3600);
-        setFiles((data || []).filter((x) => x.signedUrl).map((x) => ({ path: x.path || '', url: x.signedUrl })));
+        setFiles((data || []).filter((x) => x.signedUrl).map((x) => ({ path: x.path || '', url: x.signedUrl || '' })));
       } else setFiles([]);
     }
   }, [id]);

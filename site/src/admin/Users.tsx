@@ -12,7 +12,7 @@ const PERM_LABEL: Record<string, string> = {
 };
 
 // Supabase Edge Function `admin-users` (service key faqat Supabase ichida)
-async function api(body: unknown) {
+async function api(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke('admin-users', { body });
   if (error) {
     let code = 'Server xatosi';
