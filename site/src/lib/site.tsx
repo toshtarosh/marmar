@@ -53,6 +53,8 @@ function writeCache(scope: string, d: CacheData) {
   try { localStorage.setItem(`marmar_cache_${scope}`, JSON.stringify({ v: CACHE_V, t: Date.now(), d })); } catch { /* joy yo'q */ }
 }
 
+const coord = (x: unknown): number | null => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
+
 export function mergeSettings(v: Partial<SiteSettings> | null | undefined): SiteSettings {
   const s = { ...DEFAULT_SETTINGS, ...(v || {}) } as SiteSettings;
   s.seo = { ...DEFAULT_SETTINGS.seo, ...(v?.seo || {}) };
@@ -70,6 +72,13 @@ export function mergeSettings(v: Partial<SiteSettings> | null | undefined): Site
     stones: Array.isArray(sl.stones) ? sl.stones.map((x) => ({ ...x, colors: Array.isArray(x.colors) ? x.colors : [], prices: Array.isArray(x.prices) ? x.prices.map(Number) : [] })) : DEFAULT_SILL.stones,
     edges: Array.isArray(sl.edges) ? sl.edges : DEFAULT_SILL.edges,
   };
+  s.branches = Array.isArray(v?.branches)
+    ? v!.branches.filter((b) => b && b.id).map((b) => ({
+      id: String(b.id), name_uz: b.name_uz || '', name_ru: b.name_ru || '', address_uz: b.address_uz || '', address_ru: b.address_ru || '',
+      phone: b.phone || '', hours_uz: b.hours_uz || '', hours_ru: b.hours_ru || '', map_link: b.map_link || '',
+      lat: coord(b.lat), lng: coord(b.lng),
+    }))
+    : [];
   return s;
 }
 

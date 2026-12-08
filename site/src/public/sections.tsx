@@ -6,6 +6,7 @@ import { cls, phoneHref, telegramHref } from '../lib/format';
 import type { Section } from '../lib/types';
 import ProductCard from './ProductCard';
 import OrderForm from './OrderForm';
+import Branches from '../features/Branches';
 import Landscape from '../app/Landscape';
 import { SEASON, SEASON_NAME } from '../app/season';
 
@@ -177,17 +178,24 @@ export function ContactSection({ s }: { s: Section }) {
   const { block, settings, lang, t } = useSite();
   const b = block(s);
   const address = lang === 'ru' ? settings.address_ru : settings.address_uz;
+  const hasBranches = settings.branches.some((x) => x.name_uz || x.address_uz);
   return (
     <section id={s.key} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
+      {hasBranches && (
+        <div className="mb-12">
+          <Head title={t('branch.title')} />
+          <Branches map={s.content.show_map !== false} />
+        </div>
+      )}
       <div className="grid gap-8 md:grid-cols-5">
         <div className="md:col-span-2">
           <Head title={b.title} subtitle={b.subtitle} />
           <div className="n-card divide-y divide-[color:var(--line)] px-5">
             {settings.phones.map((p) => <a key={p} href={phoneHref(p)} className="flex items-center gap-3 py-4 text-lg font-bold hover:text-[color:var(--acc)]"><Phone size={19} className="n-acc" />{p}</a>)}
             {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4 font-semibold hover:text-[color:var(--acc)]"><Send size={19} className="n-acc" />{t('btn.telegram')}</a>}
-            {address && <div className="flex items-start gap-3 py-4 text-[color:var(--ink2)]"><MapPin size={19} className="n-acc mt-0.5 shrink-0" />{address}</div>}
+            {address && !hasBranches && <div className="flex items-start gap-3 py-4 text-[color:var(--ink2)]"><MapPin size={19} className="n-acc mt-0.5 shrink-0" />{address}</div>}
           </div>
-          {s.content.show_map !== false && settings.map_embed && (
+          {s.content.show_map !== false && settings.map_embed && !hasBranches && (
             <iframe title="map" src={settings.map_embed} loading="lazy" className="mt-6 h-64 w-full rounded-[22px]" style={{ boxShadow: 'var(--shadow)' }} referrerPolicy="no-referrer-when-downgrade" />
           )}
         </div>

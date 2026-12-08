@@ -134,8 +134,21 @@ export default function Orders() {
   );
 }
 
+/** filial nomlari (sayt sozlamalaridan) */
+function useBranchNames(): Record<string, string> {
+  const [m, setM] = useState<Record<string, string>>({});
+  useEffect(() => {
+    supabase.from('site_settings').select('value').eq('key', 'main').maybeSingle().then(({ data }) => {
+      const list = (data?.value as { branches?: { id: string; name_uz: string }[] } | null)?.branches;
+      if (Array.isArray(list)) setM(Object.fromEntries(list.map((b) => [b.id, b.name_uz])));
+    });
+  }, []);
+  return m;
+}
+
 function OrderDetail({ id, onClose, onChanged }: { id: string; onClose: () => void; onChanged: () => void }) {
   const toast = useToast();
+  const branchNames = useBranchNames();
   const [o, setO] = useState<Order | null>(null);
   const [hist, setHist] = useState<OrderHistory[]>([]);
   const [files, setFiles] = useState<{ path: string; url: string }[]>([]);
@@ -198,6 +211,7 @@ function OrderDetail({ id, onClose, onChanged }: { id: string; onClose: () => vo
               <div><dt className="text-xs text-slate-500">Sana</dt><dd className="font-medium">{dateTime(o.created_at)}</dd></div>
               <div><dt className="text-xs text-slate-500">Mamlakat</dt><dd className="font-medium">{o.country ? `${flag(o.country)} ${countryName(o.country)}` : '—'}</dd></div>
               <div><dt className="text-xs text-slate-500">Mahsulot / xizmat</dt><dd className="font-medium">{o.product_name || '—'}</dd></div>
+              {o.branch && <div><dt className="text-xs text-slate-500">Filial</dt><dd className="font-medium">{branchNames[o.branch] || o.branch}</dd></div>}
               <div><dt className="text-xs text-slate-500">Manba · til</dt><dd className="font-medium">{o.source} · {o.lang}</dd></div>
               <div className="col-span-2"><dt className="text-xs text-slate-500">Ichki dastur</dt><dd className="font-medium">{o.internal_sale ? <span className="inline-flex items-center gap-1"><Link2 size={14} />Savdo №{o.internal_sale} bilan bog'langan</span> : "Ustaxona dasturida “Sayt” bo'limida ko'rinadi"}</dd></div>
             </dl>

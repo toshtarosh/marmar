@@ -18,7 +18,7 @@ export function newClientToken(): string {
 export async function submitOrder(o: {
   token: string; name: string; phone: string; comment: string; files: File[];
   product?: Product | null; lang: Lang; design?: DesignData | null; extra?: { name: string; blob: Blob }[];
-  sill?: SillData | null;
+  sill?: SillData | null; branch?: string;
 }): Promise<{ no: number; duplicate: boolean }> {
   const paths: string[] = [];
   const all: { name: string; blob: Blob; raw: boolean }[] = [
@@ -43,6 +43,7 @@ export async function submitOrder(o: {
       visitor_id: ids.visitor_id, session_id: ids.session_id,
       design: o.sill ? null : o.design || null,
       sill: o.sill || null,
+      branch: o.branch || null,
     },
   });
   if (error) throw error;

@@ -52,6 +52,13 @@ export interface SiteSettings {
   sms_login: boolean;
   calc: CalcSettings;
   sill: SillSettings;
+  branches: Branch[];
+}
+
+/** Ustaxona filiallari (manzil, telefon, xarita) — sayt, ilova va ichki dastur uchun */
+export interface Branch {
+  id: string; name_uz: string; name_ru: string; address_uz: string; address_ru: string;
+  phone: string; hours_uz: string; hours_ru: string; map_link: string; lat: number | null; lng: number | null;
 }
 
 /** Narx kalkulyatori: asosiy narx katalogdagi mahsulotdan, qo'shimchalar shu yerdan */
@@ -123,6 +130,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   sms_login: false,
   calc: DEFAULT_CALC,
   sill: DEFAULT_SILL,
+  branches: [],
 };
 
 export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom' | 'story' | 'timeline' | 'stats';
@@ -298,6 +306,7 @@ export interface Order {
   admin_note: string;
   design?: DesignData | null;
   kind?: 'memorial' | 'sill';
+  branch?: string | null;
   sill?: SillData | null;
   session_id: string | null;
   created_at: string;

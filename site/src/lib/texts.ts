@@ -143,6 +143,11 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'nav.news': { grp: 'Menyu', uz: 'Yangiliklar', ru: 'Новости' },
   'nav.reviews': { grp: 'Menyu', uz: 'Sharhlar', ru: 'Отзывы' },
   'nav.sill': { grp: 'Menyu', uz: 'Padakolnik', ru: 'Подоконники' },
+  'branch.title': { grp: 'Filiallar', uz: 'Filiallarimiz', ru: 'Наши филиалы' },
+  'branch.map': { grp: 'Filiallar', uz: 'Xaritada ochish', ru: 'Открыть на карте' },
+  'branch.route': { grp: 'Filiallar', uz: "Yo'l ko'rsatish", ru: 'Проложить маршрут' },
+  'branch.pick': { grp: 'Filiallar', uz: 'Qaysi filialimizga murojaat qilasiz?', ru: 'В какой филиал обращаетесь?' },
+  'branch.any': { grp: 'Filiallar', uz: "Farqi yo'q", ru: 'Не важно' },
 
   'feat.title': { grp: 'Imkoniyatlar', uz: 'Uydan chiqmasdan', ru: 'Не выходя из дома' },
   'feat.sub': { grp: 'Imkoniyatlar', uz: "Yodgorlikni o'zingiz loyihalang, narxini hisoblang va buyurtmangizni kuzating.", ru: 'Спроектируйте памятник, рассчитайте цену и следите за заказом.' },

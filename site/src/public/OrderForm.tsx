@@ -6,6 +6,7 @@ import { errMsg, supabase } from '../lib/supabase';
 import { submitOrder } from '../lib/order';
 import { useDraft } from '../features/useDraft';
 import DraftAttachment from '../features/DraftAttachment';
+import { BranchPicker } from '../features/Branches';
 
 function newToken(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
@@ -22,6 +23,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [agree, setAgree] = useState(true);
+  const [branch, setBranch] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<number | null>(null);
@@ -61,7 +63,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
       const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
       const r = await submitOrder({
         token, name, phone, comment: full, files, product: p, lang,
-        design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles(),
+        design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles(), branch,
       });
       setDone(r.no);
       dr.done(r.no, phone);
@@ -100,6 +102,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
           <input id="of-phone" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required />
         </div>
       </div>
+      <BranchPicker value={branch} onChange={setBranch} labelClass="label" />
       <div>
         <label className="label" htmlFor="of-prod">{t('order.product')}</label>
         <select id="of-prod" className="field" value={pid} onChange={(e) => setPid(e.target.value)}>

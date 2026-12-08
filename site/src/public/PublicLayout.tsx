@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Eye, Instagram, MapPin, Menu, Phone, Send, X } from 'lucide-react';
+import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
@@ -169,10 +170,16 @@ export default function PublicLayout() {
             )}
           </div>
           <div className="space-y-4 text-sm">
-            {(lang === 'ru' ? settings.address_ru : settings.address_uz) && (
+            {settings.branches.some((b) => b.name_uz) ? settings.branches.filter((b) => b.name_uz).map((b) => (
+              <div key={b.id}>
+                <div className="label !text-white/55">{lang === 'ru' ? b.name_ru || b.name_uz : b.name_uz}</div>
+                <div className="text-white/80">{lang === 'ru' ? b.address_ru || b.address_uz : b.address_uz}</div>
+                {mapHref(b, lang) && <a href={mapHref(b, lang)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 font-semibold text-white hover:text-white/80"><MapPin size={14} />{t('footer.map')}</a>}
+              </div>
+            )) : (lang === 'ru' ? settings.address_ru : settings.address_uz) && (
               <div><div className="label !text-white/55">{t('footer.address')}</div><div className="text-white/80">{lang === 'ru' ? settings.address_ru : settings.address_uz}</div></div>
             )}
-            {settings.map_link && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
+            {settings.map_link && !settings.branches.some((b) => b.name_uz) && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
             <div className="flex flex-col gap-2 pt-2">
               {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
                 <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>

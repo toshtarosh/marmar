@@ -7,6 +7,7 @@ import { newClientToken, submitOrder } from '../../lib/order';
 import { phoneHref, telegramHref } from '../../lib/format';
 import Landscape from '../Landscape';
 import { useDraft } from '../../features/useDraft';
+import Branches, { BranchPicker } from '../../features/Branches';
 import DraftAttachment from '../../features/DraftAttachment';
 import { SEASON } from '../season';
 
@@ -22,6 +23,7 @@ export default function Order() {
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [agree, setAgree] = useState(true);
+  const [branch, setBranch] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<number | null>(null);
@@ -53,7 +55,7 @@ export default function Order() {
     setBusy(true);
     try {
       const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
-      const r = await submitOrder({ token, name, phone, comment: full, files, product, lang, design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles() });
+      const r = await submitOrder({ token, name, phone, comment: full, files, product, lang, design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles(), branch });
       setDone(r.no); dr.done(r.no, phone); setFiles([]); setComment(''); setToken(newClientToken());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e2) {
@@ -90,7 +92,18 @@ export default function Order() {
         {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="n-btn-ghost"><Send size={18} />Telegram</a>}
       </div>
 
-      {(address || hours || settings.phones.length > 0) && (
+      {settings.branches.some((b) => b.name_uz) ? (
+        <>
+          {settings.phones.length > 0 && (
+            <div className="n-card mx-4 mt-4 divide-y divide-[color:var(--line)] px-4">
+              {settings.phones.map((p) => (
+                <a key={p} href={phoneHref(p)} className="flex items-center gap-3 py-3.5"><Phone size={18} className="n-acc shrink-0" /><span className="text-[16px] font-bold">{p}</span></a>
+              ))}
+            </div>
+          )}
+          <Branches compact className="mx-4 mt-4" />
+        </>
+      ) : (address || hours || settings.phones.length > 0) && (
         <div className="n-card mx-4 mt-4 divide-y divide-[color:var(--line)] px-4">
           {settings.phones.map((p) => (
             <a key={p} href={phoneHref(p)} className="flex items-center gap-3 py-3.5"><Phone size={18} className="n-acc shrink-0" /><span className="text-[16px] font-bold">{p}</span></a>
@@ -114,6 +127,7 @@ export default function Order() {
         <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" sillPath="/padakolnik" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} onRemoveSill={dr.removeSill} />
         <div><label className="n-label" htmlFor="ao-name">{t('order.name')} *</label><input id="ao-name" className="n-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></div>
         <div><label className="n-label" htmlFor="ao-phone">{t('order.phone')} *</label><input id="ao-phone" className="n-input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></div>
+        <BranchPicker value={branch} onChange={setBranch} />
         <div>
           <label className="n-label" htmlFor="ao-prod">{t('order.product')}</label>
           <select id="ao-prod" className="n-input" value={pid} onChange={(e) => setPid(e.target.value)}>
