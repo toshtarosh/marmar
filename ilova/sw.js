@@ -1,8 +1,8 @@
 // MARMAR ilovasi — service worker
 // Sahifa: tarmoq birinchi (offline bo'lsa saqlangan nusxa).
-// Yig'ilgan fayllar (assets) va rasmlar: kesh birinchi.
+// Yig'ilgan fayllar (assets): kesh birinchi. Rasmlar: keshdan darhol, orqada yangilanadi.
 // Supabase ma'lumotlari (GET): tarmoq birinchi, offline bo'lsa oxirgi saqlangan javob.
-const V = 'marmar-ilova-v2';
+const V = 'marmar-ilova-v3';
 const SHELL = './';
 
 self.addEventListener('install', (e) => {
@@ -25,8 +25,17 @@ self.addEventListener('fetch', (e) => {
   }
   const isAsset = /\/assets\/.+\.(js|css|woff2?)$/.test(u.pathname) || u.hostname.endsWith('fonts.gstatic.com');
   const isImage = r.destination === 'image' || u.pathname.includes('/storage/v1/object/public/');
-  if (isAsset || isImage) {
+  if (isAsset) {
     e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => put(r, res))));
+    return;
+  }
+  if (isImage) {
+    // admin rasmni siqsa yoki almashtirsa — keyingi ochilishda yangisi ko'rinadi
+    e.respondWith(caches.match(r).then((hit) => {
+      const net = fetch(r).then((res) => put(r, res)).catch(() => hit);
+      if (hit) { e.waitUntil(net); return hit; }
+      return net;
+    }));
     return;
   }
   if (u.pathname.startsWith('/rest/v1/site_') || u.hostname.endsWith('fonts.googleapis.com')) {
