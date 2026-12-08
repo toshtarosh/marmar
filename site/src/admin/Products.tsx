@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, EyeOff, FolderCog, Gem, ImagePlus, Pencil, Plus, Search, Star, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, EyeOff, FolderCog, Gem, ImagePlus, Pencil, Percent, Plus, Search, Star, Trash2, X } from 'lucide-react';
 import { errMsg, supabase } from '../lib/supabase';
 import { cls, money } from '../lib/format';
 import type { Category, Product } from '../lib/types';
@@ -21,6 +21,7 @@ export default function Products() {
   const [q, setQ] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [p, c] = await Promise.all([
@@ -78,6 +79,7 @@ export default function Products() {
       <PageHeader title="Mahsulotlar" subtitle={list ? `${list.length} ta mahsulot` : ''}
         actions={<>
           <button className="a-btn-o" onClick={() => setCatsOpen(true)}><FolderCog size={16} />Kategoriyalar</button>
+          <button className="a-btn-o" onClick={() => setBulkOpen(true)}><Percent size={16} />Narxlarni o'zgartirish</button>
           <button className="a-btn" onClick={() => setDraft(blank(cat || cats[0]?.id || null, (list?.length || 0)))}><Plus size={16} />Yangi mahsulot</button>
         </>} />
 
@@ -117,6 +119,7 @@ export default function Products() {
 
       {draft && <ProductForm draft={draft} setDraft={setDraft} cats={cats} onSave={save} />}
       {catsOpen && <CategoriesModal cats={cats} onClose={() => { setCatsOpen(false); load(); }} />}
+      {bulkOpen && <BulkPriceModal list={list || []} cats={cats} defaultCat={cat} onClose={(changed) => { setBulkOpen(false); if (changed) load(); }} />}
       {node}
     </div>
   );
@@ -202,6 +205,65 @@ function CategoriesModal({ cats, onClose }: { cats: Category[]; onClose: () => v
         ))}
       </div>
       <p className="mt-3 text-xs text-slate-400">Kategoriyani yashirsangiz, uning mahsulotlari katalogda kategoriyasiz ko'rinadi. Slug — havola uchun lotin nom (masalan: granite).</p>
+    </Modal>
+  );
+}
+
+
+/* ------------- Narxlarni ommaviy o'zgartirish ------------- */
+function BulkPriceModal({ list, cats, defaultCat, onClose }: { list: Product[]; cats: Category[]; defaultCat: string; onClose: (changed: boolean) => void }) {
+  const toast = useToast();
+  const [cat, setCat] = useState(defaultCat);
+  const [pct, setPct] = useState('10');
+  const [round, setRound] = useState(1000);
+  const [busy, setBusy] = useState(false);
+  const p = Number(pct.replace(',', '.'));
+  const valid = Number.isFinite(p) && p !== 0 && p >= -90 && p <= 500;
+  const calc = (price: number) => Math.max(0, Math.round((price * (1 + p / 100)) / round) * round);
+  const affected = list.filter((x) => x.price !== null && (!cat || x.category_id === cat));
+  const apply = async () => {
+    if (!valid || !affected.length) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc('site_bulk_price', { p_category: cat || null, p_percent: p, p_round: round });
+    setBusy(false);
+    if (error) return toast(errMsg(error), 'err');
+    toast(`${data} ta mahsulot narxi yangilandi`);
+    onClose(true);
+  };
+  return (
+    <Modal open title="Narxlarni ommaviy o'zgartirish" onClose={() => onClose(false)}
+      footer={<><button className="a-btn-o" onClick={() => onClose(false)}>Bekor</button><button className="a-btn" disabled={!valid || !affected.length || busy} onClick={apply}>{busy ? 'Saqlanmoqda…' : `${affected.length} ta narxni o'zgartirish`}</button></>}>
+      <div className="space-y-4">
+        <Field label="Qaysi mahsulotlar">
+          <select className="a-input" value={cat} onChange={(e) => setCat(e.target.value)}>
+            <option value="">Barcha kategoriyalar</option>
+            {cats.map((c) => <option key={c.id} value={c.id}>{c.name_uz}</option>)}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="O'zgarish, %" hint="Oshirish: 10 · Kamaytirish: -5">
+            <input className="a-input" inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} />
+          </Field>
+          <Field label="Yaxlitlash">
+            <select className="a-input" value={round} onChange={(e) => setRound(Number(e.target.value))}>
+              <option value={1000}>1 000 so'mgacha</option><option value={10000}>10 000 so'mgacha</option><option value={100000}>100 000 so'mgacha</option><option value={1}>Yaxlitlamasdan</option>
+            </select>
+          </Field>
+        </div>
+        <div className="rounded-xl border border-slate-200">
+          <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold text-slate-500">Oldindan ko'rish ({affected.length} ta narxi bor mahsulot)</div>
+          {!affected.length ? <p className="p-3 text-sm text-slate-500">Narxi ko'rsatilgan mahsulot yo'q.</p> : (
+            <div className="max-h-56 divide-y divide-slate-100 overflow-y-auto">
+              {affected.slice(0, 30).map((x) => (
+                <div key={x.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <span className="truncate">{x.name_uz}</span>
+                  <span className="shrink-0 whitespace-nowrap text-slate-500">{money(x.price)} → <b className={valid ? (p > 0 ? 'text-emerald-700' : 'text-red-600') : ''}>{valid ? money(calc(Number(x.price))) : '—'}</b></span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </Modal>
   );
 }

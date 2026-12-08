@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ExternalLink, FileText, Link2, Phone, RefreshCw, Search, Send } from 'lucide-react';
+import { Copy, ExternalLink, FileText, Link2, PenLine, Phone, RefreshCw, Search, Send } from 'lucide-react';
 import { ORDER_BUCKET, errMsg, supabase } from '../lib/supabase';
 import { cls, countryName, dateTime, flag, phoneHref } from '../lib/format';
 import { ORDER_STATUSES, STATUS_LABEL, type Order, type OrderHistory, type OrderStatus } from '../lib/types';
+import { COLORS, FONTS, SHAPES, STONES } from '../features/designer';
 import { Empty, Loading, Modal, PageHeader, useToast } from './ui';
 
 const PAGE = 30;
@@ -199,6 +200,21 @@ function OrderDetail({ id, onClose, onChanged }: { id: string; onClose: () => vo
               <div><dt className="text-xs text-slate-500">Manba · til</dt><dd className="font-medium">{o.source} · {o.lang}</dd></div>
               <div className="col-span-2"><dt className="text-xs text-slate-500">Ichki dastur</dt><dd className="font-medium">{o.internal_sale ? <span className="inline-flex items-center gap-1"><Link2 size={14} />Savdo №{o.internal_sale} bilan bog'langan</span> : "Ustaxona dasturida “Sayt” bo'limida ko'rinadi"}</dd></div>
             </dl>
+            {o.design && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800"><PenLine size={14} />Mijoz konstruktorda yozgan matn</div>
+                  <button type="button" className="a-btn-o !px-2 !py-1 text-xs" onClick={() => {
+                    const d = o.design!;
+                    navigator.clipboard?.writeText([d.name, [d.born, d.died].filter(Boolean).join(' – '), d.text].filter(Boolean).join('\n')).then(() => toast('Nusxa olindi'));
+                  }}><Copy size={13} />Nusxa</button>
+                </div>
+                <div className="mt-2 text-base font-bold text-slate-900" translate="no">{o.design.name || '—'}</div>
+                <div className="text-sm text-slate-700">{[o.design.born, o.design.died].filter(Boolean).join(' – ')}</div>
+                {o.design.text && <div className="mt-1 whitespace-pre-line text-sm text-slate-700" translate="no">{o.design.text}</div>}
+                <div className="mt-1 text-xs text-slate-500">{[STONES[o.design.stone]?.uz, SHAPES[o.design.shape]?.uz && `shakl: ${SHAPES[o.design.shape].uz}`, FONTS[o.design.font]?.uz && `shrift: ${FONTS[o.design.font].uz}`, COLORS[o.design.color]?.uz && `yozuv: ${COLORS[o.design.color].uz}`, o.design.photo && 'portret bor'].filter(Boolean).join(' · ')}</div>
+              </div>
+            )}
             {o.comment && <div><div className="a-label">Mijoz izohi</div><div className="whitespace-pre-line rounded-xl border border-slate-200 p-3 text-sm">{o.comment}</div></div>}
             {files.length > 0 && (
               <div>

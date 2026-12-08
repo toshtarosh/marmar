@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Brush, Gem, Hammer, Images, Leaf, Mountain, PenTool, Phone, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { Brush, Calculator, Gem, Hammer, Images, Leaf, Mountain, Newspaper, PackageSearch, PenLine, PenTool, Phone, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { phoneHref, telegramHref } from '../../lib/format';
 import { Empty, ProductTile, Reveal, SectionHead } from '../ui';
 import Landscape from '../Landscape';
 import { SEASON, SEASON_NAME, greeting } from '../season';
+import { NewsStrip } from '../../features/News';
+import { ReviewsBlock } from '../../features/Reviews';
 
 const CAT_ICONS = [Mountain, Gem, PenTool, Brush, Sparkles];
 
@@ -41,17 +43,21 @@ function QuickActions() {
   const { t, settings } = useSite();
   const items = [
     { key: 'cat', label: t('app.quick.catalog'), icon: Gem, to: '/katalog' },
+    { key: 'con', label: t('nav.constructor'), icon: PenLine, to: '/konstruktor' },
+    settings.calc.enabled && { key: 'calc', label: t('nav.calc'), icon: Calculator, to: '/kalkulyator' },
+    { key: 'track', label: t('app.quick.track'), icon: PackageSearch, to: '/kuzatish' },
     { key: 'works', label: t('app.quick.works'), icon: Images, to: '/ishlar' },
+    { key: 'news', label: t('nav.news'), icon: Newspaper, to: '/yangiliklar' },
     settings.phones[0] && { key: 'call', label: t('app.quick.call'), icon: Phone, href: phoneHref(settings.phones[0]) },
     settings.telegram && { key: 'tg', label: 'Telegram', icon: Send, href: telegramHref(settings.telegram), ext: true },
   ].filter(Boolean) as { key: string; label: string; icon: typeof Gem; to?: string; href?: string; ext?: boolean }[];
   return (
-    <section className="mt-6 grid grid-cols-4 gap-2 px-4">
+    <section className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4 px-4">
       {items.map((it) => {
         const inner = (
           <>
-            <span className="n-soft grid h-14 w-14 place-items-center rounded-[20px] text-[color:var(--acc-d)]"><it.icon size={24} /></span>
-            <span className="mt-1.5 text-[12px] font-bold text-[color:var(--ink)]">{it.label}</span>
+            <span className="g-ico !h-14 !w-14 !rounded-[20px]"><it.icon size={24} /></span>
+            <span className="mt-1.5 line-clamp-2 text-center text-[12px] font-bold leading-tight text-[color:var(--ink)]">{it.label}</span>
           </>
         );
         return it.to
@@ -182,8 +188,8 @@ export function ConsultCard() {
         <div className="n-serif mt-3 text-[24px] font-semibold leading-tight">{t('app.cta.title')}</div>
         <p className="mt-2 text-[14px] leading-relaxed text-white/85">{t('app.cta.text')}</p>
         <div className="mt-5 grid grid-cols-2 gap-2.5">
-          {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="n-btn !bg-white !text-[color:var(--acc-d)] !shadow-none"><Phone size={17} />{t('app.quick.call')}</a>}
-          <Link to="/ariza" className="n-btn !bg-white/15 !shadow-none ring-1 ring-white/30">{t('app.form')}</Link>
+          {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="n-btn !bg-white !bg-none !text-[color:var(--acc-d)] !shadow-none"><Phone size={17} />{t('app.quick.call')}</a>}
+          <Link to="/ariza" className="n-btn !bg-white/15 !bg-none !shadow-none ring-1 ring-white/30">{t('app.form')}</Link>
         </div>
       </div>
     </section>
@@ -196,6 +202,7 @@ export default function Home() {
     <>
       <Hero />
       <QuickActions />
+      <NewsStrip className="mt-9" />
       <Categories />
       <Popular />
       {!products.length && (
@@ -204,6 +211,7 @@ export default function Home() {
       <Benefits />
       <Steps />
       <WorksPreview />
+      <section className="mt-10 px-4"><ReviewsBlock limit={3} /></section>
       <ConsultCard />
       <footer className="n-muted mt-10 px-5 text-center text-[12px]">
         <div className="n-serif text-[16px] font-semibold tracking-[0.14em] text-[color:var(--ink)]">{settings.site_name}</div>

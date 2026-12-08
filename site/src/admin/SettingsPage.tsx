@@ -42,6 +42,7 @@ export default function SettingsPage() {
       map_embed: (s.map_embed.match(/src="([^"]+)"/)?.[1] || s.map_embed).trim(),
       languages: s.languages.length ? s.languages : ['uz'],
       default_lang: s.languages.includes(s.default_lang) ? s.default_lang : (s.languages[0] || 'uz'),
+      calc: { ...s.calc, extras: s.calc.extras.filter((x) => x.uz.trim()).map((x) => ({ ...x, uz: x.uz.trim(), ru: x.ru.trim() })) },
     };
     const { error } = await supabase.from('site_settings').upsert({ key: 'main', value: clean });
     setBusy(false);
@@ -120,6 +121,32 @@ export default function SettingsPage() {
           <Field label="Statistikani saqlash muddati (kun)" hint="Eski tashrif ma'lumotlari shu muddatdan keyin o'chiriladi (README: avtomatik tozalash)">
             <input className="a-input" type="number" min={30} max={1825} value={s.analytics.retention_days} onChange={(e) => set({ analytics: { ...s.analytics, retention_days: Math.max(30, Number(e.target.value) || 365) } })} />
           </Field>
+        </Box>
+
+        <Box title="Narx kalkulyatori" desc="Asosiy narx katalogdagi mahsulot narxidan olinadi. Bu yerda — qo'shimchalar. Narx 0 bo'lsa «kelishiladi» deb chiqadi.">
+          <Toggle checked={s.calc.enabled} onChange={(v) => set({ calc: { ...s.calc, enabled: v } })} label="Saytda va ilovada kalkulyatorni ko'rsatish" />
+          <div className="space-y-2">
+            {s.calc.extras.map((x, i) => {
+              const upd = (v: Partial<typeof x>) => set({ calc: { ...s.calc, extras: s.calc.extras.map((y, j) => (j === i ? { ...y, ...v } : y)) } });
+              return (
+                <div key={x.id} className="rounded-xl border border-slate-200 p-3">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input className="a-input" placeholder="Nomi (o'zbekcha)" value={x.uz} onChange={(e) => upd({ uz: e.target.value })} />
+                    <input className="a-input" placeholder="Nomi (ruscha)" value={x.ru} onChange={(e) => upd({ ru: e.target.value })} />
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-end gap-2">
+                    <label className="w-40"><span className="a-label">Narxi, so'm</span><input className="a-input" type="number" min={0} step={1000} value={x.price} onChange={(e) => upd({ price: Math.max(0, Number(e.target.value) || 0) })} /></label>
+                    <label className="w-28"><span className="a-label">Ko'pi bilan, dona</span><input className="a-input" type="number" min={1} max={10} value={x.max} onChange={(e) => upd({ max: Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} /></label>
+                    <div className="mb-1.5"><Toggle checked={x.on} onChange={(v) => upd({ on: v })} label="Ko'rinsin" /></div>
+                    <button type="button" className="a-btn-danger ml-auto" onClick={() => set({ calc: { ...s.calc, extras: s.calc.extras.filter((_, j) => j !== i) } })}><Trash2 size={14} /></button>
+                  </div>
+                </div>
+              );
+            })}
+            <button type="button" className="a-btn-o" onClick={() => set({ calc: { ...s.calc, extras: [...s.calc.extras, { id: 'x' + Date.now().toString(36), uz: '', ru: '', price: 0, on: true, max: 1 }] } })}><Plus size={15} />Qo'shimcha qo'shish</button>
+          </div>
+          <Field label="Izoh (o'zbekcha)"><textarea className="a-input" rows={2} value={s.calc.note_uz} onChange={(e) => set({ calc: { ...s.calc, note_uz: e.target.value } })} /></Field>
+          <Field label="Izoh (ruscha)"><textarea className="a-input" rows={2} value={s.calc.note_ru} onChange={(e) => set({ calc: { ...s.calc, note_ru: e.target.value } })} /></Field>
         </Box>
 
         <Box title="Bildirishnomalar">

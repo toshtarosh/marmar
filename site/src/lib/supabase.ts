@@ -33,6 +33,13 @@ const ERRORS: Record<string, string> = {
   DB_ERROR: 'Bazaga yozib bo\'lmadi',
   AUTH_ERROR: 'Foydalanuvchini yaratib bo\'lmadi',
   'Invalid login credentials': "Email yoki parol noto'g'ri",
+  BAD_TEXT: "Fikr 10 belgidan uzun bo'lsin",
+  BAD_RATING: 'Baho tanlang',
+  DUPLICATE: 'Bu fikr allaqachon yuborilgan',
+  NOT_FOUND: 'Topilmadi',
+  BAD_INPUT: "Ma'lumotni to'liq kiriting",
+  BAD_PERCENT: "Foizni to'g'ri kiriting (−90% … +500%)",
+  BAD_ROUND: "Yaxlitlash noto'g'ri",
 };
 
 export function errMsg(e: unknown): string {

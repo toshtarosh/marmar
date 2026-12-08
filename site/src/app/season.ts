@@ -39,5 +39,13 @@ export function greeting(lang: 'uz' | 'ru', d = new Date()): string {
   return h < 5 ? 'Xayrli tun' : h < 12 ? 'Xayrli tong' : h < 18 ? 'Xayrli kun' : 'Xayrli kech';
 }
 
+/** Sahifa foni (iPhone'da tortib qo'yib yuborganda ko'rinadigan rang) */
+export const SEASON_BG: Record<Season, string> = {
+  spring: '#edf5ea',
+  summer: '#e9f3f9',
+  autumn: '#f5eee4',
+  winter: '#e8eff6',
+};
+
 /** Joriy sessiya uchun fasl (URL'dagi ?fasl= ustun) */
 export const SEASON: Season = seasonFromUrl() || currentSeason();

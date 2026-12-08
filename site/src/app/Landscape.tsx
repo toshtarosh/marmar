@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Season } from './season';
 
 /**
@@ -25,8 +25,18 @@ export default function Landscape({ season, className, particles = true }: { sea
     size: season === 'winter' ? 3 + (i % 3) : 6 + (i % 4),
   })), [season]);
 
+  const ref = useRef<HTMLDivElement>(null);
+  // ko'rinmay qolganda bulut, qor va qushlar harakati to'xtaydi — telefon kam qiziydi, sahifa silliq aylanadi
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) el.removeAttribute('data-off'); else el.setAttribute('data-off', ''); });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <div className={`n-scene ${className || ''}`} aria-hidden="true">
+    <div ref={ref} className={`n-scene ${className || ''}`} aria-hidden="true">
       <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
         <defs>
           <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">

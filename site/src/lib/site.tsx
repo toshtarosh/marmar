@@ -1,9 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { supabase, supabaseConfigured } from './supabase';
 import { DEFAULT_TEXTS } from './texts';
 import {
-  DEFAULT_SETTINGS, type Category, type Lang, type LocalizedBlock, type Media, type Product, type Section,
-  type SiteSettings, type SiteText,
+  DEFAULT_CALC, DEFAULT_SETTINGS, type CalcSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
+  type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText,
 } from './types';
 
 interface SiteCtx {
@@ -14,6 +14,8 @@ interface SiteCtx {
   categories: Category[];
   products: Product[];
   gallery: Media[];
+  news: News[];
+  reviews: ReviewsPublic;
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: string) => string;
@@ -25,6 +27,32 @@ interface SiteCtx {
 
 const Ctx = createContext<SiteCtx | null>(null);
 
+const EMPTY_REVIEWS: ReviewsPublic = { count: 0, avg: null, items: [] };
+
+interface CacheData {
+  settings: unknown;
+  sections: Section[];
+  texts: SiteText[];
+  categories: Category[];
+  products: Product[];
+  gallery: Media[];
+  news: News[];
+  reviews: ReviewsPublic;
+}
+const CACHE_V = 3;
+function readCache(scope: string): CacheData | null {
+  try {
+    const raw = localStorage.getItem(`marmar_cache_${scope}`);
+    if (!raw) return null;
+    const c = JSON.parse(raw) as { v: number; t: number; d: CacheData };
+    if (c.v !== CACHE_V || Date.now() - c.t > 14 * 864e5) return null;
+    return c.d;
+  } catch { return null; }
+}
+function writeCache(scope: string, d: CacheData) {
+  try { localStorage.setItem(`marmar_cache_${scope}`, JSON.stringify({ v: CACHE_V, t: Date.now(), d })); } catch { /* joy yo'q */ }
+}
+
 export function mergeSettings(v: Partial<SiteSettings> | null | undefined): SiteSettings {
   const s = { ...DEFAULT_SETTINGS, ...(v || {}) } as SiteSettings;
   s.seo = { ...DEFAULT_SETTINGS.seo, ...(v?.seo || {}) };
@@ -33,6 +61,8 @@ export function mergeSettings(v: Partial<SiteSettings> | null | undefined): Site
   s.privacy = { ...DEFAULT_SETTINGS.privacy, ...(v?.privacy || {}) };
   if (!Array.isArray(s.phones)) s.phones = [];
   if (!Array.isArray(s.languages) || !s.languages.length) s.languages = ['uz', 'ru'];
+  const c = (v?.calc || {}) as Partial<CalcSettings>;
+  s.calc = { ...DEFAULT_CALC, ...c, extras: Array.isArray(c.extras) ? c.extras : DEFAULT_CALC.extras };
   return s;
 }
 
@@ -55,8 +85,11 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [gallery, setGallery] = useState<Media[]>([]);
+  const [news, setNews] = useState<News[]>([]);
+  const [reviews, setReviews] = useState<ReviewsPublic>(EMPTY_REVIEWS);
   const [preview, setPreview] = useState(false);
   const [tick, setTick] = useState(0);
+  const lastLoad = useRef(0);
   const [lang, setLangState] = useState<Lang>(() => {
     try {
       const q = new URLSearchParams(location.search).get('lang');
@@ -71,9 +104,32 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
     try { localStorage.setItem('marmar_lang', l); } catch { /* */ }
   }, []);
 
+  const apply = useCallback((d: CacheData, pv: boolean) => {
+    const merged = mergeSettings(d.settings as Partial<SiteSettings> | null);
+    setSettings(merged);
+    setRawSections(d.sections || []);
+    setTexts(d.texts || []);
+    setCategories(d.categories || []);
+    setProducts((d.products || []).map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images : [] })));
+    setGallery(d.gallery || []);
+    setNews(d.news || []);
+    setReviews(d.reviews && Array.isArray(d.reviews.items) ? d.reviews : EMPTY_REVIEWS);
+    setPreview(pv);
+    // tanlangan til sozlamalarda yo'q bo'lsa — standart tilga o'tamiz
+    setLangState((cur) => (merged.languages.includes(cur) ? cur : merged.default_lang));
+  }, []);
+
+  // Oxirgi saqlangan nusxa darhol ko'rsatiladi (sayt bir zumda ochiladi), keyin yangilanadi
+  useEffect(() => {
+    if (!supabaseConfigured || readPreviewFlag()) return;
+    const c = readCache(scope);
+    if (c) { apply(c, false); setReady(true); }
+  }, [scope, apply]);
+
   useEffect(() => {
     if (!supabaseConfigured) { setError('NOT_CONFIGURED'); setReady(true); return; }
     let alive = true;
+    lastLoad.current = Date.now();
     (async () => {
       // preview faqat admin uchun
       let pv = false;
@@ -84,36 +140,42 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
           pv = Boolean(role);
         }
       }
-      const [st, sec, tx, cat, pr, gal] = await Promise.all([
+      const [st, sec, tx, cat, pr, gal, nw, rv] = await Promise.all([
         supabase.from('site_settings').select('value,draft').eq('key', 'main').maybeSingle(),
         supabase.from('site_sections').select('*').order('sort'),
         supabase.from('site_texts').select('*'),
         supabase.from('site_categories').select('*').eq('visible', true).order('sort'),
         supabase.from('site_products').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
         supabase.from('site_media').select('*').eq('in_gallery', true).order('sort').order('created_at', { ascending: false }),
+        supabase.from('site_news').select('*').eq('published', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30),
+        supabase.rpc('site_reviews_public', { p_limit: 40 }),
       ]);
       if (!alive) return;
       const firstErr = [st, sec, tx, cat, pr, gal].find((r) => r.error)?.error;
-      if (firstErr) setError(firstErr.message);
-      const sv = st.data ? ((pv && st.data.draft) || st.data.value) : null;
-      const merged = mergeSettings(sv as Partial<SiteSettings> | null);
-      setSettings(merged);
-      setRawSections((sec.data as Section[]) || []);
-      setTexts((tx.data as SiteText[]) || []);
-      setCategories((cat.data as Category[]) || []);
-      setProducts(((pr.data as Product[]) || []).map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images : [] })));
-      setGallery((gal.data as Media[]) || []);
-      setPreview(pv);
-      // tanlangan til sozlamalarda yo'q bo'lsa — standart tilga o'tamiz
-      setLangState((cur) => (merged.languages.includes(cur) ? cur : merged.default_lang));
+      if (firstErr) setError(firstErr.message); else setError('');
+      const d: CacheData = {
+        settings: st.data ? ((pv && st.data.draft) || st.data.value) : null,
+        sections: (sec.data as Section[]) || [],
+        texts: (tx.data as SiteText[]) || [],
+        categories: (cat.data as Category[]) || [],
+        products: (pr.data as Product[]) || [],
+        gallery: (gal.data as Media[]) || [],
+        // yangi jadvallar hali bo'lmasa ham sayt ishlayveradi
+        news: nw.error ? [] : ((nw.data as News[]) || []),
+        reviews: rv.error ? EMPTY_REVIEWS : ((rv.data as ReviewsPublic) || EMPTY_REVIEWS),
+      };
+      apply(d, pv);
+      if (!pv && !firstErr) writeCache(scope, d);
       setReady(true);
     })().catch((e) => { if (alive) { setError(String(e?.message || e)); setReady(true); } });
     return () => { alive = false; };
-  }, [tick]);
+  }, [tick, scope, apply]);
 
-  // Admin boshqa oynada saqlasa — saytga qaytganda yangilanadi
+  // Admin boshqa oynada saqlasa — saytga qaytganda yangilanadi (ko'pi bilan daqiqada bir marta)
   useEffect(() => {
-    const onVis = () => { if (document.visibilityState === 'visible') setTick((x) => x + 1); };
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastLoad.current > 60_000) setTick((x) => x + 1);
+    };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
@@ -181,7 +243,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   }, [lang, settings, scope]);
 
   const value: SiteCtx = {
-    ready, error, settings, sections, categories, products, gallery, lang, setLang, t, block, loc, preview,
+    ready, error, settings, sections, categories, products, gallery, news, reviews, lang, setLang, t, block, loc, preview,
     reload: () => setTick((x) => x + 1),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

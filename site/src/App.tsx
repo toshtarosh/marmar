@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, type ReactElement } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { SiteProvider } from './lib/site';
 import PublicLayout from './public/PublicLayout';
@@ -10,8 +10,20 @@ import AccountPage from './public/AccountPage';
 import PrivacyPage from './public/PrivacyPage';
 import NotFound from './public/NotFound';
 
-// Admin panel alohida yuklanadi — mijozlar uchun sayt tezroq ochiladi
+// Admin panel va yangi sahifalar alohida yuklanadi — mijozlar uchun sayt tezroq ochiladi
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+const fp = () => import('./public/FeaturePages');
+const ConstructorPage = lazy(() => fp().then((m) => ({ default: m.ConstructorPage })));
+const CalculatorPage = lazy(() => fp().then((m) => ({ default: m.CalculatorPage })));
+const TrackPage = lazy(() => fp().then((m) => ({ default: m.TrackPage })));
+const NewsPage = lazy(() => fp().then((m) => ({ default: m.NewsPage })));
+const NewsItemPage = lazy(() => fp().then((m) => ({ default: m.NewsItemPage })));
+const ReviewsPage = lazy(() => fp().then((m) => ({ default: m.ReviewsPage })));
+
+function PageLoading() {
+  return <div className="mx-auto max-w-6xl px-4 py-16"><div className="n-skel h-10 w-2/3 max-w-md" /><div className="n-skel mt-4 h-5 w-1/2 max-w-sm" /><div className="n-skel mt-8 h-72" /></div>;
+}
+const L = (el: ReactElement) => <Suspense fallback={<PageLoading />}>{el}</Suspense>;
 
 function Loading() {
   return <div className="grid min-h-screen place-items-center bg-slate-50 text-sm text-slate-500">Yuklanmoqda…</div>;
@@ -36,6 +48,12 @@ export default function App() {
         <Route path="buyurtma" element={<OrderPage />} />
         <Route path="kabinet" element={<AccountPage />} />
         <Route path="maxfiylik" element={<PrivacyPage />} />
+        <Route path="konstruktor" element={L(<ConstructorPage />)} />
+        <Route path="kalkulyator" element={L(<CalculatorPage />)} />
+        <Route path="kuzatish" element={L(<TrackPage />)} />
+        <Route path="yangiliklar" element={L(<NewsPage />)} />
+        <Route path="yangiliklar/:id" element={L(<NewsItemPage />)} />
+        <Route path="sharhlar" element={L(<ReviewsPage />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

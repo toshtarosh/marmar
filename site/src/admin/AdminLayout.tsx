@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  BarChart3, Bell, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LogOut, Menu, Package, Settings,
+  BarChart3, Bell, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Newspaper, Package, Settings,
   ShieldCheck, ShoppingBag, Smartphone, Users as UsersIcon, X,
 } from 'lucide-react';
 import { BASE, supabase } from '../lib/supabase';
@@ -17,6 +17,8 @@ const NAV: { to: string; label: string; icon: typeof LayoutDashboard; perm: Perm
   { to: '/admin/products', label: 'Mahsulotlar', icon: Package, perm: 'products' },
   { to: '/admin/content', label: 'Sayt kontenti', icon: FileText, perm: 'content' },
   { to: '/admin/media', label: 'Rasmlar', icon: ImageIcon, perm: 'content' },
+  { to: '/admin/news', label: 'Yangiliklar', icon: Newspaper, perm: 'content' },
+  { to: '/admin/reviews', label: 'Sharhlar', icon: MessageSquareQuote, perm: 'content' },
   { to: '/admin/settings', label: 'Sozlamalar', icon: Settings, perm: 'settings' },
   { to: '/admin/users', label: 'Administratorlar', icon: UsersIcon, perm: 'users' },
   { to: '/admin/audit', label: 'Audit log', icon: ShieldCheck, perm: 'audit' },
@@ -84,6 +86,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return () => { supabase.removeChannel(ch); clearInterval(iv); };
   }, [can, loadCount, toast]);
 
+  // tasdiq kutayotgan sharhlar soni
+  const [pendingReviews, setPendingReviews] = useState(0);
+  useEffect(() => {
+    if (!can('content')) return;
+    const load = () => supabase.from('site_reviews').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+      .then(({ count }) => setPendingReviews(count || 0));
+    load();
+    const iv = setInterval(load, 120_000);
+    return () => clearInterval(iv);
+  }, [can, loc.pathname]);
+
   const items = NAV.filter((n) => !n.perm || can(n.perm));
   const current = items.find((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)));
 
@@ -100,6 +113,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <n.icon size={18} />
             <span className="flex-1">{n.label}</span>
             {n.to === '/admin/orders' && newCount > 0 && <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[11px] font-bold text-granite-950">{newCount}</span>}
+            {n.to === '/admin/reviews' && pendingReviews > 0 && <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-granite-950">{pendingReviews}</span>}
           </NavLink>
         ))}
       </nav>

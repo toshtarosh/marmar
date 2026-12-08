@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Copy, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, ImagePlus, RefreshCw, Trash2, Zap } from 'lucide-react';
 import { MEDIA_BUCKET, errMsg, supabase } from '../lib/supabase';
 import { cls } from '../lib/format';
 import type { Media } from '../lib/types';
-import { CropModal, FOLDERS } from './media';
+import { CropModal, FOLDERS, uploadMedia } from './media';
+import { cropToBlob, kb, loadImage } from '../lib/image';
 import { Empty, Loading, Modal, PageHeader, Toggle, useConfirm, useToast } from './ui';
 
 export default function MediaPage() {
@@ -15,6 +16,7 @@ export default function MediaPage() {
   const [queue, setQueue] = useState<File[]>([]);
   const [edit, setEdit] = useState<Media | null>(null);
   const [replace, setReplace] = useState<{ m: Media; file: File } | null>(null);
+  const [opt, setOpt] = useState(false);
   const inp = useRef<HTMLInputElement>(null);
   const repInp = useRef<HTMLInputElement>(null);
 
@@ -60,7 +62,10 @@ export default function MediaPage() {
   return (
     <div>
       <PageHeader title="Rasmlar" subtitle="Supabase Storage'da saqlanadi"
-        actions={<button className="a-btn" onClick={() => inp.current?.click()}><ImagePlus size={16} />Rasm yuklash</button>} />
+        actions={<>
+          <button className="a-btn-o" onClick={() => setOpt(true)}><Zap size={16} />Rasmlarni siqish</button>
+          <button className="a-btn" onClick={() => inp.current?.click()}><ImagePlus size={16} />Rasm yuklash</button>
+        </>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
           <button onClick={() => setTab('gallery')} className={cls('rounded-md px-3 py-1.5 text-xs font-semibold', tab === 'gallery' ? 'bg-slate-900 text-white' : 'text-slate-600')}>Galereya (saytda)</button>
@@ -126,7 +131,70 @@ export default function MediaPage() {
         <CropModal file={replace.file} folder={replace.m.folder} replacePath={replace.m.path} onClose={() => setReplace(null)}
           onDone={(m) => { setList((l) => (l || []).map((x) => (x.id === m.id ? m : x))); setReplace(null); setEdit(null); }} />
       )}
+      {opt && <OptimizeModal onClose={() => { setOpt(false); load(); }} />}
       {node}
     </div>
+  );
+}
+
+
+/* ------------- Mavjud rasmlarni siqish (sayt tezroq ochilishi uchun) ------------- */
+function OptimizeModal({ onClose }: { onClose: () => void }) {
+  const toast = useToast();
+  const [state, setState] = useState<'idle' | 'run' | 'done'>('idle');
+  const [log, setLog] = useState<{ name: string; from: number; to: number; skip?: string }[]>([]);
+  const [prog, setProg] = useState({ i: 0, n: 0 });
+  const saved = log.reduce((a, x) => a + (x.skip ? 0 : x.from - x.to), 0);
+
+  const run = async () => {
+    setState('run'); setLog([]);
+    const { data, error } = await supabase.from('site_media').select('*').order('created_at');
+    if (error) { toast(errMsg(error), 'err'); setState('idle'); return; }
+    const list = (data as Media[]) || [];
+    setProg({ i: 0, n: list.length });
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      setProg({ i: i + 1, n: list.length });
+      const name = m.path.split('/').pop() || m.path;
+      try {
+        if (/\.(svg|ico)$/i.test(m.path)) { setLog((l) => [...l, { name, from: 0, to: 0, skip: 'vektor' }]); continue; }
+        const res = await fetch(m.url.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        const blob = await res.blob();
+        const img = await loadImage(blob);
+        const big = Math.max(img.naturalWidth, img.naturalHeight);
+        const logo = m.folder === 'logo';
+        const max = logo ? 800 : 1600;
+        if (blob.size < 280_000 && big <= max) { setLog((l) => [...l, { name, from: blob.size, to: blob.size, skip: 'yaxshi' }]); continue; }
+        const out = await cropToBlob(img, { aspect: null, zoom: 1, offsetX: 0, offsetY: 0, maxSide: max, quality: 0.82, keepAlpha: logo });
+        if (out.blob.size > blob.size * 0.85) { setLog((l) => [...l, { name, from: blob.size, to: blob.size, skip: 'kichik' }]); continue; }
+        await uploadMedia(out.blob, m.folder, { width: out.width, height: out.height }, { replacePath: m.path });
+        setLog((l) => [...l, { name, from: blob.size, to: out.blob.size }]);
+      } catch (e) {
+        setLog((l) => [...l, { name, from: 0, to: 0, skip: 'xato: ' + errMsg(e) }]);
+      }
+    }
+    setState('done');
+  };
+
+  return (
+    <Modal open title="Rasmlarni siqish" onClose={state === 'run' ? () => {} : onClose}
+      footer={state === 'run' ? <span className="text-sm text-slate-500">Ishlanmoqda… {prog.i} / {prog.n}</span>
+        : <><button className="a-btn-o" onClick={onClose}>Yopish</button>{state === 'idle' && <button className="a-btn" onClick={run}><Zap size={16} />Boshlash</button>}</>}>
+      <p className="text-sm text-slate-600">Yuklangan katta rasmlar 1600 px gacha kichraytirilib, WebP/JPEG formatda qayta saqlanadi. Havolalar o'zgarmaydi — sayt va ilovadagi rasmlar o'z joyida qoladi, faqat tezroq ochiladi.</p>
+      {log.length > 0 && (
+        <div className="mt-4 max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 text-sm">
+          {log.map((x, i) => (
+            <div key={i} className="flex items-center justify-between gap-3 px-3 py-2">
+              <span className="truncate text-slate-700">{x.name}</span>
+              <span className={cls('shrink-0 whitespace-nowrap', x.skip ? 'text-slate-400' : 'font-semibold text-emerald-700')}>
+                {x.skip ? (x.skip === 'yaxshi' ? `${kb(x.from)} · yaxshi` : x.skip === 'kichik' ? `${kb(x.from)} · o'zgarmadi` : x.skip) : `${kb(x.from)} → ${kb(x.to)}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {state === 'done' && <p className="mt-3 text-sm font-semibold text-slate-900">Tayyor. Tejaldi: {kb(saved)}.</p>}
+    </Modal>
   );
 }

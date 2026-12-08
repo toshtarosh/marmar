@@ -4,12 +4,12 @@ import { Eye, Instagram, MapPin, Menu, Phone, Send, X } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
-import { SEASON, SEASON_SKY } from '../app/season';
+import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
 import Landscape from '../app/Landscape';
 import '../app/app.css';
 
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [consent, setC] = useState<Consent>(getConsent());
@@ -36,11 +36,11 @@ export default function PublicLayout() {
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', SEASON_SKY[SEASON]);
-    document.body.style.background = SEASON_SKY[SEASON];
+    document.body.style.background = SEASON_BG[SEASON];
   }, []);
 
   if (!ready) {
-    return <div className="nat" data-season={SEASON}><Landscape season={SEASON} className="h-[70vh]" /></div>;
+    return <div className="nat" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /><Landscape season={SEASON} className="h-[70vh]" /></div>;
   }
 
   if (error === 'NOT_CONFIGURED') {
@@ -64,17 +64,27 @@ export default function PublicLayout() {
     );
   }
 
+  // wide: faqat keng ekranda (xl) yuqori menyuda; torroq ekranda "☰" menyuda
   const nav = [
     { to: '/katalog', label: t('nav.catalog') },
-    { to: '/#about', label: t('nav.about') },
+    { to: '/konstruktor', label: t('nav.constructor') },
+    settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc') },
     { to: '/#gallery', label: t('nav.gallery') },
-    { to: '/#contact', label: t('nav.contact') },
+    news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), wide: true },
+    { to: '/#contact', label: t('nav.contact'), wide: true },
+  ].filter(Boolean) as { to: string; label: string; wide?: boolean }[];
+  const more = [
+    { to: '/kuzatish', label: t('nav.track') },
+    { to: '/sharhlar', label: t('nav.reviews') },
+    { to: '/#about', label: t('nav.about') },
+    { to: '/kabinet', label: t('nav.account') },
   ];
   const phone = settings.phones[0];
   const showBanner = settings.privacy.cookie_banner && settings.analytics.enabled && consent === 'unset';
 
   return (
-    <div className="nat min-h-screen" data-season={SEASON}>
+    <div className="nat site min-h-screen" data-season={SEASON}>
+      <div className="n-backdrop" aria-hidden="true" />
       {preview && (
         <div className="sticky top-0 z-[60] flex items-center justify-center gap-2 bg-amber-400 px-3 py-1.5 text-xs font-semibold text-black">
           <Eye size={14} /> Preview rejimi — e'lon qilinmagan o'zgarishlar ko'rsatilmoqda
@@ -90,15 +100,15 @@ export default function PublicLayout() {
               : <span className="n-serif text-[24px] font-semibold tracking-[0.14em] text-[color:var(--ink)] md:text-[28px]">{settings.site_name}</span>}
           </Link>
 
-          <nav className="hidden items-center gap-8 lg:flex">
+          <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
             {nav.map((n) => (
-              <NavLink key={n.to} to={n.to} className="text-[15px] font-semibold text-[color:var(--ink2)] transition hover:text-[color:var(--acc)]">{n.label}</NavLink>
+              <NavLink key={n.to} to={n.to} className={cls('whitespace-nowrap text-[15px] font-semibold text-[color:var(--ink2)] transition hover:text-[color:var(--acc)]', n.wide && 'hidden xl:inline')}>{n.label}</NavLink>
             ))}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {settings.languages.length > 1 && (
-              <div className="flex rounded-[14px] bg-white p-1 text-xs font-bold shadow-[inset_0_0_0_1px_var(--line)]">
+              <div className="flex rounded-[14px] border border-white/80 bg-white/55 p-1 text-xs font-bold shadow-[inset_0_1px_0_#fff]">
                 {settings.languages.map((l) => (
                   <button key={l} onClick={() => setLang(l)} className={cls('rounded-[10px] px-2.5 py-1.5 transition', lang === l ? 'bg-[color:var(--ink)] text-white' : 'text-[color:var(--ink2)]')}>
                     {l === 'uz' ? "O'z" : 'Ру'}
@@ -106,15 +116,17 @@ export default function PublicLayout() {
                 ))}
               </div>
             )}
-            {phone && <a href={phoneHref(phone)} className="hidden items-center gap-2 text-[15px] font-bold text-[color:var(--ink)] hover:text-[color:var(--acc)] md:flex"><Phone size={16} className="n-acc" />{phone}</a>}
-            <Link to="/buyurtma" className="btn-gold hidden !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
-            <button onClick={() => setOpen(true)} className="n-icon-btn lg:hidden" aria-label="Menu"><Menu size={20} /></button>
+            {phone && <a href={phoneHref(phone)} className="hidden items-center gap-2 whitespace-nowrap text-[15px] font-bold text-[color:var(--ink)] hover:text-[color:var(--acc)] md:flex lg:hidden 2xl:flex"><Phone size={16} className="n-acc" />{phone}</a>}
+            {phone && <span className="hidden lg:block 2xl:hidden"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
+            <Link to="/buyurtma" className="btn-gold hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
+            {/* .n-icon-btn o'zi display beradi — shuning uchun ko'rinishni o'rab turgan span boshqaradi */}
+            <span className="xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
           </div>
         </div>
       </header>
 
       {open && (
-        <div className="fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] lg:hidden">
+        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] xl:hidden">
           <Landscape season={SEASON} className="h-[180px]" particles={false} />
           <div className="p-6 pt-4">
           <div className="flex items-center justify-between">
@@ -122,8 +134,8 @@ export default function PublicLayout() {
             <button onClick={() => setOpen(false)} className="n-icon-btn" aria-label="Yopish"><X size={20} /></button>
           </div>
           <nav className="mt-10 flex flex-col gap-1">
-            {nav.map((n) => <Link key={n.to} to={n.to} className="n-serif border-b border-[color:var(--line)] py-4 text-[28px] font-semibold">{n.label}</Link>)}
-            <Link to="/kabinet" className="n-serif border-b border-[color:var(--line)] py-4 text-[28px] font-semibold">{t('nav.account')}</Link>
+            {nav.map((n) => <Link key={n.to} to={n.to} className="n-serif border-b border-[color:var(--line)] py-3.5 text-[26px] font-semibold">{n.label}</Link>)}
+            {more.map((n) => <Link key={n.to} to={n.to} className="n-serif border-b border-[color:var(--line)] py-3.5 text-[26px] font-semibold">{n.label}</Link>)}
           </nav>
           <Link to="/buyurtma" className="btn-gold mt-8 w-full">{t('nav.order')}</Link>
           {phone && <a href={phoneHref(phone)} className="btn-ghost mt-3 w-full"><Phone size={16} />{phone}</a>}
@@ -131,7 +143,7 @@ export default function PublicLayout() {
         </div>
       )}
 
-      <main><Outlet /></main>
+      <main key={loc.pathname} className="n-page"><Outlet /></main>
 
       <Landscape season={SEASON} className="mt-10 h-[160px] md:h-[220px]" particles={false} />
       <footer id="footer" className="bg-[#22303a] text-white">
@@ -159,6 +171,11 @@ export default function PublicLayout() {
               <div><div className="label !text-white/55">{t('footer.address')}</div><div className="text-white/80">{lang === 'ru' ? settings.address_ru : settings.address_uz}</div></div>
             )}
             {settings.map_link && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
+            <div className="flex flex-col gap-2 pt-2">
+              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
+                <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>
+              ))}
+            </div>
           </div>
         </div>
         <div className="border-t border-white/5">
@@ -170,9 +187,9 @@ export default function PublicLayout() {
       </footer>
 
       {/* telefonda pastki tezkor panel */}
-      <div className="fixed inset-x-3 bottom-0 z-40 flex gap-2 rounded-[22px] bg-white/90 p-2 shadow-[0_0_0_1px_rgba(31,43,51,.06),0_16px_40px_-16px_rgba(31,60,80,.45)] backdrop-blur-xl sm:hidden" style={{ marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
-        {phone && <a href={phoneHref(phone)} className="btn-ghost flex-1 !px-3"><Phone size={16} />{t('btn.call')}</a>}
-        <Link to="/buyurtma" className="btn-gold flex-1 !px-3">{t('btn.order')}</Link>
+      <div className="n-glass fixed inset-x-3 bottom-0 z-40 flex gap-2 rounded-[24px] p-2 sm:hidden" style={{ marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
+        {phone && <a href={phoneHref(phone)} className="btn-ghost shrink-0 whitespace-nowrap !px-4"><Phone size={16} />{t('btn.call')}</a>}
+        <Link to="/buyurtma" className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-3">{t('btn.order')}</Link>
       </div>
 
       {showBanner && (

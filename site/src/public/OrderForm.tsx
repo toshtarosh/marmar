@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, ImagePlus, Loader2, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, ImagePlus, Loader2, PackageSearch, X } from 'lucide-react';
 import { useSite } from '../lib/site';
-import { ORDER_BUCKET, errMsg, supabase } from '../lib/supabase';
-import { safeFileName, shrinkForUpload } from '../lib/image';
-import { trackingIds } from '../lib/tracking';
+import { errMsg, supabase } from '../lib/supabase';
+import { submitOrder } from '../lib/order';
+import { useDraft } from '../features/useDraft';
+import DraftAttachment from '../features/DraftAttachment';
 
 function newToken(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
@@ -11,11 +13,12 @@ function newToken(): string {
 }
 
 export default function OrderForm({ productId }: { productId?: string }) {
-  const { t, products, loc, lang } = useSite();
+  const { t, products, loc, lang, settings } = useSite();
+  const dr = useDraft(lang, settings.currency);
   const [token, setToken] = useState(newToken);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+998 ');
-  const [pid, setPid] = useState(productId || '');
+  const [pid, setPid] = useState(productId || dr.draft?.calc?.productId || '');
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [agree, setAgree] = useState(true);
@@ -54,27 +57,14 @@ export default function OrderForm({ productId }: { productId?: string }) {
     if (!agree) return setErr(t('order.consent'));
     setBusy(true);
     try {
-      const paths: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        const blob = f.type === 'application/pdf' ? f : await shrinkForUpload(f);
-        const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/jpeg' ? 'jpg' : undefined;
-        const path = `incoming/${token}/${i + 1}-${safeFileName(f.name, ext)}`;
-        const { error } = await supabase.storage.from(ORDER_BUCKET).upload(path, blob, { contentType: blob.type || f.type, upsert: false });
-        if (error && !/exists|Duplicate/i.test(error.message)) throw error;
-        paths.push(path);
-      }
-      const p = products.find((x) => x.id === pid);
-      const ids = trackingIds();
-      const { data, error } = await supabase.rpc('site_submit_order', {
-        p: {
-          client_token: token, name: name.trim(), phone: phone.trim(), product_id: p?.id || null,
-          product_name: p ? p.name_uz : '', comment: comment.trim(), attachments: paths, lang,
-          visitor_id: ids.visitor_id, session_id: ids.session_id,
-        },
+      const p = products.find((x) => x.id === pid) || null;
+      const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
+      const r = await submitOrder({
+        token, name, phone, comment: full, files, product: p, lang,
+        design: dr.draft?.design || null, extra: dr.extraFiles(),
       });
-      if (error) throw error;
-      setDone((data as { no: number }).no);
+      setDone(r.no);
+      dr.done(r.no, phone);
       setFiles([]); setComment(''); setToken(newToken());
     } catch (e2) {
       setErr(errMsg(e2) || t('order.error'));
@@ -89,13 +79,17 @@ export default function OrderForm({ productId }: { productId?: string }) {
         <CheckCircle2 className="mx-auto n-acc" size={48} />
         <h3 className="mt-4 section-title !text-2xl">{t('order.success_title')}</h3>
         <p className="mt-2 text-[color:var(--ink2)]">{t('order.success_body')} <b className="n-acc">№{done}</b></p>
-        <button className="btn-ghost mt-6" onClick={() => setDone(null)}>OK</button>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to={`/kuzatish?no=${done}`} className="btn-gold"><PackageSearch size={17} />{t('nav.track')}</Link>
+          <button className="btn-ghost" onClick={() => setDone(null)}>OK</button>
+        </div>
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="space-y-4 n-card p-5 sm:p-7">
+      <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="of-name">{t('order.name')} *</label>

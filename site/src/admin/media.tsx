@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, ImagePlus, Trash2, Upload } from 'lucide-react';
 import { MEDIA_BUCKET, errMsg, supabase } from '../lib/supabase';
-import { cropRect, cropToBlob, loadImage } from '../lib/image';
+import { cropRect, cropToBlob, kb, loadImage } from '../lib/image';
 import { cls } from '../lib/format';
 import type { Media } from '../lib/types';
 import { Empty, Loading, Modal, useToast } from './ui';
@@ -51,7 +51,7 @@ export function CropModal({ file, folder, defaultAspect = null, inGallery, repla
   const [zoom, setZoom] = useState(1);
   const [ox, setOx] = useState(0);
   const [oy, setOy] = useState(0);
-  const [maxSide, setMaxSide] = useState(2000);
+  const [maxSide, setMaxSide] = useState(folder === 'logo' ? 800 : 1600);
   const [busy, setBusy] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const passthrough = /svg|icon/.test(file.type);
@@ -75,8 +75,11 @@ export function CropModal({ file, folder, defaultAspect = null, inGallery, repla
       if (passthrough) m = await uploadMedia(file, folder, {}, { inGallery, replacePath });
       else {
         if (!img) return;
-        const { blob, width, height } = await cropToBlob(img, { aspect, zoom, offsetX: ox, offsetY: oy, maxSide });
+        const { blob, width, height } = await cropToBlob(img, { aspect, zoom, offsetX: ox, offsetY: oy, maxSide, keepAlpha: folder === 'logo' });
         m = await uploadMedia(blob, folder, { width, height }, { inGallery, replacePath });
+        toast(`Rasm yuklandi: ${kb(file.size)} → ${kb(blob.size)}`);
+        onDone(m);
+        return;
       }
       toast('Rasm yuklandi');
       onDone(m);
@@ -101,10 +104,10 @@ export function CropModal({ file, folder, defaultAspect = null, inGallery, repla
             <label className="block"><span className="a-label">Vertikal siljitish</span><input type="range" min={-1} max={1} step={0.01} value={oy} onChange={(e) => setOy(+e.target.value)} className="w-full" /></label>
             <label className="block"><span className="a-label">Maksimal o'lcham</span>
               <select className="a-input" value={maxSide} onChange={(e) => setMaxSide(+e.target.value)}>
-                <option value={1200}>1200 px (tez yuklanadi)</option><option value={2000}>2000 px (tavsiya)</option><option value={2800}>2800 px (katta ekran)</option>
+                <option value={800}>800 px (logo, ikonka)</option><option value={1200}>1200 px (juda tez)</option><option value={1600}>1600 px (tavsiya)</option><option value={2400}>2400 px (katta ekran)</option>
               </select>
             </label>
-            <p className="text-xs text-slate-400">Asl: {img.naturalWidth}×{img.naturalHeight}. Rasm WebP formatda siqiladi.</p>
+            <p className="text-xs text-slate-400">Asl: {img.naturalWidth}×{img.naturalHeight}, {kb(file.size)}. Rasm avtomatik siqiladi (WebP yoki JPEG) — sayt tez ochiladi.</p>
           </div>
         </div>
       )}

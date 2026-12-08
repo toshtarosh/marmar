@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SiteProvider } from '../lib/site';
@@ -9,6 +9,20 @@ import Product from './pages/Product';
 import Works from './pages/Works';
 import Order from './pages/Order';
 import '../index.css';
+import { detectLite } from '../lib/perf';
+
+detectLite();
+
+const feat = () => import('./pages/Features');
+const AppConstructor = lazy(() => feat().then((m) => ({ default: m.AppConstructor })));
+const AppCalculator = lazy(() => feat().then((m) => ({ default: m.AppCalculator })));
+const AppTrack = lazy(() => feat().then((m) => ({ default: m.AppTrack })));
+const AppNews = lazy(() => feat().then((m) => ({ default: m.AppNews })));
+const AppNewsItem = lazy(() => feat().then((m) => ({ default: m.AppNewsItem })));
+const AppReviews = lazy(() => feat().then((m) => ({ default: m.AppReviews })));
+const L = (el: ReactElement) => (
+  <Suspense fallback={<div className="px-4 pt-4"><div className="n-skel h-9 w-2/3" /><div className="n-skel mt-4 h-[60vh]" /></div>}>{el}</Suspense>
+);
 
 const basename = ((import.meta.env.BASE_URL || '/') + 'ilova').replace(/\/+/g, '/');
 
@@ -24,6 +38,12 @@ createRoot(document.getElementById('root')!).render(
             <Route path="ishlar" element={<Works />} />
             <Route path="tarix" element={<Navigate to="/ariza" replace />} />
             <Route path="ariza" element={<Order />} />
+            <Route path="konstruktor" element={L(<AppConstructor />)} />
+            <Route path="kalkulyator" element={L(<AppCalculator />)} />
+            <Route path="kuzatish" element={L(<AppTrack />)} />
+            <Route path="yangiliklar" element={L(<AppNews />)} />
+            <Route path="yangiliklar/:id" element={L(<AppNewsItem />)} />
+            <Route path="sharhlar" element={L(<AppReviews />)} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>

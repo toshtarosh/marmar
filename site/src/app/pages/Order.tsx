@@ -1,21 +1,24 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Clock, ImagePlus, Loader2, MapPin, Phone, Send, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, Clock, ImagePlus, Loader2, MapPin, PackageSearch, Phone, Send, X } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { errMsg } from '../../lib/supabase';
 import { newClientToken, submitOrder } from '../../lib/order';
 import { phoneHref, telegramHref } from '../../lib/format';
 import Landscape from '../Landscape';
+import { useDraft } from '../../features/useDraft';
+import DraftAttachment from '../../features/DraftAttachment';
 import { SEASON } from '../season';
 
 /** "Aloqa" bo'limi: tezkor aloqa, ariza va biz haqimizda */
 export default function Order() {
   const { t, products, loc, lang, settings, sections, block } = useSite();
   const [q] = useSearchParams();
+  const dr = useDraft(lang, settings.currency);
   const [token, setToken] = useState(newClientToken);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+998 ');
-  const [pid, setPid] = useState(q.get('product') || '');
+  const [pid, setPid] = useState(q.get('product') || dr.draft?.calc?.productId || '');
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [agree, setAgree] = useState(true);
@@ -25,6 +28,13 @@ export default function Order() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { const x = q.get('product'); if (x) setPid(x); }, [q]);
+  // konstruktor yoki kalkulyatordan kelganda — to'g'ridan-to'g'ri ariza formasiga
+  useEffect(() => {
+    if (!dr.draft?.design && !dr.draft?.calc) return;
+    const tm = setTimeout(() => document.getElementById('ariza')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    return () => clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
   const product = products.find((p) => p.id === pid) || null;
@@ -42,8 +52,9 @@ export default function Order() {
     if (!agree) return setErr(t('order.consent'));
     setBusy(true);
     try {
-      const r = await submitOrder({ token, name, phone, comment, files, product, lang });
-      setDone(r.no); setFiles([]); setComment(''); setToken(newClientToken());
+      const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
+      const r = await submitOrder({ token, name, phone, comment: full, files, product, lang, design: dr.draft?.design || null, extra: dr.extraFiles() });
+      setDone(r.no); dr.done(r.no, phone); setFiles([]); setComment(''); setToken(newClientToken());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e2) {
       setErr(errMsg(e2) || t('order.error'));
@@ -57,7 +68,8 @@ export default function Order() {
         <h1 className="n-title mt-6">{t('order.success_title')}</h1>
         <p className="n-muted mt-3">{t('order.success_body')}</p>
         <div className="n-acc mt-2 text-[40px] font-extrabold">№{done}</div>
-        <button className="n-btn-soft mt-8 w-full max-w-[260px]" onClick={() => setDone(null)}>OK</button>
+        <Link to={`/kuzatish?no=${done}`} className="n-btn mt-8 w-full max-w-[260px]"><PackageSearch size={18} />{t('nav.track')}</Link>
+        <button className="n-btn-soft mt-3 w-full max-w-[260px]" onClick={() => setDone(null)}>OK</button>
       </div>
     );
   }
@@ -94,11 +106,12 @@ export default function Order() {
       )}
 
       {/* ariza */}
-      <form onSubmit={submit} className="n-card mx-4 mt-6 space-y-4 p-5">
+      <form id="ariza" onSubmit={submit} className="n-card mx-4 mt-6 space-y-4 p-5">
         <div>
           <div className="n-h2 !text-[21px]">{t('app.form')}</div>
           <p className="n-muted mt-1 text-[13px]">{t('order.subtitle')}</p>
         </div>
+        <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} />
         <div><label className="n-label" htmlFor="ao-name">{t('order.name')} *</label><input id="ao-name" className="n-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></div>
         <div><label className="n-label" htmlFor="ao-phone">{t('order.phone')} *</label><input id="ao-phone" className="n-input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></div>
         <div>

@@ -50,7 +50,24 @@ export interface SiteSettings {
   notifications: { sound: boolean; browser: boolean };
   privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
   sms_login: boolean;
+  calc: CalcSettings;
 }
+
+/** Narx kalkulyatori: asosiy narx katalogdagi mahsulotdan, qo'shimchalar shu yerdan */
+export interface CalcExtra { id: string; uz: string; ru: string; price: number; on: boolean; max: number }
+export interface CalcSettings { enabled: boolean; extras: CalcExtra[]; note_uz: string; note_ru: string }
+
+export const DEFAULT_CALC: CalcSettings = {
+  enabled: true,
+  extras: [
+    { id: 'vase', uz: 'Gul tuvak (vaza)', ru: 'Ваза для цветов', price: 200000, on: true, max: 4 },
+    { id: 'box', uz: 'Yashik (plita)', ru: 'Плита (ящик)', price: 300000, on: true, max: 2 },
+    { id: 'portrait', uz: 'Portret gravirovkasi', ru: 'Гравировка портрета', price: 0, on: true, max: 2 },
+    { id: 'install', uz: "O'rnatish", ru: 'Установка', price: 150000, on: true, max: 1 },
+  ],
+  note_uz: "Narx taxminiy. Aniq narxni o'lcham, tosh va ish hajmini kelishgach usta aytadi.",
+  note_ru: 'Цена ориентировочная. Точную стоимость мастер назовёт после согласования размеров и работ.',
+};
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   site_name: 'MARMAR', logo: '', favicon: '', phones: [], telegram: '', instagram: '',
@@ -62,6 +79,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notifications: { sound: true, browser: true },
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
   sms_login: true,
+  calc: DEFAULT_CALC,
 };
 
 export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom' | 'story' | 'timeline' | 'stats';
@@ -178,6 +196,48 @@ export const STATUS_LABEL: Record<OrderStatus, { uz: string; ru: string }> = {
   cancelled: { uz: 'Bekor qilindi', ru: 'Отменено' },
 };
 
+/** Yodgorlik konstruktori: mijoz kiritgan yozuv va tanlovlar */
+export interface DesignData {
+  v: 1;
+  name: string;
+  born: string;
+  died: string;
+  text: string;
+  stone: 'black' | 'grey' | 'red' | 'white';
+  shape: 'rect' | 'arch' | 'wave' | 'slant';
+  font: 'classic' | 'modern' | 'italic';
+  color: 'gold' | 'silver' | 'dark';
+  photo: boolean;
+}
+
+export interface News {
+  id: string;
+  kind: 'news' | 'promo';
+  title_uz: string;
+  title_ru: string;
+  body_uz: string;
+  body_ru: string;
+  image: string;
+  published: boolean;
+  pinned: boolean;
+  ends_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Review {
+  id: string;
+  name: string;
+  body: string;
+  rating: number;
+  reply: string;
+  lang: string;
+  created_at: string;
+  status?: 'pending' | 'approved' | 'rejected';
+  order_no?: number | null;
+}
+export interface ReviewsPublic { count: number; avg: number | null; items: Review[] }
+
 export interface Order {
   id: string;
   no: number;
@@ -193,6 +253,7 @@ export interface Order {
   status: OrderStatus;
   internal_sale: string | null;
   admin_note: string;
+  design?: DesignData | null;
   session_id: string | null;
   created_at: string;
   updated_at: string;

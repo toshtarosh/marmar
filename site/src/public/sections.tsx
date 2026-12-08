@@ -58,8 +58,8 @@ export function HeroSection({ s }: { s: Section }) {
             {b.subtitle && <p className="mt-4 max-w-xl rounded-2xl bg-white/70 p-4 text-[15px] leading-relaxed text-[color:var(--ink)] backdrop-blur sm:text-lg md:bg-white/60">{b.subtitle}</p>}
           </div>
           <div className="flex flex-wrap gap-3 md:hidden">
-            {b.btn1 && <SmartLink to={c.btn1_link || '/buyurtma'} className="btn-gold flex-1">{b.btn1}<ArrowRight size={16} /></SmartLink>}
-            {b.btn2 && <SmartLink to={c.btn2_link || '/katalog'} className="btn-ghost flex-1">{b.btn2}</SmartLink>}
+            {b.btn1 && <SmartLink to={c.btn1_link || '/buyurtma'} className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-4">{b.btn1}<ArrowRight size={16} /></SmartLink>}
+            {b.btn2 && <SmartLink to={c.btn2_link || '/katalog'} className="btn-ghost whitespace-nowrap !px-5">{b.btn2}</SmartLink>}
           </div>
           {hasImg && (
             <div className="hidden w-[34%] shrink-0 overflow-hidden rounded-[28px] shadow-2xl ring-4 ring-white/70 md:block">

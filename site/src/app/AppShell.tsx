@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Gem, House, Images, MessageCircle, Phone, Share, WifiOff, X } from 'lucide-react';
+import { Gem, House, Images, MessageCircle, PenLine, Phone, Share, WifiOff, X } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { cls, phoneHref } from '../lib/format';
-import { SEASON, SEASON_SKY } from './season';
+import { SEASON, SEASON_BG, SEASON_SKY } from './season';
 import Landscape from './Landscape';
 import './app.css';
 
@@ -69,7 +69,7 @@ export default function AppShell() {
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', SEASON_SKY[SEASON]);
-    document.body.style.background = SEASON_SKY[SEASON];
+    document.body.style.background = SEASON_BG[SEASON];
   }, []);
 
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
@@ -85,6 +85,7 @@ export default function AppShell() {
   if (!ready) {
     return (
       <div className="nat" data-season={SEASON}>
+        <div className="n-backdrop" aria-hidden="true" />
         <Landscape season={SEASON} className="h-[62vh]" />
         <div className="mx-5 mt-6 h-5 w-2/3 animate-pulse rounded-full bg-white/80" />
         <div className="mx-5 mt-3 h-5 w-1/2 animate-pulse rounded-full bg-white/70" />
@@ -108,13 +109,15 @@ export default function AppShell() {
   const tabs = [
     { to: '/', end: true, label: t('app.tab.home'), icon: House },
     { to: '/katalog', label: t('app.tab.catalog'), icon: Gem },
+    { to: '/konstruktor', label: t('nav.constructor'), icon: PenLine },
     { to: '/ishlar', label: t('app.tab.works'), icon: Images },
     { to: '/ariza', label: t('app.tab.contact'), icon: MessageCircle },
   ];
   const showConsent = settings.privacy.cookie_banner && settings.analytics.enabled && consent === 'unset';
 
   return (
-    <div className="nat" data-season={SEASON}>
+    <div className="nat app" data-season={SEASON}>
+      <div className="n-backdrop" aria-hidden="true" />
       <header className="n-header">
         <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
@@ -124,7 +127,7 @@ export default function AppShell() {
           </Link>
           <div className="flex items-center gap-2">
             {settings.languages.length > 1 && (
-              <div className="flex rounded-[14px] bg-white p-1 text-[12px] font-bold shadow-[inset_0_0_0_1px_var(--line)]">
+              <div className="flex rounded-[14px] border border-white/80 bg-white/55 p-1 text-[12px] font-bold shadow-[inset_0_1px_0_#fff]">
                 {settings.languages.map((l) => (
                   <button key={l} onClick={() => setLang(l)}
                     className={cls('rounded-[10px] px-2.5 py-1.5 transition', lang === l ? 'bg-[color:var(--ink)] text-white' : 'text-[color:var(--ink2)]')}>
@@ -143,7 +146,7 @@ export default function AppShell() {
         {error && error !== 'NOT_CONFIGURED' && online && <div className="bg-red-50 py-1 text-center text-[11px] text-red-700">{error}</div>}
       </header>
 
-      <main className="mx-auto max-w-xl pb-36"><Outlet /></main>
+      <main key={loc.pathname} className="n-page mx-auto max-w-xl pb-36"><Outlet /></main>
 
       {showConsent && (
         <div className="n-card fixed inset-x-3 bottom-[96px] z-[55] mx-auto max-w-[520px] p-4 text-[13px] text-[color:var(--ink2)]">

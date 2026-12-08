@@ -506,6 +506,7 @@ function siteV(u){const L=S.site;
   if(!L.ok){siteLoad();return '<h1 class="h1">Saytdan buyurtmalar</h1><div class="empty">Yuklanmoqda…</div>'}
   return `<h1 class="h1">Saytdan buyurtmalar</h1><p class="mute sm" style="margin-top:0">toshtarosh.uz saytidan kelgan arizalar. Holatni shu yerda oʻzgartirsangiz, admin panelda ham yangilanadi.</p>${L.err?`<div class="card" style="color:#ff6b6b">${esc(L.err)}</div>`:''}
   ${L.list.length?L.list.map(o=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="t"><b>№${esc(o.no)}</b> · ${esc(o.name)}</div><div class="mute sm">${fmtD(String(o.created_at||'').slice(0,10))}${o.product?' · '+esc(o.product):''}${o.country?' · '+esc(o.country):''}</div></div><span class="chip ${o.status==='new'?'red':o.status==='completed'?'done':o.status==='cancelled'?'gray':'work'}">${SST[o.status]||esc(o.status)}</span></div>
+   ${o.design?`<div class="card" style="margin:10px 0 0;padding:12px 14px;border-color:rgba(255,201,61,.45)"><div class="mute sm" style="font-weight:800;letter-spacing:.04em">✦ MIJOZ KONSTRUKTORDA YOZGAN MATN</div><div class="t" translate="no" style="font-size:1.05rem;margin-top:4px">${esc(o.design.name||'—')}</div><div class="mute sm">${esc([o.design.born,o.design.died].filter(Boolean).join(' – '))}</div>${o.design.text?`<div class="pre" translate="no" style="margin-top:6px">${esc(o.design.text)}</div>`:''}</div>`:''}
    ${o.comment?`<div class="pre" style="margin-top:8px">${esc(o.comment)}</div>`:''}${o.files?`<div class="mute sm" style="margin-top:6px">${o.files} ta rasm biriktirilgan — admin panelda koʻring</div>`:''}${o.sale?`<div class="mute sm" style="margin-top:6px">Savdo №${esc(o.sale)} bilan bogʻlangan</div>`:''}
    <div style="margin-top:10px;display:grid;gap:8px"><a class="btn o" style="margin:0;white-space:nowrap" href="tel:${esc(telHref(o.phone))}">${ic('phone')} ${esc(o.phone)}</a>${canSell(u)?`<select data-a2="siteSt" data-id="${esc(o.id)}" aria-label="Holat">${Object.entries(SST).map(([k,l])=>`<option value="${k}" ${k===o.status?'selected':''}>${l}</option>`).join('')}</select>`:''}</div>
    ${canSell(u)&&!o.sale&&o.status!=='cancelled'?`<button class="btn" style="margin-top:8px" data-a="siteToSale" data-id="${esc(o.id)}">${ic('plus')} Savdoga aylantirish</button>`:''}</div>`).join(''):'<div class="empty">Hozircha saytdan buyurtma yoʻq</div>'}`}
@@ -934,8 +935,12 @@ const A={
   sf:el=>{S.sf=el.dataset.id;render()},
   newsale:()=>{S.draft=S.draft||newDraft();go({t:'newsale'})},
   siteToSale:el=>{const o=S.site.list.find(x=>x.id===el.dataset.id);if(!o)return;const u=me();const d=newDraft();d.customer.name=o.name||'';d.customer.phone=o.phone||'+998 ';
-    d.note=`Saytdan ariza №${o.no}${o.product?' · '+o.product:''}${o.comment?'\n'+o.comment:''}`;d.siteOrderId=o.id;S.draft=d;S.q.pick='';
-    if(u&&u.role==='seller'){S.tab='new';S.view=null;render();window.scrollTo(0,0)}else go({t:'newsale'});toast('Mijoz maʼlumotlari savdo formasiga oʻtkazildi')},
+    d.note=`Saytdan ariza №${o.no}${o.product?' · '+o.product:''}${o.comment?' — '+String(o.comment).replace(/\s*\n+\s*/g,' / '):''}`;d.siteOrderId=o.id;
+    if(o.design&&typeof o.design==='object'){const g=o.design;d.deceased.name=String(g.name||'');d.deceased.born=String(g.born||'');d.deceased.died=String(g.died||'');d.engraving=String(g.text||'');d.design=true;
+      const DS={black:'Qora granit',grey:'Kulrang granit',red:'Qizil granit',white:'Oq marmar',arch:'Arka',rect:'Toʻgʻri',wave:'Toʻlqin',slant:'Qiya',classic:'Klassik shrift',modern:'Zamonaviy shrift',italic:'Nafis shrift',gold:'oltin yozuv',silver:'kumush yozuv',dark:'toʻq yozuv'};
+      const st=[g.stone,g.shape,g.font,g.color].map(k=>DS[k]).filter(Boolean).join(' · ');if(st)d.designNote=`Mijoz konstruktorda tanlagan: ${st}${g.photo?' · portret bor (rasmi admin panelda)':''}`}
+    S.draft=d;S.q.pick='';
+    if(u&&u.role==='seller'){S.tab='new';S.view=null;render();window.scrollTo(0,0)}else go({t:'newsale'});toast(o.design?'Mijoz va konstruktordagi yozuv savdo formasiga oʻtkazildi':'Mijoz maʼlumotlari savdo formasiga oʻtkazildi')},
   siteSt:async el=>{const o=S.site.list.find(x=>x.id===el.dataset.id);if(!o||el.value===o.status)return;const u=me();
     try{await rpc('site_internal_set_status',{p_token:SES.token,p_id:o.id,p_status:el.value,p_actor:u?u.name:''});o.status=el.value;toast('Holat yangilandi');await siteLoad()}catch(e){el.value=o.status;toast(errText(e.message))}},
   clearDraft:async()=>{if(await ask('Forma tozalansinmi?','Tozalash',true)){S.draft=newDraft();S.q.pick='';render()}},
@@ -952,7 +957,7 @@ const A={
     const c=calc({...d,payments:[]});if(d.prepay>c.total)return toast('Oldindan toʻlov jami summadan oshib ketdi');
     if(!await ask(`Savdo rasmiylashtirilsinmi? Jami: ${fmt(c.total)}`,'Ha, rasmiylashtirish'))return;
     const s={id:uid(),date:today(),created:Date.now(),status:'active',customer:{name:d.customer.name.trim(),phone:d.customer.phone.trim(),address:d.customer.address.trim()},deceased:{...d.deceased},cemetery:d.cemetery.trim(),engraving:d.engraving,
-      items:d.items.map(i=>({pid:i.pid,name:i.name,price:+i.price||0,qty:+i.qty})),install:{needed:!!d.install.needed,price:d.install.needed?+d.install.price||0:0,date:d.install.date||'',installerId:d.install.installerId||'',status:'new',note:''},discount:+d.discount||0,ready:d.ready||'',note:d.note||'',design:{needed:!!d.design,status:'new',by:'',note:'',doneAt:''},
+      items:d.items.map(i=>({pid:i.pid,name:i.name,price:+i.price||0,qty:+i.qty})),install:{needed:!!d.install.needed,price:d.install.needed?+d.install.price||0:0,date:d.install.date||'',installerId:d.install.installerId||'',status:'new',note:''},discount:+d.discount||0,ready:d.ready||'',note:d.note||'',design:{needed:!!d.design,status:'new',by:'',note:d.design&&d.designNote||'',doneAt:''},
       payments:d.prepay>0?[{amount:+d.prepay,date:today(),by:u.id}]:[]};
     const r=await op('create_sale',{p_sale:s},'Saqlandi. Ombor avtomatik kamaytirildi');if(!r||!r.id)return;
     S.cache.sales={...S.cache.sales,[r.id]:r};if(d.siteOrderId)rpc('site_internal_link_sale',{p_token:SES.token,p_id:d.siteOrderId,p_sale:String(r.no||''),p_actor:u?u.name:''}).then(siteLoad).catch(()=>{});S.draft=null;S.q.pick='';go({t:'contract',id:r.id,back:{t:'sale',id:r.id}})},
