@@ -4,6 +4,7 @@ import { Eye, Instagram, MapPin, Menu, Phone, Send, X } from 'lucide-react';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
+import { metrikaHit } from '../lib/metrika';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
 import Landscape from '../app/Landscape';
@@ -33,6 +34,14 @@ export default function PublicLayout() {
     trackPage(loc.pathname, m?.[1], lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
+
+  // Yandex Metrika (sarlavha yangilanishi uchun biroz kutib yuboriladi)
+  useEffect(() => {
+    if (!ready || preview || !settings.analytics.metrika_id) return;
+    const tm = window.setTimeout(() => metrikaHit({ id: settings.analytics.metrika_id, webvisor: settings.analytics.webvisor, banner: settings.privacy.cookie_banner, consent }), 300);
+    return () => window.clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loc.pathname, loc.search, consent, settings.analytics.metrika_id]);
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
@@ -83,7 +92,7 @@ export default function PublicLayout() {
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
   ].filter(Boolean) as { to: string; label: string }[];
   const phone = settings.phones[0];
-  const showBanner = settings.privacy.cookie_banner && settings.analytics.enabled && consent === 'unset';
+  const showBanner = settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id) && consent === 'unset';
 
   return (
     <div className="nat site min-h-screen" data-season={SEASON}>

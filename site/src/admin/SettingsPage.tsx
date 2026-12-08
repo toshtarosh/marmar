@@ -125,6 +125,10 @@ export default function SettingsPage() {
           <Field label="Statistikani saqlash muddati (kun)" hint="Eski tashrif ma'lumotlari shu muddatdan keyin o'chiriladi (README: avtomatik tozalash)">
             <input className="a-input" type="number" min={30} max={1825} value={s.analytics.retention_days} onChange={(e) => set({ analytics: { ...s.analytics, retention_days: Math.max(30, Number(e.target.value) || 365) } })} />
           </Field>
+          <Field label="Yandex Metrika hisoblagich raqami" hint="metrika.yandex.ru'da yaratilgan hisoblagich raqami (faqat raqamlar). Bo'sh qoldirilsa Metrika o'chiq.">
+            <input className="a-input" inputMode="numeric" placeholder="masalan, 98765432" value={s.analytics.metrika_id} onChange={(e) => set({ analytics: { ...s.analytics, metrika_id: e.target.value.replace(/\D/g, '').slice(0, 12) } })} />
+          </Field>
+          <Toggle checked={s.analytics.webvisor} onChange={(v) => set({ analytics: { ...s.analytics, webvisor: v } })} label="Vebvizor (tashrifchilar harakatini video kabi yozib olish)" />
         </Box>
 
         <Box title="Narx kalkulyatori" desc="Asosiy narx katalogdagi mahsulot narxidan olinadi. Bu yerda — qo'shimchalar. Narx 0 bo'lsa «kelishiladi» deb chiqadi.">

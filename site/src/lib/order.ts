@@ -1,3 +1,4 @@
+import { metrikaGoal } from './metrika';
 import { ORDER_BUCKET, supabase } from './supabase';
 import { safeFileName, shrinkForUpload } from './image';
 import { trackingIds } from './tracking';
@@ -47,5 +48,6 @@ export async function submitOrder(o: {
     },
   });
   if (error) throw error;
+  if (!(data as { duplicate?: boolean })?.duplicate) metrikaGoal('order');
   return data as { no: number; duplicate: boolean };
 }

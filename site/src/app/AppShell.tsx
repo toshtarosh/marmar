@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Gem, House, Images, MessageCircle, PenLine, Phone, Share, WifiOff, X } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
+import { metrikaHit } from '../lib/metrika';
 import { cls, phoneHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from './season';
 import Landscape from './Landscape';
@@ -82,6 +83,14 @@ export default function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
 
+  // Yandex Metrika (sarlavha yangilanishi uchun biroz kutib yuboriladi)
+  useEffect(() => {
+    if (!ready || preview || !settings.analytics.metrika_id) return;
+    const tm = window.setTimeout(() => metrikaHit({ id: settings.analytics.metrika_id, webvisor: settings.analytics.webvisor, banner: settings.privacy.cookie_banner, consent }), 300);
+    return () => window.clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loc.pathname, loc.search, consent, settings.analytics.metrika_id]);
+
   if (!ready) {
     return (
       <div className="nat" data-season={SEASON}>
@@ -113,7 +122,7 @@ export default function AppShell() {
     { to: '/ishlar', label: t('app.tab.works'), icon: Images },
     { to: '/ariza', label: t('app.tab.contact'), icon: MessageCircle },
   ];
-  const showConsent = settings.privacy.cookie_banner && settings.analytics.enabled && consent === 'unset';
+  const showConsent = settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id) && consent === 'unset';
 
   return (
     <div className="nat app" data-season={SEASON}>

@@ -46,7 +46,8 @@ export interface SiteSettings {
   maintenance: boolean;
   maintenance_uz: string;
   maintenance_ru: string;
-  analytics: { enabled: boolean; retention_days: number };
+  /** metrika_id — Yandex Metrika hisoblagich raqami (bo'sh bo'lsa o'chiq); webvisor — seanslarni yozib olish */
+  analytics: { enabled: boolean; retention_days: number; metrika_id: string; webvisor: boolean };
   notifications: { sound: boolean; browser: boolean };
   privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
   sms_login: boolean;
@@ -124,7 +125,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   languages: ['uz', 'ru'], default_lang: 'uz', currency: 'UZS',
   seo: { title_uz: 'MARMAR', title_ru: 'MARMAR', desc_uz: '', desc_ru: '' },
   maintenance: false, maintenance_uz: '', maintenance_ru: '',
-  analytics: { enabled: true, retention_days: 365 },
+  analytics: { enabled: true, retention_days: 365, metrika_id: '', webvisor: true },
   notifications: { sound: true, browser: true },
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
   sms_login: false,
