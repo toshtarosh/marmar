@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabase, supabaseConfigured } from './supabase';
 import { DEFAULT_TEXTS } from './texts';
 import {
-  DEFAULT_CALC, DEFAULT_SETTINGS, type CalcSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
+  DEFAULT_CALC, DEFAULT_SETTINGS, DEFAULT_SILL, type CalcSettings, type SillSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
   type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText,
 } from './types';
 
@@ -63,6 +63,13 @@ export function mergeSettings(v: Partial<SiteSettings> | null | undefined): Site
   if (!Array.isArray(s.languages) || !s.languages.length) s.languages = ['uz', 'ru'];
   const c = (v?.calc || {}) as Partial<CalcSettings>;
   s.calc = { ...DEFAULT_CALC, ...c, extras: Array.isArray(c.extras) ? c.extras : DEFAULT_CALC.extras };
+  const sl = (v?.sill || {}) as Partial<SillSettings>;
+  s.sill = {
+    ...DEFAULT_SILL, ...sl,
+    widths: Array.isArray(sl.widths) && sl.widths.length ? sl.widths.map(Number).filter((n) => n > 0) : DEFAULT_SILL.widths,
+    stones: Array.isArray(sl.stones) ? sl.stones.map((x) => ({ ...x, colors: Array.isArray(x.colors) ? x.colors : [], prices: Array.isArray(x.prices) ? x.prices.map(Number) : [] })) : DEFAULT_SILL.stones,
+    edges: Array.isArray(sl.edges) ? sl.edges : DEFAULT_SILL.edges,
+  };
   return s;
 }
 

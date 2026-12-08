@@ -51,6 +51,7 @@ export interface SiteSettings {
   privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
   sms_login: boolean;
   calc: CalcSettings;
+  sill: SillSettings;
 }
 
 /** Narx kalkulyatori: asosiy narx katalogdagi mahsulotdan, qo'shimchalar shu yerdan */
@@ -69,6 +70,47 @@ export const DEFAULT_CALC: CalcSettings = {
   note_ru: 'Цена ориентировочная. Точную стоимость мастер назовёт после согласования размеров и работ.',
 };
 
+/** Padakolnik (deraza tokchasi): narx 1 metr uzunlik uchun, eniga qarab (widths[i] sm gacha → prices[i]) */
+export interface SillColor { id: string; uz: string; ru: string; hex: string }
+export interface SillStone { id: string; uz: string; ru: string; colors: SillColor[]; prices: number[] }
+export interface SillEdge { id: string; uz: string; ru: string; price: number }
+export interface SillSettings { enabled: boolean; widths: number[]; stones: SillStone[]; edges: SillEdge[]; note_uz: string; note_ru: string }
+export interface SillRow { l: number; w: number; q: number }
+/** Mijoz tanlagan padakolnik (buyurtmaga biriktiriladi) */
+export interface SillData {
+  stone: string; stone_name: string; color: string; color_name: string; edge: string; edge_name: string;
+  est?: number | null; rows: SillRow[];
+}
+
+export const DEFAULT_SILL: SillSettings = {
+  enabled: true,
+  widths: [20, 25, 30, 35, 40, 50],
+  stones: [
+    { id: 'granit', uz: 'Granit', ru: 'Гранит', prices: [0, 0, 0, 0, 0, 0], colors: [
+      { id: 'qora', uz: 'Qora', ru: 'Чёрный', hex: '#1f2124' },
+      { id: 'kulrang', uz: 'Kulrang', ru: 'Серый', hex: '#8e9296' },
+      { id: 'qizil', uz: 'Qizil', ru: 'Красный', hex: '#8c3d33' },
+    ] },
+    { id: 'marmar', uz: 'Marmar', ru: 'Мрамор', prices: [0, 0, 0, 0, 0, 0], colors: [
+      { id: 'oq', uz: 'Oq', ru: 'Белый', hex: '#efede7' },
+      { id: 'kulrang', uz: 'Kulrang', ru: 'Серый', hex: '#c2c4c4' },
+      { id: 'bej', uz: 'Bej', ru: 'Бежевый', hex: '#dcc9a6' },
+    ] },
+    { id: 'zarband', uz: 'Zarband', ru: 'Зарбанд', prices: [0, 0, 0, 0, 0, 0], colors: [
+      { id: 'oq', uz: 'Oq', ru: 'Белый', hex: '#ece6d8' },
+      { id: 'sargish', uz: "Sarg'ish", ru: 'Желтоватый', hex: '#e2cf9c' },
+      { id: 'kulrang', uz: 'Kulrang', ru: 'Серый', hex: '#b5b3aa' },
+    ] },
+  ],
+  edges: [
+    { id: 'tugri', uz: "To'g'ri", ru: 'Прямая', price: 0 },
+    { id: 'yumaloq', uz: 'Yumaloq', ru: 'Закруглённая', price: 0 },
+    { id: 'faska', uz: 'Faska (qiya)', ru: 'Фаска', price: 0 },
+  ],
+  note_uz: "Narx taxminiy: 1 metr narxi toshga va eniga qarab. Aniq narxni usta o'lchamlarni ko'rgach aytadi.",
+  note_ru: 'Цена ориентировочная: стоимость 1 метра зависит от камня и ширины. Точную цену мастер назовёт после проверки размеров.',
+};
+
 export const DEFAULT_SETTINGS: SiteSettings = {
   site_name: 'MARMAR', logo: '', favicon: '', phones: [], telegram: '', instagram: '',
   address_uz: '', address_ru: '', hours_uz: '', hours_ru: '', map_link: '', map_embed: '',
@@ -80,6 +122,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
   sms_login: false,
   calc: DEFAULT_CALC,
+  sill: DEFAULT_SILL,
 };
 
 export type SectionType = 'hero' | 'about' | 'products' | 'gallery' | 'process' | 'contact' | 'custom' | 'story' | 'timeline' | 'stats';
@@ -254,6 +297,8 @@ export interface Order {
   internal_sale: string | null;
   admin_note: string;
   design?: DesignData | null;
+  kind?: 'memorial' | 'sill';
+  sill?: SillData | null;
   session_id: string | null;
   created_at: string;
   updated_at: string;

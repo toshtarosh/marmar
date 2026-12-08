@@ -17,6 +17,7 @@ const feat = () => import('./pages/Features');
 const AppConstructor = lazy(() => feat().then((m) => ({ default: m.AppConstructor })));
 const AppCalculator = lazy(() => feat().then((m) => ({ default: m.AppCalculator })));
 const AppTrack = lazy(() => feat().then((m) => ({ default: m.AppTrack })));
+const AppSill = lazy(() => feat().then((m) => ({ default: m.AppSill })));
 const AppNews = lazy(() => feat().then((m) => ({ default: m.AppNews })));
 const AppNewsItem = lazy(() => feat().then((m) => ({ default: m.AppNewsItem })));
 const AppReviews = lazy(() => feat().then((m) => ({ default: m.AppReviews })));
@@ -40,6 +41,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="ariza" element={<Order />} />
             <Route path="konstruktor" element={L(<AppConstructor />)} />
             <Route path="kalkulyator" element={L(<AppCalculator />)} />
+            <Route path="padakolnik" element={L(<AppSill />)} />
             <Route path="kuzatish" element={L(<AppTrack />)} />
             <Route path="yangiliklar" element={L(<AppNews />)} />
             <Route path="yangiliklar/:id" element={L(<AppNewsItem />)} />

@@ -64,15 +64,16 @@ export default function PublicLayout() {
     );
   }
 
-  // wide: faqat keng ekranda (xl) yuqori menyuda; torroq ekranda "☰" menyuda
+  // at: qaysi ekran kengligidan yuqori menyuda ko'rinadi; torroq ekranda "☰" menyuda
   const nav = [
     { to: '/katalog', label: t('nav.catalog') },
     { to: '/konstruktor', label: t('nav.constructor') },
-    settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc') },
-    { to: '/#gallery', label: t('nav.gallery') },
-    news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), wide: true },
-    { to: '/#contact', label: t('nav.contact'), wide: true },
-  ].filter(Boolean) as { to: string; label: string; wide?: boolean }[];
+    settings.sill.enabled && { to: '/padakolnik', label: t('nav.sill') },
+    settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc'), at: 'xl' },
+    { to: '/#gallery', label: t('nav.gallery'), at: 'xl' },
+    news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), at: '2xl' },
+    { to: '/#contact', label: t('nav.contact'), at: '2xl' },
+  ].filter(Boolean) as { to: string; label: string; at?: 'xl' | '2xl' }[];
   const more = [
     { to: '/kuzatish', label: t('nav.track') },
     { to: '/sharhlar', label: t('nav.reviews') },
@@ -103,7 +104,7 @@ export default function PublicLayout() {
 
           <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
             {nav.map((n) => (
-              <NavLink key={n.to} to={n.to} className={cls('whitespace-nowrap text-[15px] font-semibold text-[color:var(--ink2)] transition hover:text-[color:var(--acc)]', n.wide && 'hidden xl:inline')}>{n.label}</NavLink>
+              <NavLink key={n.to} to={n.to} className={cls('whitespace-nowrap text-[15px] font-semibold text-[color:var(--ink2)] transition hover:text-[color:var(--acc)]', n.at === 'xl' && 'hidden xl:inline', n.at === '2xl' && 'hidden 2xl:inline')}>{n.label}</NavLink>
             ))}
           </nav>
 
@@ -121,13 +122,13 @@ export default function PublicLayout() {
             {phone && <span className="hidden lg:block 2xl:hidden"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
             <Link to="/buyurtma" className="btn-gold hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
             {/* .n-icon-btn o'zi display beradi — shuning uchun ko'rinishni o'rab turgan span boshqaradi */}
-            <span className="xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
+            <span className="2xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
           </div>
         </div>
       </header>
 
       {open && (
-        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] xl:hidden">
+        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] 2xl:hidden">
           <Landscape season={SEASON} className="h-[180px]" particles={false} />
           <div className="p-6 pt-4">
           <div className="flex items-center justify-between">
@@ -173,7 +174,7 @@ export default function PublicLayout() {
             )}
             {settings.map_link && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
             <div className="flex flex-col gap-2 pt-2">
-              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
+              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
                 <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>
               ))}
             </div>

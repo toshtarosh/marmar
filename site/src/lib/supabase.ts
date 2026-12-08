@@ -18,6 +18,7 @@ export const supabase = createClient(url || 'https://not-configured.supabase.co'
 const ERRORS: Record<string, string> = {
   ROLE: "Bu amal uchun huquqingiz yo'q",
   'Unsupported phone provider': 'SMS xizmati hozircha ulanmagan',
+  BAD_SILL: "Padakolnik o'lchamlarini tekshiring",
   AUTH: 'Tizimga qaytadan kiring',
   EXISTS: 'Administrator allaqachon mavjud',
   BAD_NAME: "Ismni to'g'ri kiriting",

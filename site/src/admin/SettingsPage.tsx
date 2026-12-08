@@ -4,6 +4,7 @@ import { errMsg, supabase } from '../lib/supabase';
 import { mergeSettings } from '../lib/site';
 import type { Lang, SiteSettings } from '../lib/types';
 import { ImageField } from './media';
+import SillEditor, { cleanSill } from './SillEditor';
 import { Field, Loading, PageHeader, Toggle, useToast } from './ui';
 
 function Box({ title, children, desc }: { title: string; children: ReactNode; desc?: string }) {
@@ -43,6 +44,7 @@ export default function SettingsPage() {
       languages: s.languages.length ? s.languages : ['uz'],
       default_lang: s.languages.includes(s.default_lang) ? s.default_lang : (s.languages[0] || 'uz'),
       calc: { ...s.calc, extras: s.calc.extras.filter((x) => x.uz.trim()).map((x) => ({ ...x, uz: x.uz.trim(), ru: x.ru.trim() })) },
+      sill: cleanSill(s.sill),
     };
     const { error } = await supabase.from('site_settings').upsert({ key: 'main', value: clean });
     setBusy(false);
@@ -147,6 +149,10 @@ export default function SettingsPage() {
           </div>
           <Field label="Izoh (o'zbekcha)"><textarea className="a-input" rows={2} value={s.calc.note_uz} onChange={(e) => set({ calc: { ...s.calc, note_uz: e.target.value } })} /></Field>
           <Field label="Izoh (ruscha)"><textarea className="a-input" rows={2} value={s.calc.note_ru} onChange={(e) => set({ calc: { ...s.calc, note_ru: e.target.value } })} /></Field>
+        </Box>
+
+        <Box title="Padakolnik (deraza tokchasi)" desc="Saytdagi narx: 1 metr narxi (tosh va eniga qarab) × uzunlik × soni, qirra uchun qo'shimcha bo'lsa u ham. O'rnatish yo'q — mijoz o'zi olib ketadi.">
+          <SillEditor value={s.sill} onChange={(v) => set({ sill: v })} />
         </Box>
 
         <Box title="Bildirishnomalar">

@@ -7,7 +7,7 @@ import { cls, dateOnly } from '../lib/format';
 import { readLastOrder, saveLastOrder } from './orderDraft';
 
 interface Lookup {
-  no: number; status: string; created_at: string; product: string; has_design: boolean;
+  no: number; status: string; created_at: string; product: string; has_design: boolean; kind?: string; sill_rows?: number | null;
   history: { status: string; at: string }[];
   sale: null | {
     cancelled: boolean; design: string | null; design_at: string | null; install_needed: boolean; install: string | null;
@@ -21,6 +21,18 @@ function stages(r: Lookup) {
   const idx = ORDER.indexOf(r.status);
   const at = (...ss: string[]) => r.history.find((h) => ss.includes(h.status))?.at || null;
   const s = r.sale;
+  if (r.kind === 'sill') {
+    // padakolnik: dizayn va o'rnatish yo'q — tayyorlash, tayyor, mijozga topshirish
+    const sl = [
+      { key: 's1', icon: Check, done: true, at: r.created_at as string | null },
+      { key: 's2', icon: Handshake, done: idx >= 1 || Boolean(s), at: at('accepted', 'contacted', 'estimating') },
+      { key: 's3_sill', icon: Hammer, done: idx >= 4 || Boolean(s), at: at('production') },
+      { key: 's4', icon: PackageCheck, done: idx >= 5 || Boolean(s?.handover), at: at('ready') },
+      { key: 's5_sill', icon: Check, done: idx >= 6 || Boolean(s?.handover), at: at('installed', 'completed') || s?.handover || null },
+    ];
+    for (let i = sl.length - 2; i >= 0; i--) if (sl[i + 1].done) sl[i].done = true;
+    return sl;
+  }
   const st = [
     { key: 's1', icon: Check, done: true, at: r.created_at as string | null },
     { key: 's2', icon: Handshake, done: idx >= 1 || Boolean(s), at: at('accepted', 'contacted', 'estimating') },
@@ -59,7 +71,8 @@ export default function Tracker() {
   const cancelled = res && (res.status === 'cancelled' || res.sale?.cancelled);
   const st = res ? stages(res) : [];
   const current = st.findIndex((x) => !x.done);
-  const installDate = res?.sale?.install_needed && res.sale.install_date && !st[4]?.done ? res.sale.install_date : null;
+  const installDate = res?.kind !== 'sill' && res?.sale?.install_needed && res.sale.install_date && !st[4]?.done ? res.sale.install_date : null;
+  const readyDate = res?.kind === 'sill' && res.sale?.ready && !st[3]?.done ? res.sale.ready : null;
 
   return (
     <div className="space-y-4">
@@ -87,7 +100,9 @@ export default function Tracker() {
             <div className="n-muted text-[13px]">{dateOnly(res.created_at)}</div>
           </div>
           {res.product && <div className="mt-0.5 text-[15px] font-semibold">{res.product}</div>}
-          {res.has_design && <div className="n-acc mt-1 text-[13px] font-bold">✦ {t('track.design')}</div>}
+          {res.kind === 'sill'
+            ? <div className="n-acc mt-1 text-[13px] font-bold">▭ {t('track.sill')}{res.sill_rows ? ` · ${res.sill_rows} ${t('sill.win')}` : ''}</div>
+            : res.has_design && <div className="n-acc mt-1 text-[13px] font-bold">✦ {t('track.design')}</div>}
 
           {cancelled ? (
             <div className="mt-5 flex items-center gap-2 rounded-[16px] bg-red-50/90 px-4 py-3 font-semibold text-red-700"><XCircle size={18} />{t('track.cancelled')}</div>
@@ -103,6 +118,11 @@ export default function Tracker() {
                 </li>
               ))}
             </ol>
+          )}
+          {readyDate && (
+            <div className="mt-5 flex items-center gap-2 rounded-[16px] n-soft px-4 py-3 text-[14px] font-semibold">
+              <CalendarClock size={18} className="n-acc" />{t('track.ready_on')}: {dateOnly(readyDate)}
+            </div>
           )}
           {installDate && (
             <div className="mt-5 flex items-center gap-2 rounded-[16px] n-soft px-4 py-3 text-[14px] font-semibold">

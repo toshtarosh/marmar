@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useSite } from '../lib/site';
 import Constructor from '../features/Constructor';
 import Calculator from '../features/Calculator';
+import SillOrder from '../features/Sill';
 import Tracker from '../features/Tracker';
 import { NewsDetail, NewsList } from '../features/News';
 import { ReviewsBlock } from '../features/Reviews';
@@ -29,6 +30,11 @@ export function ConstructorPage() {
 export function CalculatorPage() {
   const { t } = useSite();
   return <Wrap title={t('calc.title')} sub={t('calc.sub')} narrow><Calculator orderPath="/buyurtma" /></Wrap>;
+}
+
+export function SillPage() {
+  const { t } = useSite();
+  return <Wrap title={t('sill.title')} sub={t('sill.sub')}><SillOrder orderPath="/buyurtma" /></Wrap>;
 }
 
 export function TrackPage() {

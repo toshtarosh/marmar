@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { money } from '../lib/format';
 import type { Lang } from '../lib/types';
 import { designSummary } from './designer';
+import { sillSummary } from './sillPrice';
 import { clearDraft, dataUrlToBlob, patchDraft, readDraft, saveLastOrder, type OrderDraft } from './orderDraft';
 
 /** Buyurtma formalari uchun: konstruktor/kalkulyator ma'lumotini olish, yuborishda qo'shish */
@@ -12,11 +13,15 @@ export function useDraft(lang: Lang, currency: string) {
     patchDraft({ design: undefined, designImg: undefined, photoImg: undefined }); setDraft(readDraft());
   }, []);
   const removeCalc = useCallback(() => { patchDraft({ calc: undefined }); setDraft(readDraft()); }, []);
+  const removeSill = useCallback(() => { patchDraft({ sill: undefined }); setDraft(readDraft()); }, []);
 
   /** izohga qo'shiladigan matn (admin va ichki dastur ham ko'radi) */
   const commentPrefix = (): string => {
     const parts: string[] = [];
-    if (draft?.design) parts.push(designSummary(draft.design, lang));
+    if (draft?.sill) {
+      parts.push(sillSummary(draft.sill, lang) + (draft.sill.est ? `\n${lang === 'ru' ? 'Ориентировочно' : 'Taxminan'}: ${money(draft.sill.est, currency, lang)}` : ''));
+    }
+    if (draft?.design && !draft?.sill) parts.push(designSummary(draft.design, lang));
     if (draft?.calc) {
       parts.push([
         lang === 'ru' ? '— Калькулятор —' : '— Kalkulyator —',
@@ -38,5 +43,5 @@ export function useDraft(lang: Lang, currency: string) {
 
   const done = (no: number, phone: string) => { clearDraft(); setDraft(null); saveLastOrder(no, phone); };
 
-  return { draft, removeDesign, removeCalc, commentPrefix, extraFiles, done };
+  return { draft, removeDesign, removeCalc, removeSill, commentPrefix, extraFiles, done };
 }

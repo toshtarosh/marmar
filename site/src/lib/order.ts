@@ -1,7 +1,7 @@
 import { ORDER_BUCKET, supabase } from './supabase';
 import { safeFileName, shrinkForUpload } from './image';
 import { trackingIds } from './tracking';
-import type { DesignData, Lang, Product } from './types';
+import type { DesignData, Lang, Product, SillData } from './types';
 
 export function newClientToken(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -18,6 +18,7 @@ export function newClientToken(): string {
 export async function submitOrder(o: {
   token: string; name: string; phone: string; comment: string; files: File[];
   product?: Product | null; lang: Lang; design?: DesignData | null; extra?: { name: string; blob: Blob }[];
+  sill?: SillData | null;
 }): Promise<{ no: number; duplicate: boolean }> {
   const paths: string[] = [];
   const all: { name: string; blob: Blob; raw: boolean }[] = [
@@ -37,10 +38,11 @@ export async function submitOrder(o: {
   const { data, error } = await supabase.rpc('site_submit_order', {
     p: {
       client_token: o.token, name: o.name.trim(), phone: o.phone.trim(),
-      product_id: o.product?.id || null, product_name: o.product ? o.product.name_uz : '',
+      product_id: o.product?.id || null, product_name: o.product ? o.product.name_uz : o.sill ? 'Padakolnik' : '',
       comment: o.comment.trim(), attachments: paths, lang: o.lang,
       visitor_id: ids.visitor_id, session_id: ids.session_id,
-      design: o.design || null,
+      design: o.sill ? null : o.design || null,
+      sill: o.sill || null,
     },
   });
   if (error) throw error;

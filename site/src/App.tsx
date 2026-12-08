@@ -16,6 +16,7 @@ const fp = () => import('./public/FeaturePages');
 const ConstructorPage = lazy(() => fp().then((m) => ({ default: m.ConstructorPage })));
 const CalculatorPage = lazy(() => fp().then((m) => ({ default: m.CalculatorPage })));
 const TrackPage = lazy(() => fp().then((m) => ({ default: m.TrackPage })));
+const SillPage = lazy(() => fp().then((m) => ({ default: m.SillPage })));
 const NewsPage = lazy(() => fp().then((m) => ({ default: m.NewsPage })));
 const NewsItemPage = lazy(() => fp().then((m) => ({ default: m.NewsItemPage })));
 const ReviewsPage = lazy(() => fp().then((m) => ({ default: m.ReviewsPage })));
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="maxfiylik" element={<PrivacyPage />} />
         <Route path="konstruktor" element={L(<ConstructorPage />)} />
         <Route path="kalkulyator" element={L(<CalculatorPage />)} />
+        <Route path="padakolnik" element={L(<SillPage />)} />
         <Route path="kuzatish" element={L(<TrackPage />)} />
         <Route path="yangiliklar" element={L(<NewsPage />)} />
         <Route path="yangiliklar/:id" element={L(<NewsItemPage />)} />

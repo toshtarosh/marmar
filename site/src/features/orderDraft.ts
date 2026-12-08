@@ -1,5 +1,5 @@
 // Konstruktor va kalkulyatordan buyurtma formasiga ma'lumot o'tkazish (sessiya davomida saqlanadi).
-import type { DesignData } from '../lib/types';
+import type { DesignData, SillData } from '../lib/types';
 
 export interface CalcLine { name: string; qty: number; price: number | null }
 export interface OrderDraft {
@@ -7,6 +7,7 @@ export interface OrderDraft {
   designImg?: string;   // konstruktor ko'rinishi (JPEG data URL)
   photoImg?: string;    // portret (JPEG data URL)
   calc?: { lines: CalcLine[]; total: number; productId?: string };
+  sill?: SillData;      // padakolnik o'lchamlari
   t: number;
 }
 

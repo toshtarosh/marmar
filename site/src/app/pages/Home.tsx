@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Brush, Calculator, Gem, Hammer, Images, Leaf, Mountain, Newspaper, PackageSearch, PenLine, PenTool, Phone, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { Brush, Calculator, Gem, Hammer, Images, Leaf, Mountain, Newspaper, PackageSearch, PenLine, PenTool, Phone, Ruler, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { phoneHref, telegramHref } from '../../lib/format';
 import { Empty, ProductTile, Reveal, SectionHead } from '../ui';
@@ -47,7 +47,10 @@ function QuickActions() {
     settings.calc.enabled && { key: 'calc', label: t('nav.calc'), icon: Calculator, to: '/kalkulyator' },
     { key: 'track', label: t('app.quick.track'), icon: PackageSearch, to: '/kuzatish' },
     { key: 'works', label: t('app.quick.works'), icon: Images, to: '/ishlar' },
-    { key: 'news', label: t('nav.news'), icon: Newspaper, to: '/yangiliklar' },
+    // 4×2 to'r: padakolnik yoqilgan bo'lsa yangiliklar o'rnida (yangiliklar pastda alohida tasmada bor)
+    settings.sill.enabled
+      ? { key: 'sill', label: t('nav.sill'), icon: Ruler, to: '/padakolnik' }
+      : { key: 'news', label: t('nav.news'), icon: Newspaper, to: '/yangiliklar' },
     settings.phones[0] && { key: 'call', label: t('app.quick.call'), icon: Phone, href: phoneHref(settings.phones[0]) },
     settings.telegram && { key: 'tg', label: 'Telegram', icon: Send, href: telegramHref(settings.telegram), ext: true },
   ].filter(Boolean) as { key: string; label: string; icon: typeof Gem; to?: string; href?: string; ext?: boolean }[];

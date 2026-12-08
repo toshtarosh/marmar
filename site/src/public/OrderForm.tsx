@@ -61,7 +61,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
       const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
       const r = await submitOrder({
         token, name, phone, comment: full, files, product: p, lang,
-        design: dr.draft?.design || null, extra: dr.extraFiles(),
+        design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles(),
       });
       setDone(r.no);
       dr.done(r.no, phone);
@@ -89,7 +89,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
 
   return (
     <form onSubmit={submit} className="space-y-4 n-card p-5 sm:p-7">
-      <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} />
+      <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" sillPath="/padakolnik" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} onRemoveSill={dr.removeSill} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="of-name">{t('order.name')} *</label>

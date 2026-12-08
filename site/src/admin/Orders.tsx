@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Copy, ExternalLink, FileText, Link2, PenLine, Phone, RefreshCw, Search, Send } from 'lucide-react';
+import { Copy, ExternalLink, FileText, Link2, PenLine, Phone, RefreshCw, Ruler, Search, Send } from 'lucide-react';
 import { ORDER_BUCKET, errMsg, supabase } from '../lib/supabase';
 import { cls, countryName, dateTime, flag, phoneHref } from '../lib/format';
 import { ORDER_STATUSES, STATUS_LABEL, type Order, type OrderHistory, type OrderStatus } from '../lib/types';
 import { COLORS, FONTS, SHAPES, STONES } from '../features/designer';
+import { sillSummary, sizeText } from '../features/sillPrice';
 import { Empty, Loading, Modal, PageHeader, useToast } from './ui';
 
 const PAGE = 30;
@@ -200,6 +201,29 @@ function OrderDetail({ id, onClose, onChanged }: { id: string; onClose: () => vo
               <div><dt className="text-xs text-slate-500">Manba · til</dt><dd className="font-medium">{o.source} · {o.lang}</dd></div>
               <div className="col-span-2"><dt className="text-xs text-slate-500">Ichki dastur</dt><dd className="font-medium">{o.internal_sale ? <span className="inline-flex items-center gap-1"><Link2 size={14} />Savdo №{o.internal_sale} bilan bog'langan</span> : "Ustaxona dasturida “Sayt” bo'limida ko'rinadi"}</dd></div>
             </dl>
+            {o.kind === 'sill' && o.sill && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-sky-800"><Ruler size={14} />Padakolnik o'lchamlari</div>
+                  <button type="button" className="a-btn-o !px-2 !py-1 text-xs" onClick={() => {
+                    navigator.clipboard?.writeText(sillSummary(o.sill!, 'uz')).then(() => toast('Nusxa olindi'));
+                  }}><Copy size={13} />Nusxa</button>
+                </div>
+                <div className="mt-2 text-base font-bold text-slate-900">
+                  {[o.sill.stone_name, o.sill.color_name && o.sill.color_name.toLowerCase()].filter(Boolean).join(', ')}
+                  {o.sill.edge_name && <span className="font-normal text-slate-600"> · qirra: {o.sill.edge_name.toLowerCase()}</span>}
+                </div>
+                <table className="mt-2 w-full text-sm">
+                  <thead><tr className="text-left text-xs text-slate-500"><th className="py-1 font-semibold">№</th><th className="py-1 font-semibold">O'lcham (uzunlik × eni)</th><th className="py-1 text-right font-semibold">Soni</th></tr></thead>
+                  <tbody>
+                    {o.sill.rows.map((r, i) => (
+                      <tr key={i} className="border-t border-sky-100"><td className="py-1.5">{i + 1}</td><td className="py-1.5 font-semibold">{sizeText(r, 'uz')}</td><td className="py-1.5 text-right">{r.q}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+                {o.sill.est ? <div className="mt-1 text-sm text-slate-600">Saytdagi taxminiy narx: <b className="text-slate-900">{o.sill.est.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm</b></div> : null}
+              </div>
+            )}
             {o.design && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
                 <div className="flex items-center justify-between gap-2">

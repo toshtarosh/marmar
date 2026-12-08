@@ -118,6 +118,7 @@ export default function Constructor({ orderPath, compact }: { orderPath: string;
   const order = () => {
     const off = exportCanvas();
     saveDraft({
+      sill: undefined,
       design: { ...d, name: d.name.trim(), text: d.text.trim(), photo: Boolean(photo) },
       designImg: off.toDataURL('image/jpeg', 0.86),
       photoImg: photo ? photo.toDataURL('image/jpeg', 0.86) : undefined,

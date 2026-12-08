@@ -41,7 +41,7 @@ export default function Calculator({ orderPath }: { orderPath: string }) {
   if (!settings.calc.enabled) return null;
 
   const order = () => {
-    saveDraft({ calc: { lines, total, productId: p?.id } });
+    saveDraft({ calc: { lines, total, productId: p?.id }, sill: undefined });
     nav(orderPath + (p ? `?product=${p.id}` : ''));
   };
 

@@ -30,7 +30,7 @@ export default function Order() {
   useEffect(() => { const x = q.get('product'); if (x) setPid(x); }, [q]);
   // konstruktor yoki kalkulyatordan kelganda — to'g'ridan-to'g'ri ariza formasiga
   useEffect(() => {
-    if (!dr.draft?.design && !dr.draft?.calc) return;
+    if (!dr.draft?.design && !dr.draft?.calc && !dr.draft?.sill) return;
     const tm = setTimeout(() => document.getElementById('ariza')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     return () => clearTimeout(tm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,7 +53,7 @@ export default function Order() {
     setBusy(true);
     try {
       const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
-      const r = await submitOrder({ token, name, phone, comment: full, files, product, lang, design: dr.draft?.design || null, extra: dr.extraFiles() });
+      const r = await submitOrder({ token, name, phone, comment: full, files, product, lang, design: dr.draft?.design || null, sill: dr.draft?.sill || null, extra: dr.extraFiles() });
       setDone(r.no); dr.done(r.no, phone); setFiles([]); setComment(''); setToken(newClientToken());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e2) {
@@ -111,7 +111,7 @@ export default function Order() {
           <div className="n-h2 !text-[21px]">{t('app.form')}</div>
           <p className="n-muted mt-1 text-[13px]">{t('order.subtitle')}</p>
         </div>
-        <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} />
+        <DraftAttachment draft={dr.draft} constructorPath="/konstruktor" sillPath="/padakolnik" onRemoveDesign={dr.removeDesign} onRemoveCalc={dr.removeCalc} onRemoveSill={dr.removeSill} />
         <div><label className="n-label" htmlFor="ao-name">{t('order.name')} *</label><input id="ao-name" className="n-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></div>
         <div><label className="n-label" htmlFor="ao-phone">{t('order.phone')} *</label><input id="ao-phone" className="n-input" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} /></div>
         <div>
