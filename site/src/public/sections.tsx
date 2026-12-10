@@ -1,14 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Leaf, MapPin, Phone, Send, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Phone, Send, X } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { cls, phoneHref, telegramHref } from '../lib/format';
 import type { Section } from '../lib/types';
 import ProductCard from './ProductCard';
 import OrderForm from './OrderForm';
 import Branches from '../features/Branches';
-import Landscape from '../app/Landscape';
-import { SEASON, SEASON_NAME } from '../app/season';
 
 /** Desktop va mobil uchun alohida rasm. */
 export function Picture({ src, mobile, alt, className }: { src?: string; mobile?: string; alt: string; className?: string }) {
@@ -41,37 +39,44 @@ function Head({ title, subtitle, center }: { title?: string; subtitle?: string; 
 
 const Empty = ({ children }: { children: ReactNode }) => <p className="n-card n-muted p-10 text-center">{children}</p>;
 
+/** Bosh rasm o'rnida chiziladigan ravoq va yodgorlik (ranglar theme.css dagi .ha-* dan: kunduzi naqsh, tunda granit) */
+function HeroArt() {
+  return (
+    <svg viewBox="0 0 300 290" className="h-full w-auto max-w-full" role="img" aria-label="Ravoq ichida yodgorlik tosh">
+      <path className="ha-fill ha-frame" d="M30 290V120Q30 50 150 14Q270 50 270 120v170" strokeWidth="3" />
+      <path className="ha-frame2" d="M46 290V124Q46 66 150 32Q254 66 254 124v166" fill="none" strokeWidth="1.5" strokeDasharray="2 5" />
+      <path className="ha-star" d="M150 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" />
+      <rect className="ha-base" x="70" y="268" width="160" height="22" rx="3" />
+      <path className="ha-stone" d="M92 268V120q0-34 58-34t58 34v148Z" />
+      <path className="ha-line" d="M102 258V124q0-26 48-26t48 26v134Z" fill="none" />
+      <path className="ha-moon" d="M156 108a8 8 0 1 0 0 13a6.5 6.5 0 1 1 0-13Z" />
+      <rect className="ha-ink" x="116" y="136" width="68" height="5" rx="2.5" />
+      <rect className="ha-ink" x="124" y="150" width="52" height="4" rx="2" opacity=".7" />
+      <rect className="ha-ink" x="130" y="166" width="40" height="3" rx="1.5" opacity=".55" />
+      <rect className="ha-ink" x="120" y="182" width="60" height="3" rx="1.5" opacity=".45" />
+    </svg>
+  );
+}
+
 export function HeroSection({ s }: { s: Section }) {
-  const { block, lang } = useSite();
+  const { block } = useSite();
   const b = block(s);
   const c = s.content;
   const hasImg = Boolean(c.image || c.image_mobile);
   return (
-    <section id={s.key} className="relative px-3 pt-3 md:px-6 md:pt-6">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[30px] md:rounded-[40px]" style={{ boxShadow: 'var(--shadow)' }}>
-        <Landscape season={SEASON} className="h-[66vh] min-h-[500px] md:h-[80vh] md:min-h-[600px]" />
-        <div className="absolute inset-0 flex flex-col justify-between p-6 sm:p-10 md:flex-row md:items-start md:p-14">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-[13px] font-bold backdrop-blur">
-              <Leaf size={14} className="n-acc" />{SEASON_NAME[SEASON][lang]}
-            </div>
-            {b.title && <h1 className="n-serif mt-4 text-[40px] font-semibold leading-[1.04] text-[color:var(--ink)] [text-shadow:0_1px_24px_rgba(255,255,255,.7)] sm:text-6xl md:text-7xl">{b.title}</h1>}
-            {b.subtitle && <p className="mt-4 max-w-xl rounded-2xl bg-white/70 p-4 text-[15px] leading-relaxed text-[color:var(--ink)] backdrop-blur sm:text-lg md:bg-white/60">{b.subtitle}</p>}
-          </div>
-          <div className="flex flex-wrap gap-3 md:hidden">
-            {b.btn1 && <SmartLink to={c.btn1_link || '/buyurtma'} className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-4">{b.btn1}<ArrowRight size={16} /></SmartLink>}
-            {b.btn2 && <SmartLink to={c.btn2_link || '/katalog'} className="btn-ghost whitespace-nowrap !px-5">{b.btn2}</SmartLink>}
-          </div>
-          {hasImg && (
-            <div className="hidden w-[34%] shrink-0 overflow-hidden rounded-[28px] shadow-2xl ring-4 ring-white/70 md:block">
-              <Picture src={c.image} mobile={c.image_mobile} alt={b.title || ''} className="aspect-[4/5] w-full object-cover" />
-            </div>
-          )}
+    <section id={s.key} className="mx-auto grid max-w-7xl gap-7 px-4 pt-7 sm:px-6 md:grid-cols-2 md:items-center md:gap-12 md:pt-14">
+      <div>
+        {b.title && <h1 className="n-serif text-[38px] font-semibold leading-[1.08] text-[color:var(--ink)] sm:text-6xl lg:text-7xl">{b.title}</h1>}
+        {b.subtitle && <p className="n-muted mt-4 max-w-xl text-[15.5px] leading-relaxed sm:text-lg">{b.subtitle}</p>}
+        <div className="mt-6 flex gap-3">
+          {b.btn1 && <SmartLink to={c.btn1_link || '/buyurtma'} className="btn-gold min-w-0 flex-[1.3] whitespace-nowrap !px-4 sm:flex-none sm:!px-7">{b.btn1}<ArrowRight size={16} /></SmartLink>}
+          {b.btn2 && <SmartLink to={c.btn2_link || '/katalog'} className="btn-ghost min-w-0 flex-1 whitespace-nowrap !px-4 sm:flex-none sm:!px-7">{b.btn2}</SmartLink>}
         </div>
-        <div className="absolute bottom-10 left-14 hidden gap-3 md:flex">
-          {b.btn1 && <SmartLink to={c.btn1_link || '/buyurtma'} className="btn-gold !min-h-[54px] !px-7 !text-base">{b.btn1}<ArrowRight size={18} /></SmartLink>}
-          {b.btn2 && <SmartLink to={c.btn2_link || '/katalog'} className="btn-ghost !min-h-[54px] !px-7 !text-base">{b.btn2}</SmartLink>}
-        </div>
+      </div>
+      <div className="ha-box flex h-[300px] items-end justify-center overflow-hidden rounded-[22px] sm:h-[380px] md:h-[460px]">
+        {hasImg
+          ? <Picture src={c.image} mobile={c.image_mobile} alt={b.title || ''} className="h-full w-full object-cover" />
+          : <HeroArt />}
       </div>
     </section>
   );
@@ -85,8 +90,14 @@ export function ProductsSection({ s }: { s: Section }) {
   const base = cat ? products.filter((p) => p.category_id === cat) : (featured.length ? featured : products);
   const list = base.slice(0, 8);
   return (
-    <section id={s.key} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
-      <Head title={b.title} subtitle={b.subtitle} />
+    <section id={s.key} className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20">
+      <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
+        <div>
+          {b.title && <h2 className="section-title">{b.title}</h2>}
+          {b.subtitle && <p className="n-muted mt-2 text-[15px] md:text-lg">{b.subtitle}</p>}
+        </div>
+        {products.length > 0 && <Link to="/katalog" className="n-acc shrink-0 whitespace-nowrap pb-1 text-[15px] font-bold">{t('app.see_all')} ›</Link>}
+      </div>
       {categories.length > 0 && (
         <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <button onClick={() => setCat('')} className={cls('n-chip', !cat && 'on')}>{t('catalog.all')}</button>
@@ -98,9 +109,6 @@ export function ProductsSection({ s }: { s: Section }) {
       {list.length
         ? <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
         : <Empty>{t('catalog.empty')}</Empty>}
-      {products.length > 0 && (
-        <div className="mt-10 text-center"><Link to="/katalog" className="btn-ghost">{t('btn.all_products')}<ArrowRight size={16} /></Link></div>
-      )}
     </section>
   );
 }
@@ -128,14 +136,14 @@ export function ProcessSection({ s }: { s: Section }) {
   const b = block(s);
   const steps = b.steps || [];
   return (
-    <section id={s.key} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
-      <Head title={b.title} subtitle={b.subtitle} center />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section id={s.key} className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20">
+      <Head title={b.title} subtitle={b.subtitle} />
+      <div className="-mt-3 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 md:-mt-6">
         {steps.map((st, i) => (
-          <div key={i} className="n-card relative p-6">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-[color:var(--acc)] text-lg font-extrabold text-white">{i + 1}</span>
-            <h3 className="mt-4 text-lg font-bold">{st.t}</h3>
-            <p className="n-muted mt-2 text-sm leading-relaxed">{st.d}</p>
+          <div key={i} className="n-card relative flex flex-col gap-1.5 p-4 sm:p-6">
+            <span className="nq-num grid h-8 w-8 place-items-center rounded-full bg-[color:var(--acc)] text-[14px] font-extrabold text-white sm:h-10 sm:w-10 sm:text-base">{i + 1}</span>
+            <h3 className="mt-1 text-[15px] font-bold sm:text-lg">{st.t}</h3>
+            <p className="n-muted text-[13px] leading-snug sm:text-sm sm:leading-relaxed">{st.d}</p>
           </div>
         ))}
       </div>
@@ -180,16 +188,15 @@ export function ContactSection({ s }: { s: Section }) {
   const address = lang === 'ru' ? settings.address_ru : settings.address_uz;
   const hasBranches = settings.branches.some((x) => x.name_uz || x.address_uz);
   return (
-    <section id={s.key} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
-      {hasBranches && (
-        <div className="mb-12">
-          <Head title={t('branch.title')} />
-          <Branches map={s.content.show_map !== false} />
+    <section id={s.key} className="mx-auto max-w-7xl px-4 pt-14 pb-4 sm:px-6 md:pt-20">
+      <div className="grid gap-5 md:grid-cols-5 md:gap-8">
+        {/* ariza: ko'k (tunda granit) karta ichida */}
+        <div id="order" className="nq-cta md:col-span-3">
+          {b.title && <h2 className="section-title !text-[28px] md:!text-[38px]">{b.title}</h2>}
+          {b.subtitle && <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--ink2)]">{b.subtitle}</p>}
+          <div className="mt-4"><OrderForm /></div>
         </div>
-      )}
-      <div className="grid gap-8 md:grid-cols-5">
         <div className="md:col-span-2">
-          <Head title={b.title} subtitle={b.subtitle} />
           <div className="n-card divide-y divide-[color:var(--line)] px-5">
             {settings.phones.map((p) => <a key={p} href={phoneHref(p)} className="flex items-center gap-3 py-4 text-lg font-bold hover:text-[color:var(--acc)]"><Phone size={19} className="n-acc" />{p}</a>)}
             {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4 font-semibold hover:text-[color:var(--acc)]"><Send size={19} className="n-acc" />{t('btn.telegram')}</a>}
@@ -199,8 +206,13 @@ export function ContactSection({ s }: { s: Section }) {
             <iframe title="map" src={settings.map_embed} loading="lazy" className="mt-6 h-64 w-full rounded-[22px]" style={{ boxShadow: 'var(--shadow)' }} referrerPolicy="no-referrer-when-downgrade" />
           )}
         </div>
-        <div id="order" className="md:col-span-3"><OrderForm /></div>
       </div>
+      {hasBranches && (
+        <div className="mt-12">
+          <Head title={t('branch.title')} />
+          <Branches map={s.content.show_map !== false} />
+        </div>
+      )}
     </section>
   );
 }

@@ -26,11 +26,12 @@ export default function HomePage() {
   const keys = sections.map((s) => s.key);
   // qo'shimcha bloklar: konstruktor/kalkulyator kartalari — bosh rasmdan keyin, yangiliklar — katalogdan keyin, sharhlar — aloqadan oldin
   const afterHero = keys.includes('hero') ? 'hero' : keys[0];
-  const afterProducts = keys.includes('products') ? 'products' : afterHero;
+  // yangiliklar — "Qanday ishlaymiz"dan keyin (bo'lmasa katalogdan keyin)
+  const afterProducts = keys.includes('process') ? 'process' : keys.includes('products') ? 'products' : afterHero;
   const beforeContact = keys.includes('contact') ? 'contact' : null;
   const reviews = <section className="n-cv mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20"><ReviewsBlock /></section>;
   return (
-    <>
+    <div className="nq-home">
       {error && error !== 'NOT_CONFIGURED' && (
         <div className="bg-red-50 px-4 py-2 text-center text-xs text-red-700">Ma'lumotlarni yuklashda xatolik: {error}</div>
       )}
@@ -44,6 +45,6 @@ export default function HomePage() {
       ))}
       {!sections.length && <FeatureCards />}
       {!beforeContact && reviews}
-    </>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Calculator, PackageSearch, PenLine, Ruler } from 'lucide-react';
+import { ArrowUpRight, Calculator, ChevronRight, PackageSearch, PenLine, Ruler } from 'lucide-react';
 import { useSite } from '../lib/site';
 
 /** Bosh sahifa: konstruktor, kalkulyator va kuzatishga tezkor kirish */
@@ -11,22 +11,36 @@ export default function FeatureCards() {
     settings.sill.enabled && { to: '/padakolnik', icon: Ruler, k: 'sill' },
     { to: '/kuzatish', icon: PackageSearch, k: 'track' },
   ].filter(Boolean) as { to: string; icon: typeof PenLine; k: string; hero?: boolean }[];
+  const [hero, ...rest] = items;
   return (
     <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 md:pt-20">
-      <div className="mb-6 max-w-2xl md:mb-8">
+      <div className="mb-5 max-w-2xl md:mb-8">
         <div className="gold-line mb-4" />
         <h2 className="section-title">{t('feat.title')}</h2>
         <p className="n-muted mt-3 text-base md:text-lg">{t('feat.sub')}</p>
       </div>
-      <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${items.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
-        {items.map((it) => (
-          <Link key={it.k} to={it.to} className={`n-card n-press group relative flex flex-col overflow-hidden p-5 sm:p-6 ${it.hero ? 'g-hero-card' : ''}`}>
-            <span className="g-ico"><it.icon size={24} /></span>
-            <span className="mt-4 text-[19px] font-bold leading-snug">{t(`feat.${it.k}.t`)}</span>
-            <span className="n-muted mt-1.5 text-[14.5px] leading-relaxed">{t(`feat.${it.k}.d`)}</span>
-            <span className="n-acc mt-4 inline-flex items-center gap-1 text-[14px] font-bold">{t('feat.open')}<ArrowUpRight size={16} className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
-          </Link>
-        ))}
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+        {/* asosiy karta: konstruktor */}
+        <Link to={hero.to} className="nq-feat n-press group flex items-center gap-4 rounded-[22px] p-5 sm:p-6">
+          <span className="nq-feat-ico grid h-12 w-12 shrink-0 place-items-center rounded-[14px]"><hero.icon size={24} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-bold leading-snug">{t(`feat.${hero.k}.t`)}</span>
+            <span className="nq-feat-sub mt-0.5 block text-[13.5px] leading-snug">{t(`feat.${hero.k}.d`)}</span>
+          </span>
+          <ArrowUpRight size={20} className="shrink-0 opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+        {/* qolganlari: ro'yxat */}
+        {rest.length > 0 && (
+          <div className="n-card overflow-hidden !p-0">
+            {rest.map((it, i) => (
+              <Link key={it.k} to={it.to} className={`n-press flex min-h-[56px] items-center gap-3 px-4 py-3.5 sm:px-5 ${i ? 'border-t border-[color:var(--line)]' : ''}`}>
+                <it.icon size={22} className="nq-row-ico shrink-0" />
+                <span className="min-w-0 flex-1 text-[15px] font-bold">{t(`feat.${it.k}.t`)}</span>
+                <ChevronRight size={18} className="n-acc shrink-0" />
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

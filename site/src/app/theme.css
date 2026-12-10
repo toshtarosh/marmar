@@ -84,3 +84,36 @@ html[data-theme='dark'] .nat .bg-\[color\:var\(--acc\)\].text-white { color: #1a
 html[data-theme='dark'] .nat .n-header .n-serif { color: #e2bf72; }
 html[data-theme='dark'] .nat .gold-line { background: linear-gradient(90deg, #e2bf72, #a88234); }
 html[data-theme='dark'] .nat #footer { background: #111113; border-top: 1px solid rgba(226, 191, 114, .18); }
+
+/* ======================= BOSH SAHIFA (namunadagi tartib) ======================= */
+.nat .nq-home .gold-line { display: none; }
+/* bosh rasm: ravoq va yodgorlik */
+.nat .ha-box { background: #e9dfcd; }
+.nat .ha-fill { fill: #fffaf2; } .nat .ha-frame { stroke: #1d4f8a; } .nat .ha-frame2 { stroke: rgba(29, 79, 138, .35); }
+.nat .ha-star { fill: #a2471f; } .nat .ha-base { fill: #b9ae9c; } .nat .ha-stone { fill: #5d6068; } .nat .ha-line { stroke: rgba(233, 223, 205, .5); }
+.nat .ha-moon { fill: #f1c27d; } .nat .ha-ink { fill: #fffaf2; }
+html[data-theme='dark'] .nat .ha-box { background: #141417; border: 1px solid rgba(255, 255, 255, .06); }
+html[data-theme='dark'] .nat .ha-fill { fill: #1b1b20; } html[data-theme='dark'] .nat .ha-frame { stroke: rgba(226, 191, 114, .75); } html[data-theme='dark'] .nat .ha-frame2 { stroke: rgba(226, 191, 114, .3); }
+html[data-theme='dark'] .nat .ha-star { fill: #e2bf72; } html[data-theme='dark'] .nat .ha-base { fill: #26262c; } html[data-theme='dark'] .nat .ha-stone { fill: #0f0f11; stroke: #2c2c33; stroke-width: 2; }
+html[data-theme='dark'] .nat .ha-line { stroke: rgba(226, 191, 114, .45); } html[data-theme='dark'] .nat .ha-moon { fill: #e2bf72; } html[data-theme='dark'] .nat .ha-ink { fill: #e2bf72; }
+
+/* "Uydan chiqmasdan": konstruktor kartasi + ro'yxat */
+.nat .nq-feat { background: #1d4f8a; color: #fffaf2; box-shadow: 0 14px 30px -20px rgba(23, 63, 110, .8); }
+.nat .nq-feat-ico { background: rgba(241, 194, 125, .18); color: #f1c27d; }
+.nat .nq-feat-sub { color: #d3def0; }
+.nat .nq-row-ico { color: #a2471f; }
+html[data-theme='dark'] .nat .nq-feat { background: linear-gradient(180deg, #ecd08f, #e2bf72 55%, #cfa956); color: #1a1408; box-shadow: 0 14px 30px -20px rgba(226, 191, 114, .5); }
+html[data-theme='dark'] .nat .nq-feat-ico { background: rgba(0, 0, 0, .1); color: #1a1408; }
+html[data-theme='dark'] .nat .nq-feat-sub { color: #3a2e12; }
+html[data-theme='dark'] .nat .nq-row-ico { color: #e2bf72; }
+
+/* "Ariza qoldiring": ko'k karta (tunda granit, oltin hoshiya) */
+.nat .nq-cta { border-radius: 24px; padding: 22px 18px; }
+@media (min-width: 640px) { .nat .nq-cta { padding: 30px 28px; } }
+html .nat .nq-cta .n-card, html:not([data-theme='dark']) .nat .nq-cta .n-card { background: transparent; border: 0; box-shadow: none; padding: 0; }
+html:not([data-theme='dark']) .nat .nq-cta { background: #1d4f8a; color: #fffaf2; --ink: #fffaf2; --ink2: #d3def0; --line: rgba(255, 255, 255, .15); --acc: #f1c27d; box-shadow: 0 16px 34px -22px rgba(23, 63, 110, .8); }
+html:not([data-theme='dark']) .nat .nq-cta .field { color: #22283a; }
+html:not([data-theme='dark']) .nat .nq-cta .field::placeholder { color: #8a857c; }
+html[data-theme='dark'] .nat .nq-cta { background: #16161a; border: 1px solid rgba(226, 191, 114, .25); }
+html:not([data-theme='dark']) .nat .nq-cta button[aria-pressed] { color: #22283a; }
+html:not([data-theme='dark']) .nat .nq-cta button[aria-pressed='false'] { background: rgba(255, 250, 242, .82); border-color: transparent; }
