@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Gem, House, Images, MessageCircle, PenLine, Phone, Share, WifiOff, X } from 'lucide-react';
+import { Gem, House, Images, MessageCircle, Moon, PenLine, Phone, Share, Sun, WifiOff, X } from 'lucide-react';
+import { useTheme, DARK_BG } from '../lib/theme';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
@@ -8,6 +9,7 @@ import { cls, phoneHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from './season';
 import Landscape from './Landscape';
 import './app.css';
+import './dark.css';
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
@@ -60,6 +62,7 @@ export default function AppShell() {
   const loc = useLocation();
   const [consent, setC] = useState<Consent>(getConsent());
   const [online, setOnline] = useState(navigator.onLine);
+  const theme = useTheme();
 
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
@@ -69,9 +72,9 @@ export default function AppShell() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', SEASON_SKY[SEASON]);
-    document.body.style.background = SEASON_BG[SEASON];
-  }, []);
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SEASON_SKY[SEASON]);
+    document.body.style.background = theme.dark ? DARK_BG : SEASON_BG[SEASON];
+  }, [theme.dark]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 
@@ -145,6 +148,7 @@ export default function AppShell() {
                 ))}
               </div>
             )}
+            <button onClick={theme.toggle} className="n-icon-btn" aria-label={lang === 'ru' ? 'Ночной режим' : 'Tungi rejim'}>{theme.dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {settings.phones[0] && (
               <a href={phoneHref(settings.phones[0])} className="n-icon-btn !bg-[color:var(--acc)] !text-white !shadow-none" aria-label={t('btn.call')}><Phone size={18} /></a>
             )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Eye, Instagram, MapPin, Menu, Phone, Send, X } from 'lucide-react';
+import { Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
+import { useTheme, DARK_BG } from '../lib/theme';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
@@ -12,6 +13,7 @@ import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
 import Landscape from '../app/Landscape';
 import '../app/app.css';
+import '../app/dark.css';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
@@ -19,6 +21,7 @@ export default function PublicLayout() {
   const { ready, error, settings, t, lang, setLang, preview, news, products, categories, pages, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
+  const theme = useTheme();
   const [consent, setC] = useState<Consent>(getConsent());
 
   // har sahifa almashganda: menyuni yopish, hash bo'yicha scroll, tashrifni yozish
@@ -79,9 +82,9 @@ export default function PublicLayout() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', SEASON_SKY[SEASON]);
-    document.body.style.background = SEASON_BG[SEASON];
-  }, []);
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SEASON_SKY[SEASON]);
+    document.body.style.background = theme.dark ? DARK_BG : SEASON_BG[SEASON];
+  }, [theme.dark]);
 
   if (!ready) {
     return <div className="nat" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /><Landscape season={SEASON} className="h-[70vh]" /></div>;
@@ -171,6 +174,7 @@ export default function PublicLayout() {
             {phone && <a href={phoneHref(phone)} className="hidden items-center gap-2 whitespace-nowrap text-[15px] font-bold text-[color:var(--ink)] hover:text-[color:var(--acc)] md:flex lg:hidden 2xl:flex"><Phone size={16} className="n-acc" />{phone}</a>}
             {phone && <span className="hidden lg:block 2xl:hidden"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
             <Link to="/buyurtma" className="btn-gold hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
+            <button onClick={theme.toggle} className="n-icon-btn" aria-label={lang === 'ru' ? 'Ночной режим' : 'Tungi rejim'} title={lang === 'ru' ? (theme.dark ? 'Дневной режим' : 'Ночной режим') : (theme.dark ? 'Kunduzgi rejim' : 'Tungi rejim')}>{theme.dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {/* .n-icon-btn o'zi display beradi — shuning uchun ko'rinishni o'rab turgan span boshqaradi */}
             <span className="2xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
           </div>

@@ -7,6 +7,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e8eff6">
+<script>try{var t=localStorage.getItem('marmar_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark')document.querySelector('meta[name=theme-color]').setAttribute('content','#0b1115')}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MARMAR">
 <link rel="apple-touch-icon" href="icon.png">
@@ -343,6 +344,88 @@ b.ok{color:var(--green)!important}b.bad{color:var(--red)!important}
 @media (min-width:1000px){body.wide .wrap{max-width:1180px}body.wide .dzlist{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}body.wide .dzlist>.card{margin:0}}
 #sk .skth .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(194,65,47,.85);color:#fff;font-weight:800;line-height:1}
 .marksel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.mkt{position:relative}.mkt input{position:absolute;opacity:0;width:1px;height:1px}.mkt span{display:inline-block;padding:9px 14px;border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.75);font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer}.mkt input:checked+span{background:#6b4bb8;border-color:#6b4bb8;color:#fff}.mkt input:focus-visible+span{outline:2px solid #6b4bb8;outline-offset:2px}.mksub{font-size:.78rem;color:var(--mute);font-weight:700;margin:0 0 6px 2px}
+
+html[data-theme=dark] .top{background:rgba(24,33,40,0.62);border-bottom:1px solid rgba(255,255,255,0.105);box-shadow:0 10px 30px -26px rgba(0,0,0,0.85)}
+html[data-theme=dark] .av{box-shadow:inset 0 1px 0 rgba(255,255,255,0.032),0 6px 14px -8px var(--acc)}
+html[data-theme=dark] .nb{border:1px solid rgba(255,255,255,0.128);background:rgba(24,33,40,0.62);box-shadow:var(--hi),0 6px 14px -10px rgba(0,0,0,0.77)}
+html[data-theme=dark] .chip.br{background:rgba(255,255,255,0.091)}
+html[data-theme=dark] .bub{background:rgba(24,33,40,0.86);border:1px solid rgba(255,255,255,0.135);box-shadow:0 8px 20px -16px rgba(0,0,0,0.85)}
+html[data-theme=dark] .msg.me .vplay{background:rgba(255,255,255,0.035)}
+html[data-theme=dark] .composer .in{background:rgba(24,33,40,0.72);border:1px solid rgba(255,255,255,0.128);box-shadow:var(--hi),0 14px 30px -18px rgba(0,0,0,0.85)}
+html[data-theme=dark] .composer textarea{background:rgba(24,33,40,0.85)}
+html[data-theme=dark] .cbtn.go,html[data-theme=dark] .mic{box-shadow:inset 0 1px 0 rgba(255,255,255,0.028),0 8px 18px -8px var(--acc)}
+html[data-theme=dark] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,0.032),inset 0 -1px 0 rgba(0,0,0,0.20),0 12px 26px -14px var(--acc)}
+html[data-theme=dark] .btn.o,html[data-theme=dark] .btn.d,html[data-theme=dark] .btn.g{background:rgba(24,33,40,0.66);border-color:rgba(255,255,255,0.132);box-shadow:var(--hi),0 8px 20px -14px rgba(0,0,0,0.77)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:rgba(24,33,40,0.68);border:1px solid rgba(255,255,255,0.135);box-shadow:inset 0 1px 2px rgba(0,0,0,0.14)}
+html[data-theme=dark] input:focus,html[data-theme=dark] select:focus,html[data-theme=dark] textarea:focus{background-color:rgba(24,33,40,0.92)}
+html[data-theme=dark] .chk input{box-shadow:inset 0 1px 2px rgba(0,0,0,0.26)}
+html[data-theme=dark] .item:not(:has(+.item)){box-shadow:0 16px 34px -24px rgba(0,0,0,0.77)}
+html[data-theme=dark] .chip.work{color:#94aacc}
+html[data-theme=dark] .chip.done{color:#8db59e}
+html[data-theme=dark] .chip.red{color:#d29a94}
+html[data-theme=dark] .chip.gray{background:rgba(255,255,255,0.091)}
+html[data-theme=dark] .stepper button{border:1px solid rgba(255,255,255,0.135);background:rgba(24,33,40,0.75);box-shadow:var(--hi),0 6px 14px -10px rgba(0,0,0,0.77)}
+html[data-theme=dark] .tabs{background:rgba(24,33,40,0.74);border:1px solid rgba(255,255,255,0.123);box-shadow:var(--hi),0 18px 40px -18px rgba(0,0,0,0.85)}
+html[data-theme=dark] .tabs button.on{background:rgba(24,33,40,0.90);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px -8px rgba(0,0,0,0.68)}
+html[data-theme=dark] .badge{box-shadow:0 0 0 2px rgba(255,255,255,0.063)}
+html[data-theme=dark] .pre{background:rgba(24,33,40,0.72);border:1px solid rgba(255,255,255,0.135)}
+html[data-theme=dark] .appicon{box-shadow:0 0 0 1px rgba(255,255,255,0.063),0 18px 40px -18px rgba(0,0,0,0.85)}
+html[data-theme=dark] .grp input:focus{background:rgba(24,33,40,0.60)}
+html[data-theme=dark] .seg{background:rgba(255,255,255,0.078)}
+html[data-theme=dark] .seg button.on{background:#1b252c;box-shadow:0 3px 10px -4px rgba(0,0,0,0.59)}
+html[data-theme=dark] #toast{background:rgba(24,33,40,0.90);border:1px solid rgba(255,255,255,0.140);box-shadow:0 14px 34px -14px rgba(0,0,0,0.85)}
+html[data-theme=dark] .modal{background:rgba(255,255,255,0.200)}
+html[data-theme=dark] .modal .sheet{background:rgba(24,33,40,0.90);border:1px solid rgba(255,255,255,0.140);box-shadow:0 18px 40px -18px rgba(0,0,0,0.85)}
+html[data-theme=dark] .modal .cancel{background:rgba(24,33,40,0.92);box-shadow:0 18px 40px -18px rgba(0,0,0,0.85)}
+html[data-theme=dark] .attbar.on{background:linear-gradient(155deg,rgba(232,248,238,.92),rgba(24,33,40,0.60))}
+html[data-theme=dark] .hbt{background:rgba(255,255,255,0.078)}
+html[data-theme=dark] .ei.out{background:rgba(255,255,255,0.091)}
+html[data-theme=dark] .ei.money{color:#c9b085}
+html[data-theme=dark] .ei.work{color:#94aacc}
+html[data-theme=dark] .met{background:rgba(24,33,40,0.60)}
+html[data-theme=dark] .pbar{background:rgba(255,255,255,0.104)}
+html[data-theme=dark] .stp:not(:first-child):before{background:rgba(255,255,255,0.156)}
+html[data-theme=dark] .stp i{background:#1b252c}
+html[data-theme=dark] .nextstep{color:#91a6c6}
+html[data-theme=dark] .chip.mk{color:#ac9ed2}
+html[data-theme=dark] .sillp.bad{color:#d39b94}
+html[data-theme=dark] .due.late{color:#d39b94}
+html[data-theme=dark] .due.soon{color:#c4ac82}
+html[data-theme=dark] .due.ok{color:#91a6c6}
+html[data-theme=dark] .due.none{background:rgba(255,255,255,0.078)}
+html[data-theme=dark] .chip.ex{color:#8fabb9}
+html[data-theme=dark] .pill{background:rgba(255,255,255,0.078)}
+html[data-theme=dark] .mkt span{background:rgba(24,33,40,0.75)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-theme=dark] .top,html[data-theme=dark] .tabs,html[data-theme=dark] .composer .in,html[data-theme=dark] .modal .sheet,html[data-theme=dark] #toast{background:rgba(24,33,40,0.92)}}
+@media(prefers-reduced-transparency:reduce){html[data-theme=dark] .top,html[data-theme=dark] .tabs,html[data-theme=dark] .composer .in,html[data-theme=dark] .modal .sheet,html[data-theme=dark] #toast,html[data-theme=dark] .card,html[data-theme=dark] .stat,html[data-theme=dark] .item,html[data-theme=dark] .empty,html[data-theme=dark] .grp{background:#1b252c}}
+html[data-theme=dark] .av{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 72%,#fff),var(--acc) 50%,color-mix(in srgb,var(--acc) 70%,#000))}
+html[data-theme=dark] .msg.me .bub{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 80%,#fff),var(--acc) 60%,color-mix(in srgb,var(--acc) 70%,#000))}
+html[data-theme=dark] .cbtn.go,html[data-theme=dark] .mic{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 74%,#fff),var(--acc) 50%,color-mix(in srgb,var(--acc) 70%,#000))}
+html[data-theme=dark] .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 74%,#fff) 0%,var(--acc) 46%,color-mix(in srgb,var(--acc) 70%,#000) 100%)}
+html[data-theme=dark] .chk input:checked{background:var(--acc)}
+html[data-theme=dark] .chip.done{background:rgba(33,128,74,.13);color:#8db59e}
+html[data-theme=dark] .tabs button.on{color:var(--acc-d)}
+html[data-theme=dark] .seg button.on{color:var(--acc-d)}
+html[data-theme=dark] .attbar.on{border-color:rgba(33,128,74,.35)}
+html[data-theme=dark] .bcol.on .bt i{background:var(--acc)}
+html[data-theme=dark] .bcol.on .bl{color:var(--ink)}
+html[data-theme=dark] .stp.done:not(:first-child):before,html[data-theme=dark] .stp.cur:not(:first-child):before{background:var(--green)}
+html[data-theme=dark] .stp.done i{background:var(--green);border-color:var(--green);color:#fff}
+html[data-theme=dark] .stp.cur i{border-color:#d08a12}
+html[data-theme=dark] .stp.cur span{color:var(--ink)}
+html[data-theme=dark] .mkt input:checked+span{background:#6b4bb8;border-color:#6b4bb8;color:#fff}
+/* ===== tungi rejim (avtomatik yasalgan + qo'lda) ===== */
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1115;--sky:#0e1820;--b1:rgba(42,98,150,.30);--b2:rgba(98,78,168,.24);--b3:rgba(28,128,118,.20);
+  --ink:#e6edf2;--mute:#9cafbc;--mute2:#b7c5cf;--line:rgba(255,255,255,.09);--card:rgba(24,33,40,.74);--card2:rgba(28,38,46,.82);--fill:rgba(255,255,255,.06);
+  --glass:linear-gradient(155deg,rgba(31,42,51,.88) 0%,rgba(20,28,35,.72) 100%);--brd:rgba(255,255,255,.09);--hi:inset 0 1px 0 rgba(255,255,255,.05);
+  --shadow:0 1px 1px rgba(0,0,0,.3),0 16px 36px -22px rgba(0,0,0,.85);--red:#f0715f;--green:#41c47a;--acc-d:color-mix(in srgb,var(--acc) 52%,#fff)}
+html[data-theme=dark] .modal{background:rgba(0,0,0,.55)}
+html[data-theme=dark] .attbar.on{background:linear-gradient(155deg,rgba(33,128,74,.28),rgba(24,33,40,.6))}
+html[data-theme=dark] .paper{--ink:#13212b;--mute:#55636e;--mute2:#3f4c56;--line:rgba(19,33,43,.09);color:#13212b;color-scheme:light}
+html[data-theme=dark] .tone-teal{--tc:#5fd0c2}html[data-theme=dark] .tone-violet{--tc:#b9a3f0}html[data-theme=dark] .tone-amber{--tc:#e8b45a}html[data-theme=dark] .tone-green{--tc:#6fd49b}
+html[data-theme=dark] .tone-red{--tc:#f59a8c}html[data-theme=dark] .tone-blue{--tc:#8fb4f0}html[data-theme=dark] .tone-pink{--tc:#f08fbd}html[data-theme=dark] .tone-gray{--tc:#aeb9c2}
+html[data-theme=dark] .stp.cur i{background:rgba(208,138,18,.28)}
+html[data-theme=dark] img.mimg{background:rgba(255,255,255,.04)}
 </style>
 </head>
 <body translate="no" class="notranslate">
@@ -457,7 +540,15 @@ async function hash(login,pw){const s='marmar|'+String(login).toLowerCase()+'|'+
 function nextNo(){const y=new Date().getFullYear();let mx=0;for(const s of Object.values(S.cache.sales)){const m=String(s.no||'').match(/^(\d{4})-(\d+)$/);if(m&&+m[1]===y)mx=Math.max(mx,+m[2])}return y+'-'+String(mx+1).padStart(4,'0')}
 let tt;function toast(t,ms){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms||2800)}
 function ask(text,ok='Ha',danger=false){return new Promise(r=>{const m=$('#modal');m.innerHTML=`<div class="modal" id="mBg"><div class="box"><div class="sheet"><p id="mT"></p><button id="mY" class="${danger?'dg':''}"></button></div><button class="cancel" id="mN">Bekor qilish</button></div></div>`;$('#mT').textContent=text;$('#mY').textContent=ok;const done=v=>{m.innerHTML='';r(v)};$('#mY').onclick=()=>done(true);$('#mN').onclick=()=>done(false);$('#mBg').onclick=e=>{if(e.target.id==='mBg')done(false)}})}
-function fontSheet(){const m=$('#modal');const draw=()=>{m.innerHTML=`<div class="modal" id="mBg"><div class="box"><div class="sheet"><p>Harf oʻlchami</p><div class="zrow"><button data-a="zoom" data-d="-1" aria-label="Kichraytirish">A−</button><b style="font-size:1.4rem">${Math.round(S.z*100)}%</b><button data-a="zoom" data-d="1" aria-label="Kattalashtirish">A+</button></div></div><button class="cancel" id="mN">Tayyor</button></div></div>`;$('#mN').onclick=()=>m.innerHTML='';$('#mBg').onclick=e=>{if(e.target.id==='mBg')m.innerHTML=''}};draw();fontSheet.redraw=()=>{if($('#mBg')&&$('.zrow'))draw()}}
+/* --- tungi rejim: kunduzgi / tungi / avtomatik (telefon sozlamasi bo'yicha). Sayt va ilova bilan bir xil kalit --- */
+const THK='marmar_theme',TH={light:'Kunduzgi',dark:'Tungi',auto:'Avtomatik'};
+function thPref(){try{const v=localStorage.getItem(THK);return v==='light'||v==='dark'?v:'auto'}catch(e){return 'auto'}}
+function thApply(){const p=thPref(),d=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?'#0b1115':'#e8eff6')}
+thApply();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(thPref()==='auto')thApply()})}catch(e){}
+window.addEventListener('storage',e=>{if(e.key===THK)thApply()});
+const thSeg=()=>`<div class="seg" style="margin:0">${Object.entries(TH).map(([k,l])=>`<button class="${thPref()===k?'on':''}" data-a="theme" data-v="${k}">${k==='dark'?'🌙 ':k==='light'?'☀️ ':''}${l}</button>`).join('')}</div>`;
+function fontSheet(){const m=$('#modal');const draw=()=>{m.innerHTML=`<div class="modal" id="mBg"><div class="box"><div class="sheet"><p>Harf oʻlchami</p><div class="zrow"><button data-a="zoom" data-d="-1" aria-label="Kichraytirish">A−</button><b style="font-size:1.4rem">${Math.round(S.z*100)}%</b><button data-a="zoom" data-d="1" aria-label="Kattalashtirish">A+</button></div><p style="margin-top:16px">Koʻrinish</p>${thSeg()}</div><button class="cancel" id="mN">Tayyor</button></div></div>`;$('#mN').onclick=()=>m.innerHTML='';$('#mBg').onclick=e=>{if(e.target.id==='mBg')m.innerHTML=''}};draw();fontSheet.redraw=()=>{if($('#mBg')&&$('.zrow'))draw()}}
+function thSet(v){try{localStorage.setItem(THK,v)}catch(e){}thApply();if(fontSheet.redraw)fontSheet.redraw();render();toast(v==='auto'?'Koʻrinish telefon sozlamasiga qarab oʻzgaradi':TH[v]+' rejim')}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Nusxa olindi')}catch(e){toast('Nusxa olib boʻlmadi — matnni bosib turib belgilang')}}
 const val=s=>{const e=$(s);return e?e.value:''};
 const F=(label,bind,v,attrs='')=>`<label class="f"><span>${label}</span><input data-bind="${bind}" value="${esc(v)}" ${attrs}></label>`;
@@ -1293,6 +1384,7 @@ function apkCardV(u){apkLoad();const a=S.apk;if(!a||IN_TWA)return '';const adm=u
 function meV(u){return `<h1 class="h1">Mening hisobim</h1><div class="card"><div class="t" style="font-size:1.2rem;font-weight:800">${esc(u.name)}</div><div class="mute">${ROLE[u.role]} · login: ${esc(u.login)}${u.branch&&brName(u.branch)?' · '+esc(brName(u.branch)):''}</div></div>
   ${rolesOf(u).length>1?`<div class="card"><div class="h2">Vazifam</div><p class="mute sm" style="margin:-4px 0 10px">Bitta login bilan bir nechta vazifada ishlaysiz. Tanlangan vazifaga qarab boʻlimlar oʻzgaradi.</p><div class="seg">${rolesOf(u).map(r=>`<button class="${u.role===r?'on':''}" data-a="setRole" data-id="${r}">${esc(ROLE[r]||r)}</button>`).join('')}</div></div>`:''}
   <div class="card"><div class="h2">Parolni oʻzgartirish</div><label class="f"><span>Hozirgi parol</span><input id="op" type="password" autocomplete="current-password"></label><label class="f"><span>Yangi parol</span><input id="np" type="password" autocomplete="new-password"></label><button class="btn" data-a="chPw">${ic('check')} Parolni yangilash</button></div>
+  <div class="card"><div class="h2">Koʻrinish</div><p class="mute sm" style="margin:-4px 0 10px">Tungi rejim koʻzni charchatmaydi. “Avtomatik” — telefon sozlamasiga qarab.</p>${thSeg()}</div>
   <div class="card"><div class="h2">Harf oʻlchami</div><div class="row"><button class="btn o s" data-a="zoom" data-d="-1">A−</button><b class="grow" style="text-align:center;font-size:1.2rem">${Math.round(S.z*100)}%</b><button class="btn o s" data-a="zoom" data-d="1">A+</button></div></div>
   ${pushCardV(u)}${apkCardV(u)}
   <button class="btn d" data-a="logout">${ic('out')} Chiqish</button>`}
@@ -1539,6 +1631,7 @@ const A={
   delivOff:async el=>{const s=S.cache.sales[el.dataset.id];if(!s)return;const c=calc({...s,delivery:{needed:false,price:0}});if(c.paid>c.total)return toast('Toʻlangan summa jamidan oshib ketadi');
     if(!await ask('Yetkazib berish olib tashlansinmi? Mijoz ustaxonadan olib ketadi.','Ha, olib tashlash'))return;await op('patch_doc',{p_col:'sales',p_id:s.id,p_patch:{delivery:{needed:false,price:0}}},'Yetkazib berish olib tashlandi');render()},
   copyApk:el=>copy(el.dataset.v),
+  theme:el=>thSet(el.dataset.v),
   sketch:el=>skOpen(el.dataset.id),
   copyEng:el=>{const s=S.cache.sales[el.dataset.id];copy([s.deceased.name,[s.deceased.born,s.deceased.died].filter(Boolean).join(' – '),s.engraving].filter(Boolean).join('\n'))},
   dst:async el=>{const s=S.cache.sales[el.dataset.id];const st=el.dataset.st;if(st==='done'&&!await ask('Portret va yozuv tayyor, chop etildimi?','Ha, tayyor'))return;
