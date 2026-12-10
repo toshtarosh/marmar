@@ -110,6 +110,9 @@ export default function SettingsPage() {
           <Field label="SEO title (Ruscha)"><input className="a-input" value={s.seo.title_ru} onChange={(e) => set({ seo: { ...s.seo, title_ru: e.target.value } })} /></Field>
           <Field label="SEO description (O'zbekcha)"><textarea className="a-input" rows={2} value={s.seo.desc_uz} onChange={(e) => set({ seo: { ...s.seo, desc_uz: e.target.value } })} /></Field>
           <Field label="SEO description (Ruscha)"><textarea className="a-input" rows={2} value={s.seo.desc_ru} onChange={(e) => set({ seo: { ...s.seo, desc_ru: e.target.value } })} /></Field>
+          <Field label="Kalit so'zlar" hint="Vergul bilan ajrating. Saytda ko'rinmaydi, Yandex hisobga oladi. 30–50 ta eng muhim so'z yetarli — ko'p yozish foyda bermaydi.">
+            <textarea className="a-input" rows={5} value={s.seo.keywords} onChange={(e) => set({ seo: { ...s.seo, keywords: e.target.value } })} />
+          </Field>
         </Box>
 
         <Box title="Sayt holati">

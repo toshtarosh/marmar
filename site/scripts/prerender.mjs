@@ -14,7 +14,6 @@ const SB_URL = 'https://mjhthzxdctpdpsgpkawe.supabase.co';
 const SB_KEY = (fs.readFileSync('src/lib/supabase.ts', 'utf8').match(/DEFAULT_ANON = '([^']+)'/) || [])[1];
 
 const pages = JSON.parse(fs.readFileSync('src/seo/pages.json', 'utf8'));
-const areas = JSON.parse(fs.readFileSync('src/seo/areas.json', 'utf8'));
 const tpl = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -33,7 +32,7 @@ async function sb(q) {
 
 const NAV = [
   ['', 'Bosh sahifa'], ['katalog', 'Katalog'], ['kalkulyator', 'Narx kalkulyatori'], ['konstruktor', 'Konstruktor'],
-  ['padakolnik', 'Padakolnik'], ['hududlar', 'Xizmat hududlari'], ['sharhlar', 'Sharhlar'], ['buyurtma', 'Buyurtma berish'],
+  ['padakolnik', 'Padakolnik'], ['sharhlar', 'Sharhlar'], ['buyurtma', 'Buyurtma berish'],
 ];
 const navHtml = `<nav><ul>${NAV.map(([r, n]) => `<li><a href="/${r}">${esc(n)}</a></li>`).join('')}</ul></nav>`;
 
@@ -45,6 +44,7 @@ function write(route, { title, desc, body, image, priority = '0.6' }) {
   let h = tpl;
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
+  if (seo.keywords) h = h.replace(/<meta name="keywords"[^>]*>\s*/, '').replace('</title>', `</title>\n    <meta name="keywords" content="${esc(seo.keywords)}" />`);
   const head = [
     `<link rel="canonical" href="${url}" />`,
     '<meta property="og:type" content="website" />',
@@ -92,13 +92,9 @@ write('', {
 for (const [route, p] of Object.entries(pages)) {
   if (!route) continue;
   let body = pageBody(p);
-  if (route === 'hududlar') {
-    body += areas.groups.map((g) => `<h2>${esc(g.name_uz)}</h2><ul>${g.items.map((it) => `<li><b>${esc(it.uz)}</b> — ${esc(it.text_uz)}</li>`).join('')}</ul>`).join('');
-    body += `<h2>Boshqa tillarda</h2><p lang="ru">${esc(areas.intro_ru)}</p>` + areas.other.map((o) => `<p lang="${o.lang}">${esc(o.text)}</p>`).join('');
-  }
   if (route === 'katalog') body += `<ul>${cats.map((c) => `<li><a href="/katalog/${encodeURIComponent(c.slug)}">${esc(c.name_uz)}</a></li>`).join('')}</ul>`;
   const noIndexish = ['kuzatish', 'buyurtma', 'maxfiylik'].includes(route);
-  write(route, { title: p.title_uz, desc: p.desc_uz, body, image: ogDefault, priority: route === 'hududlar' || route === 'katalog' ? '0.9' : noIndexish ? '0.3' : '0.7' });
+  write(route, { title: p.title_uz, desc: p.desc_uz, body, image: ogDefault, priority: route === 'katalog' ? '0.9' : noIndexish ? '0.3' : '0.7' });
 }
 
 for (const c of cats) {

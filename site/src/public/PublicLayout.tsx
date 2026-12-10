@@ -56,6 +56,11 @@ export default function PublicLayout() {
     if (title) document.title = title;
     const md = document.querySelector('meta[name="description"]');
     if (md && desc) md.setAttribute('content', desc);
+    if (settings.seo.keywords) {
+      let mk = document.querySelector('meta[name="keywords"]');
+      if (!mk) { mk = document.createElement('meta'); mk.setAttribute('name', 'keywords'); document.head.appendChild(mk); }
+      mk.setAttribute('content', settings.seo.keywords);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname, lang, settings.seo, products, categories]);
 
@@ -111,7 +116,6 @@ export default function PublicLayout() {
   const more = [
     { to: '/kuzatish', label: t('nav.track') },
     { to: '/sharhlar', label: t('nav.reviews') },
-    { to: '/hududlar', label: lang === 'ru' ? 'География работ' : 'Xizmat hududlari' },
     { to: '/#about', label: t('nav.about') },
     // SMS kabinet faqat admin Sozlamalarda yoqilganda menyuda ko'rinadi
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
@@ -215,7 +219,7 @@ export default function PublicLayout() {
             )}
             {settings.map_link && !settings.branches.some((b) => b.name_uz) && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
             <div className="flex flex-col gap-2 pt-2">
-              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, { to: '/hududlar', label: lang === 'ru' ? 'География работ' : 'Xizmat hududlari' }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
+              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
                 <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>
               ))}
             </div>

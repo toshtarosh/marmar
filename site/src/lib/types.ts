@@ -42,7 +42,8 @@ export interface SiteSettings {
   languages: Lang[];
   default_lang: Lang;
   currency: string;
-  seo: { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
+  /** keywords — kalit so'zlar vergul bilan (meta keywords: Yandex hisobga oladi, saytda ko'rinmaydi) */
+  seo: { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string; keywords: string };
   maintenance: boolean;
   maintenance_uz: string;
   maintenance_ru: string;
@@ -123,7 +124,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   site_name: 'MARMAR', logo: '', favicon: '', phones: [], telegram: '', instagram: '',
   address_uz: '', address_ru: '', hours_uz: '', hours_ru: '', map_link: '', map_embed: '',
   languages: ['uz', 'ru'], default_lang: 'uz', currency: 'UZS',
-  seo: { title_uz: 'MARMAR', title_ru: 'MARMAR', desc_uz: '', desc_ru: '' },
+  seo: { title_uz: 'MARMAR', title_ru: 'MARMAR', desc_uz: '', desc_ru: '', keywords: '' },
   maintenance: false, maintenance_uz: '', maintenance_ru: '',
   analytics: { enabled: true, retention_days: 365, metrika_id: '', webvisor: true },
   notifications: { sound: true, browser: true },
