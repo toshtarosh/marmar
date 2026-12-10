@@ -119,7 +119,7 @@ export function AboutSection({ s }: { s: Section }) {
   const c = s.content;
   const hasImg = Boolean(c.image || c.image_mobile);
   return (
-    <section id={s.key} className="px-3 md:px-6">
+    <section id={s.key} className="px-3 pt-14 md:px-6 md:pt-20">
       <div className={cls('n-card mx-auto grid max-w-7xl items-center gap-10 px-6 py-12 sm:px-10 md:py-16', hasImg && 'md:grid-cols-2 md:gap-16')}>
         {hasImg && <Picture src={c.image} mobile={c.image_mobile} alt={b.title || ''} className="aspect-[4/5] w-full rounded-[24px] object-cover" />}
         <div>
