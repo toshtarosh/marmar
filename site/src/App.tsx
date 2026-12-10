@@ -8,6 +8,7 @@ import ProductPage from './public/ProductPage';
 import OrderPage from './public/OrderPage';
 import AccountPage from './public/AccountPage';
 import PrivacyPage from './public/PrivacyPage';
+import AreasPage from './public/AreasPage';
 import NotFound from './public/NotFound';
 
 // Admin panel va yangi sahifalar alohida yuklanadi — mijozlar uchun sayt tezroq ochiladi
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="buyurtma" element={<OrderPage />} />
         <Route path="kabinet" element={<AccountPage />} />
         <Route path="maxfiylik" element={<PrivacyPage />} />
+        <Route path="hududlar" element={<AreasPage />} />
         <Route path="konstruktor" element={L(<ConstructorPage />)} />
         <Route path="kalkulyator" element={L(<CalculatorPage />)} />
         <Route path="padakolnik" element={L(<SillPage />)} />

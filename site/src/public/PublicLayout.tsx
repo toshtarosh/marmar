@@ -5,13 +5,16 @@ import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
+import SEO_PAGES from '../seo/pages.json';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
 import Landscape from '../app/Landscape';
 import '../app/app.css';
 
+type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
+
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news, products, categories, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [consent, setC] = useState<Consent>(getConsent());
@@ -34,6 +37,27 @@ export default function PublicLayout() {
     trackPage(loc.pathname, m?.[1], lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
+
+  // Har bir sahifaning sarlavhasi va izohi (qidiruv tizimlari va brauzer yorlig'i uchun)
+  useEffect(() => {
+    if (!ready) return;
+    const ru = lang === 'ru';
+    const parts = loc.pathname.split('/').filter(Boolean);
+    const page = (SEO_PAGES as Record<string, SeoPage>)[parts[0] || ''];
+    let title = parts.length ? (page ? (ru ? page.title_ru : page.title_uz) : '') : (ru ? settings.seo.title_ru : settings.seo.title_uz);
+    let desc = parts.length ? (page ? (ru ? page.desc_ru : page.desc_uz) : '') : (ru ? settings.seo.desc_ru : settings.seo.desc_uz);
+    if (parts[0] === 'mahsulot' && parts[1]) {
+      const p = products.find((x) => x.id === parts[1]);
+      if (p) { title = `${loc0(p, 'name')} — MARMAR`; desc = loc0(p, 'desc').slice(0, 160) || desc; }
+    } else if (parts[0] === 'katalog' && parts[1]) {
+      const c = categories.find((x) => x.slug === parts[1]);
+      if (c) title = `${loc0(c, 'name')} — ${ru ? 'каталог' : 'katalog'} | MARMAR`;
+    }
+    if (title) document.title = title;
+    const md = document.querySelector('meta[name="description"]');
+    if (md && desc) md.setAttribute('content', desc);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loc.pathname, lang, settings.seo, products, categories]);
 
   // Yandex Metrika (sarlavha yangilanishi uchun biroz kutib yuboriladi)
   useEffect(() => {
@@ -199,6 +223,7 @@ export default function PublicLayout() {
         <div className="border-t border-white/5">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 pb-24 text-xs text-white/40 sm:flex-row sm:px-6 sm:pb-5">
             <span>© {new Date().getFullYear()} {settings.site_name}. {t('footer.rights')}</span>
+            <Link to="/hududlar" className="hover:text-white/70">{lang === 'ru' ? 'География работ' : 'Xizmat hududlari'}</Link>
             <Link to="/maxfiylik" className="hover:text-white/70">{t('footer.privacy')}</Link>
           </div>
         </div>

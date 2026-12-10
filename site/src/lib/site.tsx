@@ -249,9 +249,10 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
     document.documentElement.lang = lang;
     const title = lang === 'ru' ? settings.seo.title_ru : settings.seo.title_uz;
     const desc = lang === 'ru' ? settings.seo.desc_ru : settings.seo.desc_uz;
-    if (title && !location.pathname.includes('/admin')) document.title = scope === 'app' ? settings.site_name || title : title;
+    // sayt sahifalarining sarlavhasini PublicLayout o'zi qo'yadi (har sahifaga alohida)
+    if (scope === 'app' && title && !location.pathname.includes('/admin')) document.title = settings.site_name || title;
     const md = document.querySelector('meta[name="description"]');
-    if (md && desc) md.setAttribute('content', desc);
+    if (scope === 'app' && md && desc) md.setAttribute('content', desc);
     if (settings.favicon) {
       const l = document.querySelector('link[rel="icon"]');
       if (l) l.setAttribute('href', settings.favicon);

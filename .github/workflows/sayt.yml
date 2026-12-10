@@ -40,6 +40,8 @@ jobs:
       - name: Ildizga joylash
         run: |
           rm -rf assets ilova
+          # avvalgi yig'ishdagi SEO sahifalari (katalog.html, hududlar/ …) — yangisi bilan almashadi
+          if [ -f .seo-files ]; then grep -E '^[a-z0-9.-]+$' .seo-files | grep -vxE 'site|ustaxona|supabase|api|assets|ilova|index.html|404.html' | xargs -r rm -rf; fi
           cp -r site/dist/. .
           # Xodimlar havolasi (#c=...) ichki dasturga yo'naltiriladi
           sed -i '0,/<head>/s|<head>|<head><script>if(/^#c=/.test(location.hash))location.replace("ustaxona/"+location.hash)</script>|' index.html
@@ -48,7 +50,7 @@ jobs:
           touch .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html assets ilova favicon.png CNAME .nojekyll
+          git add -A index.html assets ilova favicon.png CNAME .nojekyll .seo-files $(grep -E '^[a-z0-9.-]+$' .seo-files | grep -vxE 'site|ustaxona|supabase|api|assets|ilova|index.html|404.html')
           if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
           git commit -m "sayt: avtomatik yig'ildi (${GITHUB_SHA::7})"
           git push
