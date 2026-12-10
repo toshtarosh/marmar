@@ -13,6 +13,7 @@ import Products from './Products';
 import Content from './Content';
 import MediaPage from './MediaPage';
 import NewsAdmin from './News';
+import PagesAdmin from './PagesAdmin';
 import ReviewsAdmin from './Reviews';
 import SettingsPage from './SettingsPage';
 import Users from './Users';
@@ -46,6 +47,7 @@ function Gate() {
         <Route path="content" element={<Guard perm="content"><Content /></Guard>} />
         <Route path="media" element={<Guard perm="content"><MediaPage /></Guard>} />
         <Route path="news" element={<Guard perm="content"><NewsAdmin /></Guard>} />
+        <Route path="pages" element={<Guard perm="content"><PagesAdmin /></Guard>} />
         <Route path="reviews" element={<Guard perm="content"><ReviewsAdmin /></Guard>} />
         <Route path="settings" element={<Guard perm="settings"><SettingsPage /></Guard>} />
         <Route path="users" element={<Guard perm="users"><Users /></Guard>} />

@@ -212,6 +212,36 @@ export interface Product {
   visible: boolean;
   featured: boolean;
   sort: number;
+  /** turlari: PRODUCT_TYPES dagi id lar (vertikal, gorizontal, ...) */
+  types?: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+/** Katalog filtri uchun yodgorlik turlari */
+export const PRODUCT_TYPES: { id: string; uz: string; ru: string }[] = [
+  { id: 'vertical', uz: 'Vertikal', ru: 'Вертикальные' },
+  { id: 'horizontal', uz: 'Gorizontal', ru: 'Горизонтальные' },
+  { id: 'double', uz: 'Ikki kishilik', ru: 'Двойные' },
+  { id: 'family', uz: 'Oilaviy', ru: 'Семейные' },
+  { id: 'child', uz: 'Bolalar uchun', ru: 'Детские' },
+  { id: 'portrait', uz: 'Portretli', ru: 'С портретом' },
+];
+
+/** Ma'lumot sahifalari va maqolalar (site_pages) */
+export interface SitePage {
+  id: string;
+  slug: string;
+  kind: 'page' | 'faq' | 'article';
+  title_uz: string;
+  title_ru: string;
+  desc_uz: string;
+  desc_ru: string;
+  body_uz: string;
+  body_ru: string;
+  image: string;
+  visible: boolean;
+  sort: number;
   created_at: string;
   updated_at: string;
 }

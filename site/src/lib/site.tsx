@@ -3,7 +3,7 @@ import { supabase, supabaseConfigured } from './supabase';
 import { DEFAULT_TEXTS } from './texts';
 import {
   DEFAULT_CALC, DEFAULT_SETTINGS, DEFAULT_SILL, type CalcSettings, type SillSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
-  type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText,
+  type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
 } from './types';
 
 interface SiteCtx {
@@ -16,6 +16,7 @@ interface SiteCtx {
   gallery: Media[];
   news: News[];
   reviews: ReviewsPublic;
+  pages: SitePage[];
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: string) => string;
@@ -38,6 +39,7 @@ interface CacheData {
   gallery: Media[];
   news: News[];
   reviews: ReviewsPublic;
+  pages?: SitePage[];
 }
 const CACHE_V = 3;
 function readCache(scope: string): CacheData | null {
@@ -103,6 +105,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   const [gallery, setGallery] = useState<Media[]>([]);
   const [news, setNews] = useState<News[]>([]);
   const [reviews, setReviews] = useState<ReviewsPublic>(EMPTY_REVIEWS);
+  const [pages, setPages] = useState<SitePage[]>([]);
   const [preview, setPreview] = useState(false);
   const [tick, setTick] = useState(0);
   const lastLoad = useRef(0);
@@ -130,6 +133,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
     setGallery(d.gallery || []);
     setNews(d.news || []);
     setReviews(d.reviews && Array.isArray(d.reviews.items) ? d.reviews : EMPTY_REVIEWS);
+    setPages(d.pages || []);
     setPreview(pv);
     // tanlangan til sozlamalarda yo'q bo'lsa — standart tilga o'tamiz
     setLangState((cur) => (merged.languages.includes(cur) ? cur : merged.default_lang));
@@ -156,7 +160,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
           pv = Boolean(role);
         }
       }
-      const [st, sec, tx, cat, pr, gal, nw, rv] = await Promise.all([
+      const [st, sec, tx, cat, pr, gal, nw, rv, pgs] = await Promise.all([
         supabase.from('site_settings').select('value,draft').eq('key', 'main').maybeSingle(),
         supabase.from('site_sections').select('*').order('sort'),
         supabase.from('site_texts').select('*'),
@@ -165,6 +169,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
         supabase.from('site_media').select('*').eq('in_gallery', true).order('sort').order('created_at', { ascending: false }),
         supabase.from('site_news').select('*').eq('published', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30),
         supabase.rpc('site_reviews_public', { p_limit: 40 }),
+        supabase.from('site_pages').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
       ]);
       if (!alive) return;
       const firstErr = [st, sec, tx, cat, pr, gal].find((r) => r.error)?.error;
@@ -179,6 +184,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
         // yangi jadvallar hali bo'lmasa ham sayt ishlayveradi
         news: nw.error ? [] : ((nw.data as News[]) || []),
         reviews: rv.error ? EMPTY_REVIEWS : ((rv.data as ReviewsPublic) || EMPTY_REVIEWS),
+        pages: pgs.error ? [] : ((pgs.data as SitePage[]) || []),
       };
       apply(d, pv);
       if (!pv && !firstErr) writeCache(scope, d);
@@ -260,7 +266,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   }, [lang, settings, scope]);
 
   const value: SiteCtx = {
-    ready, error, settings, sections, categories, products, gallery, news, reviews, lang, setLang, t, block, loc, preview,
+    ready, error, settings, sections, categories, products, gallery, news, reviews, pages, lang, setLang, t, block, loc, preview,
     reload: () => setTick((x) => x + 1),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

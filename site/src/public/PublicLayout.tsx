@@ -6,6 +6,8 @@ import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
 import SEO_PAGES from '../seo/pages.json';
+import { INFO_SLUGS } from './InfoPages';
+import { plainText } from '../lib/md';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
 import Landscape from '../app/Landscape';
@@ -14,7 +16,7 @@ import '../app/app.css';
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news, products, categories, loc: loc0 } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news, products, categories, pages, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [consent, setC] = useState<Consent>(getConsent());
@@ -49,6 +51,9 @@ export default function PublicLayout() {
     if (parts[0] === 'mahsulot' && parts[1]) {
       const p = products.find((x) => x.id === parts[1]);
       if (p) { title = `${loc0(p, 'name')} — MARMAR`; desc = loc0(p, 'desc').slice(0, 160) || desc; }
+    } else if ((INFO_SLUGS as readonly string[]).includes(parts[0]) || (parts[0] === 'maqolalar' && parts[1])) {
+      const sp = pages.find((x) => x.slug === (parts[1] || parts[0]));
+      if (sp) { title = `${loc0(sp, 'title')} — MARMAR`; desc = (ru ? sp.desc_ru : sp.desc_uz) || plainText(loc0(sp, 'body')); }
     } else if (parts[0] === 'katalog' && parts[1]) {
       const c = categories.find((x) => x.slug === parts[1]);
       if (c) title = `${loc0(c, 'name')} — ${ru ? 'каталог' : 'katalog'} | MARMAR`;
@@ -62,7 +67,7 @@ export default function PublicLayout() {
       mk.setAttribute('content', settings.seo.keywords);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, loc.pathname, lang, settings.seo, products, categories]);
+  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages]);
 
   // Yandex Metrika (sarlavha yangilanishi uchun biroz kutib yuboriladi)
   useEffect(() => {
@@ -113,9 +118,15 @@ export default function PublicLayout() {
     news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), at: '2xl' },
     { to: '/#contact', label: t('nav.contact'), at: '2xl' },
   ].filter(Boolean) as { to: string; label: string; at?: 'xl' | '2xl' }[];
+  // admin paneldagi "Sahifalar"dan: Xizmatlar, Uzoqdan buyurtma, Shartlar, ... va Maqolalar
+  const infoLinks = [
+    ...INFO_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') })),
+    ...(pages.some((p) => p.kind === 'article') ? [{ to: '/maqolalar', label: lang === 'ru' ? 'Статьи' : 'Maqolalar' }] : []),
+  ];
   const more = [
     { to: '/kuzatish', label: t('nav.track') },
     { to: '/sharhlar', label: t('nav.reviews') },
+    ...infoLinks,
     { to: '/#about', label: t('nav.about') },
     // SMS kabinet faqat admin Sozlamalarda yoqilganda menyuda ko'rinadi
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
@@ -219,7 +230,7 @@ export default function PublicLayout() {
             )}
             {settings.map_link && !settings.branches.some((b) => b.name_uz) && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
             <div className="flex flex-col gap-2 pt-2">
-              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
+              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, ...infoLinks, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
                 <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>
               ))}
             </div>

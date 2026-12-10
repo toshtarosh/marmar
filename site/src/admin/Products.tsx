@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, EyeOff, FolderCog, Gem, ImagePlus, Pencil, Percent, Plus, Search, Star, Trash2, X } from 'lucide-react';
 import { errMsg, supabase } from '../lib/supabase';
 import { cls, money } from '../lib/format';
-import type { Category, Product } from '../lib/types';
+import { PRODUCT_TYPES, type Category, type Product } from '../lib/types';
 import { MediaPicker } from './media';
 import { Empty, Field, Loading, Modal, PageHeader, Toggle, useConfirm, useToast } from './ui';
 
 type Draft = Omit<Product, 'id' | 'created_at' | 'updated_at'> & { id?: string };
 
 const blank = (cat: string | null, sort: number): Draft => ({
-  category_id: cat, name_uz: '', name_ru: '', desc_uz: '', desc_ru: '', price: null, images: [], visible: true, featured: false, sort,
+  category_id: cat, name_uz: '', name_ru: '', desc_uz: '', desc_ru: '', price: null, images: [], visible: true, featured: false, types: [], sort,
 });
 
 export default function Products() {
@@ -167,6 +167,20 @@ function ProductForm({ draft, setDraft, cats, onSave }: { draft: Draft; setDraft
             </div>
           ))}
           <button onClick={() => setPick(true)} className="grid h-24 w-24 place-items-center rounded-lg border border-dashed border-slate-300 text-slate-400 hover:border-slate-500"><ImagePlus /></button>
+        </div>
+      </div>
+      <div className="mt-4">
+        <div className="a-label">Turi (katalogdagi filtr uchun, bir nechtasini tanlash mumkin)</div>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_TYPES.map((ty) => {
+            const on = (draft.types || []).includes(ty.id);
+            return (
+              <button key={ty.id} type="button" onClick={() => set({ types: on ? (draft.types || []).filter((x) => x !== ty.id) : [...(draft.types || []), ty.id] })}
+                className={cls('rounded-full border px-3 py-1.5 text-sm font-semibold', on ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-700')}>
+                {ty.uz}
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-6">

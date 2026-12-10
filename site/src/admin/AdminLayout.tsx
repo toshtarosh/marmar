@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3, Bell, ExternalLink, FileText, Image as ImageIcon, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Newspaper, Package, Settings,
-  ShieldCheck, ShoppingBag, Smartphone, Users as UsersIcon, X,
+  ShieldCheck, ShoppingBag, Smartphone, Users as UsersIcon, X, BookOpen,
 } from 'lucide-react';
 import { BASE, supabase } from '../lib/supabase';
 import { cls, dateTime } from '../lib/format';
@@ -18,6 +18,7 @@ const NAV: { to: string; label: string; icon: typeof LayoutDashboard; perm: Perm
   { to: '/admin/content', label: 'Sayt kontenti', icon: FileText, perm: 'content' },
   { to: '/admin/media', label: 'Rasmlar', icon: ImageIcon, perm: 'content' },
   { to: '/admin/news', label: 'Yangiliklar', icon: Newspaper, perm: 'content' },
+  { to: '/admin/pages', label: 'Sahifalar', icon: BookOpen, perm: 'content' },
   { to: '/admin/reviews', label: 'Sharhlar', icon: MessageSquareQuote, perm: 'content' },
   { to: '/admin/settings', label: 'Sozlamalar', icon: Settings, perm: 'settings' },
   { to: '/admin/users', label: 'Administratorlar', icon: UsersIcon, perm: 'users' },
