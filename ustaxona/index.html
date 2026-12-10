@@ -725,7 +725,7 @@ function chatPaint(){const el=document.getElementById('chatList');if(el){const n
   const b=document.getElementById('chatBadge');if(b){const n=chatUnread();b.innerHTML=n?`<span class="badge">${n}</span>`:''}}
 async function chatBlob(id){if(CH.url[id])return CH.url[id];if(CH.loading[id])return CH.loading[id];
   CH.loading[id]=rpc('chat_blob',{p_token:SES.token,p_id:id}).then(r=>{const u=URL.createObjectURL(fromB64(r.data,r.mime));CH.url[id]=u;return u}).finally(()=>{delete CH.loading[id]});return CH.loading[id]}
-function chatFill(){document.querySelectorAll('img[data-cimg]:not([src])').forEach(img=>{const id=+img.dataset.cimg;chatBlob(id).then(u=>{img.src=u}).catch(()=>{img.alt='Rasm oʻchirilgan'})})}
+function chatFill(){voicePrefetch();document.querySelectorAll('img[data-cimg]:not([src])').forEach(img=>{const id=+img.dataset.cimg;chatBlob(id).then(u=>{img.src=u}).catch(()=>{img.alt='Rasm oʻchirilgan'})})}
 async function chatPull(){if(!SES)return;try{const r=await rpc('chat_pull',{p_token:SES.token,p_after:CH.last});const rows=r.rows||[];const lim=Date.now()-864e5;
   const before=CH.list.length;CH.list=CH.list.filter(m=>new Date(m.at).getTime()>lim&&(r.oldest==null||m.id>=r.oldest));let changed=CH.list.length!==before;
   if(rows.length){CH.list=CH.list.concat(rows.filter(x=>!CH.list.some(m=>m.id===x.id)));CH.last=Math.max(CH.last,...rows.map(x=>x.id));changed=true;
@@ -735,7 +735,13 @@ async function chatPull(){if(!SES)return;try{const r=await rpc('chat_pull',{p_to
     playNext()}
   chatPull.done=true;if(changed)chatPaint()}catch(e){}}
 function audioEl(){if(!CH.audio){CH.audio=new Audio();CH.audio.onended=()=>{CH.playing=null;chatPaint();playNext()};CH.audio.onerror=()=>{CH.playing=null;chatPaint();playNext()}}return CH.audio}
-async function playId(id){try{const u=await chatBlob(id);const a=audioEl();a.src=u;CH.playing=id;chatPaint();await a.play()}catch(e){CH.playing=null;chatPaint();if(!CH.ptt)toast('Ovozni ijro etib boʻlmadi')}}
+/* iPhone (Safari) ovozni faqat barmoq tegizilganda ijro etishga ruxsat beradi: birinchi tegishda audio elementni jimlik bilan “ochib” qo'yamiz, keyin u istalgan payt o'ynay oladi */
+const SILENT_WAV='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function audioUnlock(){if(CH.unlocked||CH.playing)return;const a=audioEl();try{a.src=SILENT_WAV;const p=a.play();if(p&&p.then)p.then(()=>{CH.unlocked=true}).catch(()=>{})}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,audioUnlock,{passive:true}));
+/* ovozli xabarlar oldindan yuklanadi — bosilganda kutmasdan darhol ijro etiladi */
+function voicePrefetch(){(CH.list||[]).filter(m=>m.kind==='voice'&&!CH.url[m.id]).slice(-20).forEach(m=>chatBlob(m.id).catch(()=>{}))}
+async function playId(id){try{const u=CH.url[id]||await chatBlob(id);const a=audioEl();a.src=u;CH.playing=id;chatPaint();await a.play();CH.unlocked=true}catch(e){CH.playing=null;chatPaint();if(!CH.ptt)toast('Ovozni ijro etib boʻlmadi')}}
 function playNext(){if(CH.playing||!CH.queue.length)return;playId(CH.queue.shift())}
 /* ratsiya: bosib turib gapirish */
 let REC=null,recStream=null,recChunks=[],recT0=0,recTick=0,recIdle=0,pressing=false;
