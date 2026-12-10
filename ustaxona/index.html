@@ -299,14 +299,14 @@ b.ok{color:var(--green)!important}b.bad{color:var(--red)!important}
 #sk{position:fixed;inset:0;z-index:48;background:#0e1317;color:#eef2f5;display:flex;flex-direction:column;font-size:15px;overscroll-behavior:contain}
 #sk .skload{margin:auto;color:#9fb0bd;font-weight:700}
 #sk .skh{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px}
-#sk .skt{font-weight:800;line-height:1.15;min-width:0}#sk .skt small{display:block;font-weight:600;color:#9fb0bd;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sk .skt{font-weight:800;line-height:1.15;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sk .skt small{display:block;font-weight:600;color:#9fb0bd;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sk .skopt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 12px 6px}
 #sk .sksz{display:flex;align-items:center;gap:4px;color:#9fb0bd;font-weight:700}#sk .sksz input{width:52px;min-height:0;padding:7px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;text-align:center;font:inherit;font-weight:700}
 #sk .skc{flex:0 0 auto;display:flex;justify-content:center;padding:4px 12px}
 #sk canvas{touch-action:none;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.5);background:#000}
 #sk .skp{flex:1 1 auto;overflow:auto;padding:10px 12px;-webkit-overflow-scrolling:touch;min-height:90px}
-#sk .skf{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);border-top:1px solid rgba(255,255,255,.08);background:#0e1317}
-#sk .sktg{grid-column:1/-1;text-align:center;color:#7cc4ea;font-size:.85rem;font-weight:600;text-decoration:none;padding:2px 0}
+#sk .skf{padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);border-top:1px solid rgba(255,255,255,.08);background:#0e1317}
+#sk .sktg{text-align:center;color:#7cc4ea;font-size:.85rem;font-weight:600;text-decoration:none;padding:2px 0}
 #sk .skb{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-weight:700;font-size:.88rem;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #sk .skb svg{width:17px;height:17px}#sk .skb:active{transform:scale(.97)}#sk .skb.on{background:#2a6b8c}#sk .skb.red{background:rgba(194,65,47,.25);color:#ffb3a8}
 #sk .skb.tg{background:#229ED9;font-size:1rem;padding:13px 14px}
@@ -319,9 +319,26 @@ b.ok{color:var(--green)!important}b.bad{color:var(--red)!important}
 #sk .skneed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}#sk .skneed span:not(.skl){padding:5px 10px;border-radius:99px;background:rgba(107,75,184,.3);color:#e3d9ff;font-weight:700;font-size:.82rem}
 #sk .skhint{color:#8597a5;font-size:.84rem;line-height:1.4;margin:12px 0 0}
 #sk .sklib{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#sk .skth{position:relative}#sk .skth button:first-child{width:100%;aspect-ratio:1;border:0;border-radius:12px;background:#000;padding:4px;display:block}#sk .skth img{width:100%;height:100%;object-fit:contain}
-@media (min-width:900px){#sk{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr) auto}
-#sk .skh{grid-column:1/-1}#sk .skopt{grid-column:2;grid-row:2}#sk .skc{grid-column:1;grid-row:2/5;align-items:center;padding:12px}#sk .skp{grid-column:2;grid-row:3}#sk .skf{grid-column:2;grid-row:4}
+#sk .skinfo,#sk .dk{display:none}
+@media (min-width:900px){#sk{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"h h" "c o" "c i" "c p" "c f"}
+#sk .skh{grid-area:h}#sk .skopt{grid-area:o}#sk .skc{grid-area:c;align-items:center;padding:12px}#sk .skp{grid-area:p}#sk .skf{grid-area:f}
+#sk .skinfo{grid-area:i;display:block;max-height:34vh;overflow:auto;padding:4px 12px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+#sk .skb.dk{display:inline-flex}#sk select.dk{display:inline-block}#sk .skszi.dk{display:block}
 #sk canvas{cursor:grab}#sk canvas:active{cursor:grabbing}}
+@media (min-width:1200px){#sk{grid-template-columns:330px minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"h h h" "i c o" "i c p" "i c f"}
+#sk .skinfo{max-height:none;border-bottom:0;border-right:1px solid rgba(255,255,255,.08);padding:8px 16px 16px}}
+#sk .skf{display:flex;flex-direction:column;gap:8px}#sk .skfr{display:flex;gap:8px;align-items:center}#sk .skfr .skb{flex:1}#sk .skb.sel{background:#5a3ca6;font-size:1rem;padding:13px 14px}
+#sk .sksave .skb{font-size:.82rem;padding:9px 8px}#sk select#skDpi{min-height:0;width:auto;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#1b2329;color:#fff;font:inherit;font-weight:700;font-size:.82rem}
+#sk .skszi{color:#8597a5;font-size:.78rem;text-align:center}
+#sk .skopt{flex-wrap:wrap}#sk .skopt .skseg{flex-wrap:nowrap}
+@media (min-width:900px){#sk .skneed{display:none}#sk .skb.tg,#sk .skb.sel{font-size:.95rem;padding:11px 10px}}
+#sk .skin{font:600 1.15rem/1.25 Fraunces,Georgia,serif;margin:8px 0 2px}#sk .skim{color:#9fb0bd;font-size:.86rem;line-height:1.4}
+#sk .skchips{display:flex;flex-wrap:wrap;gap:6px}#sk .skchip{padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);font-weight:700;font-size:.8rem}
+#sk .skchip.ok{background:rgba(33,128,74,.3);color:#b6f0cc}#sk .skchip.no{background:rgba(107,75,184,.3);color:#e3d9ff}#sk .skchip.bad{background:rgba(194,65,47,.35);color:#ffc9c0}
+#sk .skpre{white-space:pre-wrap;background:rgba(255,255,255,.05);border-left:3px solid rgba(107,75,184,.6);border-radius:0 10px 10px 0;padding:8px 10px;font:15px/1.4 Tinos,'Times New Roman',serif}
+#sk .due{display:inline-block;margin:0}#sk .due.late{color:#ffb3a8;background:rgba(194,65,47,.3)}#sk .due.soon{color:#ffe0a3;background:rgba(208,138,18,.3)}#sk .due.ok{color:#bcd6ff;background:rgba(52,104,190,.3)}#sk .due.none{color:#9fb0bd;background:rgba(255,255,255,.08)}
+#sk .sklays{display:flex;flex-direction:column;gap:4px}#sk .skly{display:flex;gap:4px}#sk .skly button{border:0;border-radius:8px;background:rgba(255,255,255,.06);color:#dfe7ed;font:inherit;font-size:.84rem;padding:7px 9px;cursor:pointer}
+#sk .skly button:first-child{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#sk .skly.on button:first-child{background:#2a6b8c;color:#fff}
 #sk .skb:disabled{opacity:.35}
 @media (min-width:1000px){body.wide .wrap{max-width:1180px}body.wide .dzlist{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}body.wide .dzlist>.card{margin:0}}
 #sk .skth .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(194,65,47,.85);color:#fff;font-weight:800;line-height:1}
@@ -818,9 +835,17 @@ const skBy=r=>SK.d.els.find(e=>e.role===r);
 function skFont(e,s){const z=s||e.s;if(e.f==='ar')return `${z}px ${SKF.ar}`;return `${/i/.test(e.f)?'italic ':''}${/b/.test(e.f)?700:400} ${z}px ${SKF.serif}`}
 const skLines=e=>String(e.t||'').split('\n');
 const skLH=e=>e.f==='ar'?1.5:1.16;
-function skTW(e,s){const x=SK.mx;x.font=skFont(e,s);return Math.max(1,...skLines(e).map(l=>x.measureText(l).width))}
+const SK_SUFR=/^(.*\S)\s+(ўғли|қизи|угли|кизи|o['ʻ‘’`]?g['ʻ‘’`]?li|qizi)$/i,SK_SUFK=0.7;
+function skParts(l){const m=l.match(SK_SUFR);return m?[m[1],m[2]]:[l,null]}
+function skLW(x,e,l,s){if(e.f==='ar'){x.font=skFont(e,s);return x.measureText(l).width}const[a,b]=skParts(l);x.font=skFont(e,s);let w=x.measureText(a).width;if(b){w+=x.measureText(' ').width;x.font=skFont(e,s*SK_SUFK);w+=x.measureText(b).width}return w}
+function skTW(e,s){const x=SK.mx,z=s||e.s;return Math.max(1,...skLines(e).map(l=>skLW(x,e,l,z)))}
+function skText(x,e){const L=skLines(e),s=e.s,lh=s*(e.lh||skLH(e)),y0=e.y-(L.length-1)*lh/2,bw=skTW(e);x.fillStyle='#fff';
+  L.forEach((l,i)=>{const w=skLW(x,e,l,s),xs=e.al==='l'?e.x-bw/2:e.al==='r'?e.x+bw/2-w:e.x-w/2;
+    if(e.f==='ar'){x.font=skFont(e);x.textBaseline='middle';try{x.direction='rtl'}catch(_){}x.textAlign='right';x.fillText(l,xs+w,y0+i*lh);return}
+    try{x.direction='ltr'}catch(_){}x.textAlign='left';x.textBaseline='alphabetic';const yb=y0+i*lh+s*0.33,[a,b]=skParts(l);x.font=skFont(e);x.fillText(a,xs,yb);
+    if(b){const wa=x.measureText(a).width+x.measureText(' ').width;x.font=skFont(e,s*SK_SUFK);x.fillText(b,xs+wa,yb)}})}
 function skBox(e){let w,h;const s=e.s;
-  if(e.k==='text'){w=skTW(e);h=skLines(e).length*s*skLH(e)}
+  if(e.k==='text'){w=skTW(e);h=skLines(e).length*s*(e.lh||skLH(e))}
   else if(e.k==='cres'){w=h=s}
   else if(e.k==='img'||e.k==='ph'){w=s;h=s*(e.ar||1)}
   else{w=h=s}
@@ -881,20 +906,21 @@ function skLoad(e){const key=e.src.length+'|'+!!e.oval+'|'+!!e.gray,c=SK.imgs.ge
     if(e.oval){x.globalCompositeOperation='destination-in';x.translate(w/2,h/2);x.scale(w/2,h/2);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#000');g.addColorStop(0.7,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(-1,-1,2,2)}
     const cur=SK.imgs.get(e.id);if(cur&&cur.key===key){cur.c=cv;cur.ok=true;skPaint();skBlobLater()}};im.src=e.src}
 function skEl(x,e,ui){
-  if(e.k==='text'){x.font=skFont(e);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';try{x.direction=e.f==='ar'?'rtl':'ltr'}catch(_){}
-    const L=skLines(e),lh=e.s*skLH(e),y0=e.y-(L.length-1)*lh/2;L.forEach((l,i)=>x.fillText(l,e.x,y0+i*lh));return}
+  if(e.k==='text')return skText(x,e);
   if(e.k==='cres')return skCres(x,e.x,e.y,e.s/2);
   if(e.k==='img'){const c=SK.imgs.get(e.id);if(c&&c.ok){const b=skBox(e);x.drawImage(c.c,b.x0,b.y0,b.w,b.h)}else skLoad(e);return}
   if(e.k==='ph'){if(!ui)return;const b=skBox(e);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.setLineDash([14,10]);x.beginPath();x.ellipse(e.x,e.y,b.w/2,b.h/2,0,0,7);x.stroke();x.setLineDash([]);
     x.fillStyle='rgba(255,255,255,.75)';x.textAlign='center';x.textBaseline='middle';x.font=`600 ${Math.max(20,b.w*0.1)}px system-ui,sans-serif`;x.fillText('Portret',e.x,e.y-b.w*0.06);x.font=`${Math.max(15,b.w*0.06)}px system-ui,sans-serif`;x.fillText('bosib rasm tanlang',e.x,e.y+b.w*0.08);return}
 }
-function skDraw(x,k,ui){const W=skW(),H=skH();x.setTransform(k,0,0,k,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
-  for(const e of SK.d.els){x.save();try{skEl(x,e,ui)}catch(_){}x.restore()}
-  if(!ui)return;
-  if(SK.guide){x.strokeStyle='rgba(255,90,90,.9)';x.lineWidth=2/k;x.setLineDash([10/k,8/k]);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.setLineDash([])}
-  const e=SK.sel&&skFind(SK.sel);if(e){const b=skBox(e),p=8;x.strokeStyle='#4da3ff';x.lineWidth=2.5/k;x.setLineDash([12/k,8/k]);x.strokeRect(b.x0-p,b.y0-p,b.w+2*p,b.h+2*p);x.setLineDash([])}}
+function skRot(x,e){if(e.r){x.translate(e.x,e.y);x.rotate(e.r*Math.PI/180);x.translate(-e.x,-e.y)}}
+function skDraw(x,k,ui,oy,ox){const W=skW(),H=skH();x.setTransform(k,0,0,k,-(ox||0),-(oy||0));x.fillStyle='#000';x.fillRect(0,0,W,H);
+  for(const e of SK.d.els){x.save();try{skRot(x,e);skEl(x,e,ui)}catch(_){}x.restore()}
+  if(!ui)return;x.lineWidth=2/k;
+  if(SK.margin){x.strokeStyle='rgba(255,210,80,.6)';x.setLineDash([6/k,6/k]);x.strokeRect(W*0.05,H*0.05,W*0.9,H*0.9);x.setLineDash([])}
+  x.strokeStyle='rgba(255,90,90,.9)';x.setLineDash([10/k,8/k]);if(SK.gx){x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke()}if(SK.gy){x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke()}x.setLineDash([]);
+  const e=SK.sel&&skFind(SK.sel);if(e){const b=skBox(e),p=8;x.save();skRot(x,e);x.strokeStyle='#4da3ff';x.lineWidth=2.5/k;x.setLineDash([12/k,8/k]);x.strokeRect(b.x0-p,b.y0-p,b.w+2*p,b.h+2*p);x.restore()}}
 function skPaint(){if(SK.raf||!SK.el)return;SK.raf=requestAnimationFrame(()=>{SK.raf=0;if(SK.el&&SK.cv)skDraw(SK.ctx,SK.k,true)})}
-function skFit(){const c=SK.cv;if(!c)return;const r=skH()/skW(),wide=window.innerWidth>=900,maxW=wide?window.innerWidth-440:Math.min(window.innerWidth-24,560),maxH=wide?window.innerHeight-110:Math.max(220,window.innerHeight*0.48);let w=maxW,h=w*r;if(h>maxH){h=maxH;w=h/r}
+function skFit(){const c=SK.cv;if(!c)return;const r=skH()/skW(),iw=window.innerWidth,wide=iw>=900,maxW=iw>=1200?iw-780:wide?iw-440:Math.min(iw-24,560),maxH=wide?window.innerHeight-120:Math.max(220,window.innerHeight*0.48);let w=maxW,h=w*r;if(h>maxH){h=maxH;w=h/r}
   const dpr=Math.min(3,window.devicePixelRatio||1);c.style.width=Math.round(w)+'px';c.style.height=Math.round(h)+'px';c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);SK.k=c.width/skW();skPaint()}
 
 /* --- barmoq bilan surish / kattalashtirish --- */
@@ -911,9 +937,9 @@ function skBind(cv){
   cv.addEventListener('pointermove',ev=>{if(!SK.ptr.has(ev.pointerId))return;ev.preventDefault();const p=skPt(ev);SK.ptr.set(ev.pointerId,p);
     if(SK.pinch&&SK.ptr.size>=2){const e=skFind(SK.sel);if(!e)return;const[a,b]=[...SK.ptr.values()];e.s=skClamp(e,SK.pinch.s0*Math.hypot(a.x-b.x,a.y-b.y)/SK.pinch.d0);SK.dirty=true;skSyncR();skPaint();return}
     const g=SK.drag;if(!g)return;const e=skFind(g.id);if(!e)return;const W=skW(),H=skH();let nx=g.ox+p.x-g.sx;const ny=g.oy+p.y-g.sy;
-    SK.guide=Math.abs(nx-W/2)<W*0.012;if(SK.guide)nx=W/2;e.x=Math.min(W,Math.max(0,nx));e.y=Math.min(H,Math.max(0,ny));SK.dirty=true;skPaint()});
+    let my=ny;SK.gx=Math.abs(nx-W/2)<W*0.012;if(SK.gx)nx=W/2;SK.gy=Math.abs(my-H/2)<H*0.008;if(SK.gy)my=H/2;e.x=Math.min(W,Math.max(0,nx));e.y=Math.min(H,Math.max(0,my));SK.dirty=true;skPaint()});
   const up=ev=>{if(!SK.ptr.has(ev.pointerId))return;SK.ptr.delete(ev.pointerId);if(SK.ptr.size<2)SK.pinch=null;
-    if(!SK.ptr.size){SK.drag=null;SK.guide=false;if(SK.dirty){SK.dirty=false;skSave()}skPaint()}};
+    if(!SK.ptr.size){SK.drag=null;SK.gx=SK.gy=false;if(SK.dirty){SK.dirty=false;skSave()}skPaint()}};
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,up))}
 function skSyncR(){const r=SK.el&&SK.el.querySelector('#skR'),e=SK.sel&&skFind(SK.sel);if(r&&e)r.value=Math.round(e.s)}
 
@@ -927,7 +953,7 @@ function skUndoBtn(){const b=SK.el&&SK.el.querySelector('[data-sk=undo]');if(b)b
 function skUndo(){if(!SK.undo.length)return;clearTimeout(SK.st);const p=JSON.parse(SK.undo.pop());const d=SK.d;d.orient=p.o;d.wcm=p.w;d.hcm=p.h;d.els=p.els;SK.last=p?JSON.stringify(p):SK.last;SK.sel=null;SK.imgs=new Map();skHdr();skFit();skPanel();skUndoBtn();d.ts=Date.now();skDB('d','readwrite',st=>st.put(d,SK.id)).catch(()=>{});skBlobLater()}
 function skSave(){clearTimeout(SK.st);const id=SK.id,d=SK.d;SK.st=setTimeout(()=>{d.ts=Date.now();skCommit();skDB('d','readwrite',st=>st.put(d,id)).catch(()=>{})},400);skBlobLater()}
 const skFileName=()=>'eskiz-'+String(SK.s&&SK.s.no||'').replace(/[^\w-]/g,'')+'.jpg';
-function skBlob(){const W=skW(),H=skH(),k=2000/Math.max(W,H),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);skDraw(c.getContext('2d'),k,false);return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.92))}
+function skBlob(){const W=skW(),H=skH(),k=1280/Math.max(W,H),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);skDraw(c.getContext('2d'),k,false);return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.82))}
 function skBlobLater(){SK.file=null;clearTimeout(SK.bt);SK.bt=setTimeout(()=>{if(!SK.el)return;skBlob().then(b=>{if(SK.el)SK.file=new File([b],skFileName(),{type:'image/jpeg'})}).catch(()=>{})},700)}
 async function skGetFile(){if(SK.file)return SK.file;const b=await skBlob();SK.file=new File([b],skFileName(),{type:'image/jpeg'});return SK.file}
 function skDownload(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
@@ -935,7 +961,7 @@ function skDownload(f){const u=URL.createObjectURL(f),a=document.createElement('
 /* --- rasm tanlash (portret, gul, Kaʼba va h.k.) --- */
 function skReadImg(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const png=/png|webp/i.test(file.type);res({src:c.toDataURL(png?'image/png':'image/jpeg',0.9),ar:c.height/c.width})}catch(e){rej(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
 function skPick(mode){const inp=SK.el.querySelector('#skFile');inp.dataset.mode=mode;inp.value='';inp.click()}
-async function skFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const mode=inp.dataset.mode||'img';let r;try{r=await skReadImg(f,1600)}catch(_){return toast('Rasmni ochib boʻlmadi')}
+async function skFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const mode=inp.dataset.mode||'img';let r;try{r=await skReadImg(f,SK_DESK?3000:1600)}catch(_){return toast('Rasmni ochib boʻlmadi')}
   const d=SK.d,W=skW(),H=skH();
   if(mode==='portrait'){const old=skBy('portrait');const e={k:'img',role:'portrait',src:r.src,ar:r.ar,oval:true,gray:true,id:'e'+(d.n++),x:old?old.x:W/2,y:old?old.y:H*0.35,s:old?old.s:W*0.5};
     if(old){const i=d.els.indexOf(old);d.els[i]=e;SK.imgs.delete(old.id)}else d.els.push(e);if(!old)skAuto();SK.sel=e.id}
@@ -960,9 +986,10 @@ function skName(e){if(e.role==='name')return 'Ism-familiya';if(e.role==='dates')
 function skPanel(){if(!SK.el)return;SK.libOpen=false;const p=SK.el.querySelector('.skp'),e=SK.sel&&skFind(SK.sel),dd=SK.s.deceased||{};let h='';
   if(e){const r=SK_RNG[e.k]||[10,1000];
     h+=`<div class="skrow"><b class="grow">${skName(e)}</b><button class="skb on" data-sk="done">${ic('check')} Tayyor</button></div>`;
-    if(e.k!=='ph')h+=`<label class="skl">Oʻlchami<input type="range" id="skR" min="${r[0]}" max="${r[1]}" step="1" value="${Math.round(e.s)}"></label>`;
+    if(e.k!=='ph')h+=`<label class="skl">Oʻlchami<input type="range" id="skR" min="${r[0]}" max="${r[1]}" step="1" value="${Math.round(e.s)}"></label><label class="skl">Burilish <b id="skRotV">${Math.round(e.r||0)}°</b><input type="range" id="skRot" min="-180" max="180" step="1" value="${Math.round(e.r||0)}"></label>`;
     if(e.k==='text'){h+=`<textarea id="skT" class="skta" rows="${Math.min(6,skLines(e).length+1)}" dir="auto">${esc(e.t)}</textarea>`;
-      if(e.f!=='ar')h+=`<div class="skseg">${[['r','Oddiy'],['b','Qalin'],['i','Kursiv'],['bi','Qalin kursiv']].map(([k,l])=>`<button class="skb ${e.f===k?'on':''}" data-sk="font" data-v="${k}">${l}</button>`).join('')}</div>`}
+      if(e.f!=='ar')h+=`<div class="skseg">${[['r','Oddiy'],['b','Qalin'],['i','Kursiv'],['bi','Qalin kursiv']].map(([k,l])=>`<button class="skb ${e.f===k?'on':''}" data-sk="font" data-v="${k}">${l}</button>`).join('')}</div>`;
+      if(skLines(e).length>1)h+=`<div class="skseg">${[['l','⟸ Chapga'],['c','Markaz'],['r','Oʻngga ⟹']].map(([k,l])=>`<button class="skb ${(e.al||'c')===k?'on':''}" data-sk="al" data-v="${k}">${l}</button>`).join('')}</div><label class="skl">Qator oraligʻi<input type="range" id="skLh" min="0.8" max="2.4" step="0.02" value="${(e.lh||skLH(e)).toFixed(2)}"></label>`}
     if(e.k==='img')h+=`<div class="skseg"><button class="skb ${e.oval?'on':''}" data-sk="oval">Oval soya</button><button class="skb ${e.gray?'on':''}" data-sk="gray">Oq-qora</button>${e.role==='portrait'?`<button class="skb" data-sk="add" data-v="portrait">Boshqa rasm</button>`:`<button class="skb" data-sk="tolib">Kutubxonaga saqlash</button>`}</div>`;
     if(e.k==='ph')h+=`<div class="skseg"><button class="skb on" data-sk="add" data-v="portrait">Rasm tanlash</button></div>`;
     h+=`<div class="skseg"><button class="skb" data-sk="center">Markazga</button><button class="skb" data-sk="front">Oldinga</button><button class="skb" data-sk="dup">Nusxa</button><button class="skb red" data-sk="del">Oʻchirish</button></div>`}
@@ -972,9 +999,33 @@ function skPanel(){if(!SK.el)return;SK.libOpen=false;const p=SK.el.querySelector
     <p class="skhint">Gul, Kaʼba va boshqa bezaklar — “Mening rasmlarim”dan. ${SK_DESK?'Elementni sichqoncha bilan suring, gʻildirak bilan kattalashtiring. Strelkalar — aniq surish (Shift bilan tezroq), Delete — oʻchirish, Ctrl+Z — bekor qilish.':'Elementni bosib, barmoq bilan suring. Kattalashtirish — ikki barmoq bilan yoki “Oʻlchami” chizigʻi bilan.'} Oʻrtaga kelganda qizil chiziq chiqadi.</p>`}
   p.innerHTML=h;
   const rg=p.querySelector('#skR');if(rg)rg.addEventListener('input',()=>{const x=SK.sel&&skFind(SK.sel);if(x){x.s=+rg.value;skPaint();skSave()}});
-  const ta=p.querySelector('#skT');if(ta)ta.addEventListener('input',()=>{const x=SK.sel&&skFind(SK.sel);if(x){x.t=ta.value;skPaint();skSave()}})}
+  const ta=p.querySelector('#skT');if(ta)ta.addEventListener('input',()=>{const x=SK.sel&&skFind(SK.sel);if(x){x.t=ta.value;skPaint();skSave();skInfo()}});
+  const ro=p.querySelector('#skRot');if(ro)ro.addEventListener('input',()=>{const x=SK.sel&&skFind(SK.sel);if(x){x.r=Math.abs(+ro.value)<3?0:+ro.value;p.querySelector('#skRotV').textContent=Math.round(x.r)+'°';skPaint();skSave()}});
+  const lh=p.querySelector('#skLh');if(lh)lh.addEventListener('input',()=>{const x=SK.sel&&skFind(SK.sel);if(x){x.lh=+lh.value;skPaint();skSave()}});
+  skInfo()}
+/* --- kompyuter: buyurtma ma'lumoti (sotuvchi belgilagan) va qatlamlar --- */
+function skHas(k){const els=SK.d.els,tx=els.filter(e=>e.k==='text');
+  if(k==='portrait')return els.some(e=>e.role==='portrait'&&e.k==='img');if(k==='crescent')return els.some(e=>e.k==='cres');
+  if(k==='arabic')return tx.some(e=>e.f==='ar'&&/بِسْمِ|بسم/.test(e.t));if(k==='ikhlas_cyr')return tx.some(e=>/^\s*Қул/.test(e.t));
+  if(k==='ikhlas_lat')return tx.some(e=>/^\s*Qul/.test(e.t));if(k==='ikhlas_ar')return tx.some(e=>/قُلْ|قل هو/.test(e.t));return null}
+function skInfo(){const b=SK.el&&SK.el.querySelector('.skinfo');if(!b)return;const s=SK.s,dd=s.deceased||{},d=SK.d;
+  const chip=(l,ok)=>`<span class="skchip ${ok===true?'ok':ok===false?'no':''}">${ok===true?'✓ ':ok===false?'○ ':''}${esc(l)}</span>`;
+  const ch=MK.filter(([k])=>dd[k]).map(([k,l])=>chip(l,skHas(k))).concat(IKH.filter(([k])=>dd[k]).map(([k,l])=>chip('Ixlos surasi ('+l+')',skHas(k))));
+  const ori=ORIENT[dd.orient],col=ECOL[dd.color];
+  if(ori)ch.push(`<span class="skchip ${(dd.orient==='h')===(d.orient==='h')?'ok':'bad'}">${(dd.orient==='h')===(d.orient==='h')?'✓ ':'⚠ '}${ori}${(dd.orient==='h')!==(d.orient==='h')?' — eskiz boshqacha!':''}</span>`);
+  if(col)ch.push(chip(col));
+  const lay=d.els.slice().reverse().map(e=>`<div class="skly ${SK.sel===e.id?'on':''}"><button data-sk="sel" data-v="${e.id}">${esc(skLayerName(e))}</button><button data-sk="up" data-v="${e.id}" title="Yuqoriga">▲</button><button data-sk="down" data-v="${e.id}" title="Pastga">▼</button></div>`).join('');
+  b.innerHTML=`<div class="skib"><div class="skl" style="margin-top:0">Buyurtma №${esc(s.no)}</div>${dueBadge(s.ready)}
+  <div class="skin">${esc(dd.name||'—')}</div>${dd.born||dd.died?`<div class="skim">${esc(dd.born||'?')} – ${esc(dd.died||'?')}</div>`:''}
+  <div class="skl">Sotuvchi belgilagan</div><div class="skchips">${ch.join('')||'<span class="skim">Belgi tanlanmagan</span>'}</div>
+  ${s.engraving?`<div class="skl">Savdodagi yozuv</div><div class="skpre">${esc(s.engraving)}</div>`:''}
+  <div class="skl">Mahsulot</div><div class="skim">${(s.items||[]).map(i=>esc(i.name)+(+i.qty>1?' × '+(+i.qty):'')).join(' · ')||'—'}</div>
+  <div class="skl">Mijoz · sotuvchi</div><div class="skim">${esc(s.customer.name)} · ${esc(s.customer.phone)}<br>${esc(uname(s.sellerId))} · ${fmtD(s.date)}</div>
+  ${s.design&&s.design.note?`<div class="skl">Izoh</div><div class="skpre">${esc(s.design.note)}</div>`:''}</div>
+  <div class="skl">Qatlamlar <span class="skim" style="text-transform:none;letter-spacing:0">(yuqoridagisi — ustida)</span></div><div class="sklays">${lay}</div>`}
+function skLayerName(e){const n=skName(e);if(e.k==='text'){const f=skLines(e)[0].trim();return n==='Matn'||n==='Bismillah'?(n==='Bismillah'?n:f.slice(0,28)||n):n+': '+f.slice(0,22)}return n}
 function skHdr(){const d=SK.d,b=SK.el.querySelector('.skopt');b.innerHTML=`<div class="skseg" style="margin:0"><button class="skb ${d.orient==='v'?'on':''}" data-sk="orient" data-v="v">Vertikal</button><button class="skb ${d.orient==='h'?'on':''}" data-sk="orient" data-v="h">Gorizontal</button></div>
-  <div class="sksz"><input id="skWc" inputmode="numeric" value="${d.wcm}" aria-label="Eni"><span>×</span><input id="skHc" inputmode="numeric" value="${d.hcm}" aria-label="Boʻyi"><span>sm</span></div>`;
+  <button class="skb ${SK.margin?'on':''}" data-sk="margin" title="Chekkadan 5% xavfsiz chegara">Chegara</button><div class="sksz"><input id="skWc" inputmode="numeric" value="${d.wcm}" aria-label="Eni"><span>×</span><input id="skHc" inputmode="numeric" value="${d.hcm}" aria-label="Boʻyi"><span>sm</span></div>`;skDpiInfo();
   b.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{const w=Math.max(20,Math.min(400,Math.round(num(b.querySelector('#skWc').value))||d.wcm)),h=Math.max(20,Math.min(400,Math.round(num(b.querySelector('#skHc').value))||d.hcm));
     const H0=skH();d.wcm=w;d.hcm=h;d.orient=h>=w?'v':'h';skRescale(H0,skH());skAuto();skHdr();skFit();skSave()}))}
 function skOrient(v){const d=SK.d,H0=skH(),L=Math.max(d.wcm,d.hcm),Sh=Math.min(d.wcm,d.hcm);d.orient=v;d.wcm=v==='v'?Sh:L;d.hcm=v==='v'?L:Sh;skRescale(H0,skH());skAuto();skHdr();skFit()}
@@ -995,6 +1046,13 @@ async function skAct(a,v){const d=SK.d,e=SK.sel&&skFind(SK.sel),W=skW();
     case 'auto':if(!await ask('Ism, sanalar va boshqa yozuvlar avtomatik qayta joylansinmi?','Qayta joylash'))return;skAuto();break;
     case 'orient':if(d.orient!==v)skOrient(v);break;
     case 'done':SK.sel=null;break;
+    case 'sel':SK.sel=v;break;
+    case 'up':case 'down':{const x=skFind(v);if(!x)return;const i=d.els.indexOf(x),j=a==='up'?i+1:i-1;if(j<0||j>=d.els.length)return;d.els.splice(i,1);d.els.splice(j,0,x);break}
+    case 'al':if(e)e.al=v;break;
+    case 'margin':SK.margin=!SK.margin;skHdr();skPaint();return;
+    case 'seller':return skSeller();
+    case 'bmp':return skExport('bmp');
+    case 'psd':return skExport('psd');
     case 'font':if(e)e.f=v;break;
     case 'oval':if(e)e.oval=!e.oval;break;
     case 'gray':if(e)e.gray=!e.gray;break;
@@ -1007,11 +1065,70 @@ async function skAct(a,v){const d=SK.d,e=SK.sel&&skFind(SK.sel),W=skW();
 
 /* --- yuborish --- */
 const SK_DESK=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-async function skShare(){const s=SK.s,text=proofText(s);let f;try{f=await skGetFile()}catch(_){return toast('Rasm tayyorlanmadi')}
+async function skShare(){const s=SK.s,text=proofText(s);let f;try{if(SK_DESK)await skImgsReady();f=await skGetFile()}catch(_){return toast('Rasm tayyorlanmadi')}
   if(SK_DESK){skDownload(f);try{await navigator.clipboard.writeText(text)}catch(_){}window.open('https://t.me/'+telHref(s.customer.phone),'_blank','noopener');toast('Rasm yuklab olindi, matn nusxalandi. Telegram’da rasmni chatga tashlang va matnni joylang (Ctrl+V)',6000);return skSent()}
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text});skSent()}catch(e){if(e&&e.name==='NotAllowedError')toast('Yana bir marta bosing');else if(e&&e.name!=='AbortError'){skDownload(f);try{await navigator.clipboard.writeText(text)}catch(_){}toast('Rasm saqlandi, matn nusxalandi')}}}
   else{skDownload(f);try{await navigator.clipboard.writeText(text)}catch(_){}toast('Rasm saqlandi, matn nusxalandi — Telegram’da mijozga yuboring')}}
-async function skJpg(){let f;try{f=await skGetFile()}catch(_){return toast('Rasm tayyorlanmadi')}if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name!=='AbortError')skDownload(f)}}else skDownload(f)}
+async function skJpg(){let f;try{await skImgsReady();f=await skGetFile()}catch(_){return toast('Rasm tayyorlanmadi')}if(SK_DESK)return skDownload(f);if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name!=='AbortError')skDownload(f)}}else skDownload(f)}
+async function skSeller(){const s=SK.s,dd=s.deceased||{},nm=uname(s.sellerId);
+  if(!await ask(`Eskiz ichki chatga yuborilsinmi? Sotuvchi ${nm} koʻradi.`,'Yuborish'))return;
+  let f;try{await skImgsReady();f=await skGetFile()}catch(_){return toast('Rasm tayyorlanmadi')}toast('Yuborilmoqda…');
+  try{await rpc('chat_send',{p_token:SES.token,p_kind:'image',p_body:`${nm}, №${s.no} eskizi${dd.name?' — '+dd.name:''}. Mijozga tasdiqlash uchun yuborildi.`,p_file_name:f.name,p_mime:'image/jpeg',p_data:await b64(f)});toast('Sotuvchiga yuborildi (ichki chat)');try{chatPull()}catch(_){}}catch(x){toast(errText(x.message))}}
+async function skImgsReady(){for(let t=0;t<80;t++){const p=SK.d.els.filter(e=>e.k==='img'&&!(SK.imgs.get(e.id)||{}).ok);if(!p.length)return;p.forEach(skLoad);await new Promise(r=>setTimeout(r,100))}}
+const skDpi=()=>{const v=+lsGet('marmar_sk_dpi',200);return [100,150,200,300].includes(v)?v:200};
+function skDpiInfo(){const el=SK.el&&SK.el.querySelector('#skSz');if(!el)return;const d=SK.d,dpi=skDpi(),pw=Math.round(d.wcm/2.54*dpi),ph=Math.round(d.hcm/2.54*dpi);
+  el.textContent=`${d.wcm}×${d.hcm} sm · ${dpi} dpi → ${pw}×${ph} px · BMP ≈ ${Math.max(1,Math.round(pw*ph/1048576))} MB`}
+function skDevBox(e,k,pw,ph){const b=skBox(e),pd=e.k==='text'?e.s*0.4:3;let pts=[[b.x0-pd,b.y0-pd],[b.x1+pd,b.y0-pd],[b.x1+pd,b.y1+pd],[b.x0-pd,b.y1+pd]];
+  if(e.r){const a=e.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);pts=pts.map(([x,y])=>[e.x+(x-e.x)*c-(y-e.y)*s,e.y+(x-e.x)*s+(y-e.y)*c])}
+  const l=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[0]))*k)),t=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[1]))*k)),r=Math.min(pw,Math.ceil(Math.max(...pts.map(p=>p[0]))*k)),bt=Math.min(ph,Math.ceil(Math.max(...pts.map(p=>p[1]))*k));
+  return r-l>0&&bt-t>0?{l,t,r,b:bt}:null}
+/* bayt yozuvchi va PackBits (PSD RLE) */
+class SKBW{constructor(n){this.b=new Uint8Array(Math.max(64,n|0));this.n=0}need(k){if(this.n+k>this.b.length){let m=this.b.length*2;while(m<this.n+k)m*=2;const nb=new Uint8Array(m);nb.set(this.b.subarray(0,this.n));this.b=nb}}
+  u8(v){this.need(1);this.b[this.n++]=v&255}u16(v){this.need(2);this.b[this.n++]=(v>>>8)&255;this.b[this.n++]=v&255}i16(v){this.u16(v&65535)}
+  u32(v){this.need(4);this.b[this.n++]=(v>>>24)&255;this.b[this.n++]=(v>>>16)&255;this.b[this.n++]=(v>>>8)&255;this.b[this.n++]=v&255}i32(v){this.u32(v>>>0)}
+  str(t){for(let i=0;i<t.length;i++)this.u8(t.charCodeAt(i))}bytes(a){this.need(a.length);this.b.set(a,this.n);this.n+=a.length}out(){return this.b.subarray(0,this.n)}}
+function skPack(w,src,len){const b0=w.n;let i=0;w.need(len+len/128+8|0);const B=w.b;
+  while(i<len){let run=1;const v=src[i];while(i+run<len&&run<128&&src[i+run]===v)run++;
+    if(run>1){B[w.n++]=(257-run)&255;B[w.n++]=v;i+=run}
+    else{let lit=1;while(i+lit<len&&lit<128&&!(i+lit+1<len&&src[i+lit]===src[i+lit+1]))lit++;B[w.n++]=lit-1;for(let t=0;t<lit;t++)B[w.n++]=src[i+t];i+=lit}}
+  return w.n-b0}
+function skChan(px,w,h,c,row){const cnt=new SKBW(h*2),dat=new SKBW(w*h/6);for(let y=0;y<h;y++){const o=y*w*4+c;for(let i=0;i<w;i++)row[i]=px[o+i*4];cnt.u16(skPack(dat,row,w))}return{cnt:cnt.out(),dat:dat.out()}}
+function skConst(v,w,h){const row=new Uint8Array(w).fill(v),one=new SKBW(w/60);skPack(one,row,w);const r=one.out(),cnt=new SKBW(h*2),dat=new SKBW(r.length*h);for(let y=0;y<h;y++){cnt.u16(r.length);dat.bytes(r)}return{cnt:cnt.out(),dat:dat.out()}}
+const skTick=()=>new Promise(r=>setTimeout(r,0));
+async function skStrips(k,pw,ph,fn,prog){const S=Math.max(32,Math.min(1024,Math.floor(12e6/pw))),c=document.createElement('canvas');c.width=pw;c.height=S;const x=c.getContext('2d');
+  for(let y=0;y<ph;y+=S){const h=Math.min(S,ph-y);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,pw,S);skDraw(x,k,false,y);fn(x.getImageData(0,0,pw,h).data,y,h);prog((y+h)/ph);await skTick()}c.width=c.height=0}
+async function skBMP(dpi,prog){const d=SK.d,W=skW(),k=(d.wcm/2.54*dpi)/W,pw=Math.round(W*k),ph=Math.round(skH()*k),row=(pw+3)&~3,off=1078,size=off+row*ph;
+  const buf=new ArrayBuffer(size),dv=new DataView(buf),u8=new Uint8Array(buf),ppm=Math.round(dpi/0.0254);
+  u8[0]=66;u8[1]=77;dv.setUint32(2,size,true);dv.setUint32(10,off,true);dv.setUint32(14,40,true);dv.setInt32(18,pw,true);dv.setInt32(22,ph,true);dv.setUint16(26,1,true);dv.setUint16(28,8,true);
+  dv.setUint32(34,row*ph,true);dv.setInt32(38,ppm,true);dv.setInt32(42,ppm,true);dv.setUint32(46,256,true);dv.setUint32(50,256,true);for(let i=0;i<256;i++){const o=54+i*4;u8[o]=u8[o+1]=u8[o+2]=i}
+  await skStrips(k,pw,ph,(px,y,h)=>{for(let r=0;r<h;r++){const dst=off+(ph-1-y-r)*row,src=r*pw*4;for(let i=0;i<pw;i++){const p=src+i*4;u8[dst+i]=(px[p]*77+px[p+1]*150+px[p+2]*29)>>8}}},prog);
+  return new Blob([buf],{type:'image/bmp'})}
+async function skPSD(dpi,prog){const d=SK.d,W=skW(),k=(d.wcm/2.54*dpi)/W,pw=Math.round(W*k),ph=Math.round(skH()*k);if(pw>30000||ph>30000)throw new Error('BIG');
+  const els=d.els.filter(e=>e.k!=='ph'),steps=els.length+3;let st=0;const P=v=>prog(Math.min(1,(st+v)/steps));
+  const z=skConst(0,pw,ph),o=skConst(255,pw,ph),layers=[{name:'Fon',t:0,l:0,b:ph,r:pw,ch:[{id:-1,...o},{id:0,...z},{id:1,...z},{id:2,...z}]}];
+  for(const e of els){st++;P(0);await skTick();const bb=skDevBox(e,k,pw,ph);if(!bb)continue;const w=bb.r-bb.l,h=bb.b-bb.t,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    x.setTransform(k,0,0,k,-bb.l,-bb.t);x.save();skRot(x,e);skEl(x,e,false);x.restore();const px=x.getImageData(0,0,w,h).data,row=new Uint8Array(w);
+    layers.push({name:skLayerName(e),t:bb.t,l:bb.l,b:bb.b,r:bb.r,ch:[-1,0,1,2].map(id=>({id,...skChan(px,w,h,id<0?3:id,row)}))});c.width=c.height=0}
+  st++;const cc=[0,1,2].map(()=>({cnt:new SKBW(ph*2),dat:new SKBW(pw*ph/20)})),crow=new Uint8Array(pw);
+  await skStrips(k,pw,ph,(px,y,h)=>{for(let r=0;r<h;r++){const b=r*pw*4;for(let c=0;c<3;c++){for(let i=0;i<pw;i++)crow[i]=px[b+i*4+c];cc[c].cnt.u16(skPack(cc[c].dat,crow,pw))}}},v=>P(v*2));
+  const parts=[],hd=new SKBW(80);hd.str('8BPS');hd.u16(1);for(let i=0;i<6;i++)hd.u8(0);hd.u16(3);hd.u32(ph);hd.u32(pw);hd.u16(8);hd.u16(3);hd.u32(0);
+  const fx=Math.round(dpi*65536);hd.u32(28);hd.str('8BIM');hd.u16(1005);hd.u8(0);hd.u8(0);hd.u32(16);hd.u32(fx);hd.u16(1);hd.u16(2);hd.u32(fx);hd.u16(1);hd.u16(2);parts.push(hd.out());
+  const rec=new SKBW(4096);rec.i16(layers.length);let chBytes=0;
+  for(const L of layers){rec.i32(L.t);rec.i32(L.l);rec.i32(L.b);rec.i32(L.r);rec.u16(4);for(const c of L.ch){const n=2+c.cnt.length+c.dat.length;chBytes+=n;rec.i16(c.id);rec.u32(n)}
+    rec.str('8BIM');rec.str('norm');rec.u8(255);rec.u8(0);rec.u8(8);rec.u8(0);
+    const ex=new SKBW(256);ex.u32(0);ex.u32(0);const an=L.name.replace(/[^\x20-\x7e]/g,'_').slice(0,63);ex.u8(an.length);ex.str(an);while(ex.n%4)ex.u8(0);
+    const un=L.name;let ul=4+un.length*2;const up=(4-ul%4)%4;ex.str('8BIM');ex.str('luni');ex.u32(ul+up);ex.u32(un.length);for(let i=0;i<un.length;i++)ex.u16(un.charCodeAt(i));for(let i=0;i<up;i++)ex.u8(0);
+    rec.u32(ex.n);rec.bytes(ex.out())}
+  let li=rec.n+chBytes;const pad=li%2;li+=pad;const lm=new SKBW(8);lm.u32(4+li+4);lm.u32(li);parts.push(lm.out(),rec.out());
+  for(const L of layers)for(const c of L.ch){const cm=new SKBW(2);cm.u16(1);parts.push(cm.out(),c.cnt,c.dat)}
+  const tail=new SKBW(8);for(let i=0;i<pad;i++)tail.u8(0);tail.u32(0);tail.u16(1);parts.push(tail.out());
+  cc.forEach(c=>parts.push(c.cnt.out()));cc.forEach(c=>parts.push(c.dat.out()));
+  return new Blob(parts,{type:'image/vnd.adobe.photoshop'})}
+async function skExport(kind){if(SK.busy)return;SK.busy=true;const dpi=skDpi(),d=SK.d,s=SK.s;let last=-1;
+  const prog=v=>{const p=Math.round(v*100);if(p!==last&&(p%5===0||p===100)){last=p;toast(`${kind.toUpperCase()} tayyorlanmoqda… ${p}%`,60000)}};
+  try{await skImgsReady();const sel=SK.sel;SK.sel=null;const b=kind==='bmp'?await skBMP(dpi,prog):await skPSD(dpi,prog);SK.sel=sel;
+    skDownload(new File([b],`eskiz-${String(s.no||'').replace(/[^\w-]/g,'')}-${d.wcm}x${d.hcm}sm-${dpi}dpi.${kind}`,{type:b.type}));toast(`${kind.toUpperCase()} saqlandi (${(b.size/1048576).toFixed(1)} MB)`)}
+  catch(e){toast(e&&e.message==='BIG'?'Juda katta — DPI ni kamaytiring':'Saqlab boʻlmadi — DPI ni kamaytirib koʻring')}finally{SK.busy=false}}
 function skSent(){const id=SK.id;rpc('patch_doc',{p_token:SES.token,p_col:'sales',p_id:id,p_patch:{design:{proofAt:new Date().toISOString()}}}).then(()=>pull()).catch(()=>{});toast('Eskiz yuborildi')}
 
 /* --- ochish / yopish --- */
@@ -1025,9 +1142,12 @@ async function skOpen(id){const s=S.cache.sales[id];if(!s||SK.el)return;SK.s=s;S
   if(d&&d.v===1&&Array.isArray(d.els)){d.els=d.els.filter(e=>e.k!=='rose'&&e.k!=='kaaba');SK.d=d}else{skNew(s);skAuto()}
   const ph=telHref(s.customer.phone);
   el.innerHTML=`<div class="skh"><button class="skb" data-sk="close">${ic('back')} Yopish</button><div class="grow skt">Eskiz №${esc(s.no)}<small>${esc((s.deceased&&s.deceased.name)||s.customer.name)}</small></div><button class="skb" data-sk="undo" title="Bekor qilish (Ctrl+Z)" aria-label="Bekor qilish" disabled>↶</button><button class="skb" data-sk="auto">Qayta joylash</button></div>
-  <div class="skopt"></div><div class="skc"><canvas></canvas></div><div class="skp"></div>
-  <div class="skf"><button class="skb tg" data-sk="share">${ic('send')} Telegram orqali yuborish</button><button class="skb" data-sk="jpg">${ic('down')} JPG</button>
+  <div class="skinfo"></div><div class="skopt"></div><div class="skc"><canvas></canvas></div><div class="skp"></div>
+  <div class="skf"><div class="skfr"><button class="skb tg" data-sk="share">${ic('send')} Mijozga · Telegram</button><button class="skb sel" data-sk="seller">${ic('msg')} Sotuvchiga</button></div>
+  <div class="skfr sksave"><button class="skb" data-sk="jpg">${ic('down')} JPG lite</button><button class="skb dk" data-sk="bmp">BMP · pechat</button><button class="skb dk" data-sk="psd">PSD · qatlamli</button><select id="skDpi" class="dk" aria-label="DPI">${[100,150,200,300].map(v=>`<option value="${v}" ${skDpi()===v?'selected':''}>${v} dpi</option>`).join('')}</select></div>
+  <div class="skszi dk" id="skSz"></div>
   <a class="sktg" href="https://t.me/${esc(ph)}" target="_blank" rel="noopener">Mijozni Telegram’da ochish (${esc(s.customer.phone)})</a></div><input type="file" id="skFile" accept="image/*" hidden>`;
+  el.querySelector('#skDpi').addEventListener('change',ev=>{lsSet('marmar_sk_dpi',+ev.target.value);skDpiInfo()});
   SK.cv=el.querySelector('canvas');SK.ctx=SK.cv.getContext('2d');skBind(SK.cv);
   el.addEventListener('click',ev=>{const b=ev.target.closest('[data-sk]');if(!b||!el.contains(b))return;ev.preventDefault();skAct(b.dataset.sk,b.dataset.v)});
   el.querySelector('#skFile').addEventListener('change',ev=>skFile(ev.target));
@@ -1039,6 +1159,7 @@ function skClose(fromPop){if(!SK.el)return;clearTimeout(SK.bt);const d=SK.d,id=S
 window.addEventListener('popstate',()=>{if(SK.el)skClose(true)});
 document.addEventListener('keydown',ev=>{if(!SK.el)return;const t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();return skUndo()}
+  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='d'){ev.preventDefault();return skAct('dup')}
   const e=SK.sel&&skFind(SK.sel);if(!e)return;const st=ev.shiftKey?10:2,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[ev.key];
   if(mv){ev.preventDefault();e.x+=mv[0];e.y+=mv[1];skPaint();skSave();return}
   if(ev.key==='Delete'||ev.key==='Backspace'){ev.preventDefault();skAct('del')}else if(ev.key==='Escape'){SK.sel=null;skPanel();skPaint()}});
