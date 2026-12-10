@@ -1,48 +1,48 @@
-/* Tungi rejim — ommaviy sayt va mobil ilova (.nat). html[data-theme='dark'] bo'lganda ishlaydi.
+/* Tungi rejim ("Qora granit va oltin") — ommaviy sayt va mobil ilova (.nat). html[data-theme='dark'] bo'lganda ishlaydi.
    Ko'p qismi app.css dan avtomatik yasalgan (oq shisha -> to'q shisha); admin panelga ta'sir qilmaydi. */
 html[data-theme='dark'] .n-acc{color:color-mix(in srgb,var(--acc) 62%,#fff)}
-html[data-theme='dark'] .n-card{background:linear-gradient(155deg, rgba(24,33,40,0.80) 0%, rgba(24,33,40,0.50) 100%)}
-html[data-theme='dark'] .n-glass{background:rgba(24,33,40,0.50);border:1px solid rgba(255,255,255,0.099)}
+html[data-theme='dark'] .n-card{background:linear-gradient(155deg, rgba(22,22,26,0.80) 0%, rgba(22,22,26,0.50) 100%)}
+html[data-theme='dark'] .n-glass{background:rgba(22,22,26,0.50);border:1px solid rgba(255,255,255,0.099)}
 html[data-theme='dark'] .n-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,0.032), inset 0 -1px 0 rgba(0,0,0,0.20), 0 12px 26px -14px var(--acc)}
-html[data-theme='dark'] .n-btn-soft{background:rgba(24,33,40,0.55);border-color:rgba(255,255,255,0.120);box-shadow:var(--glass-hi), 0 8px 18px -14px rgba(0,0,0,0.68)}
-html[data-theme='dark'] .n-btn-ghost{background:rgba(24,33,40,0.60);border-color:rgba(255,255,255,0.128);box-shadow:var(--glass-hi), 0 8px 20px -14px rgba(0,0,0,0.77)}
-html[data-theme='dark'] .n-input{border:1px solid rgba(255,255,255,0.128);background:rgba(24,33,40,0.62);box-shadow:inset 0 1px 2px rgba(0,0,0,0.12)}
-html[data-theme='dark'] .n-input:focus{background:rgba(24,33,40,0.92)}
-html[data-theme='dark'] .n-chip{background:rgba(24,33,40,0.58);border:1px solid rgba(255,255,255,0.123)}
-html[data-theme='dark'] .n-search{background:rgba(24,33,40,0.70);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .n-tabbar{background:rgba(24,33,40,0.72);border:1px solid rgba(255,255,255,0.117);box-shadow:inset 0 1px 0 rgba(255,255,255,0.063), 0 18px 44px -18px rgba(0,0,0,0.85)}
-html[data-theme='dark'] .n-tab.on{background:rgba(24,33,40,0.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 14px -8px rgba(0,0,0,0.68)}
-html[data-theme='dark'] .n-header{background:rgba(24,33,40,0.60);border-bottom:1px solid rgba(255,255,255,0.099)}
-html[data-theme='dark'] .n-icon-btn{background:rgba(24,33,40,0.62);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .n-skel{background:linear-gradient(90deg, rgba(24,33,40,0.42), rgba(24,33,40,0.85), rgba(24,33,40,0.42))}
+html[data-theme='dark'] .n-btn-soft{background:rgba(22,22,26,0.55);border-color:rgba(255,255,255,0.120);box-shadow:var(--glass-hi), 0 8px 18px -14px rgba(0,0,0,0.68)}
+html[data-theme='dark'] .n-btn-ghost{background:rgba(22,22,26,0.60);border-color:rgba(255,255,255,0.128);box-shadow:var(--glass-hi), 0 8px 20px -14px rgba(0,0,0,0.77)}
+html[data-theme='dark'] .n-input{border:1px solid rgba(255,255,255,0.128);background:rgba(22,22,26,0.62);box-shadow:inset 0 1px 2px rgba(0,0,0,0.12)}
+html[data-theme='dark'] .n-input:focus{background:rgba(22,22,26,0.92)}
+html[data-theme='dark'] .n-chip{background:rgba(22,22,26,0.58);border:1px solid rgba(255,255,255,0.123)}
+html[data-theme='dark'] .n-search{background:rgba(22,22,26,0.70);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .n-tabbar{background:rgba(22,22,26,0.72);border:1px solid rgba(255,255,255,0.117);box-shadow:inset 0 1px 0 rgba(255,255,255,0.063), 0 18px 44px -18px rgba(0,0,0,0.85)}
+html[data-theme='dark'] .n-tab.on{background:rgba(22,22,26,0.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 14px -8px rgba(0,0,0,0.68)}
+html[data-theme='dark'] .n-header{background:rgba(22,22,26,0.60);border-bottom:1px solid rgba(255,255,255,0.099)}
+html[data-theme='dark'] .n-icon-btn{background:rgba(22,22,26,0.62);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .n-skel{background:linear-gradient(90deg, rgba(22,22,26,0.42), rgba(22,22,26,0.85), rgba(22,22,26,0.42))}
 html[data-theme='dark'] .n-hint{border:1px solid rgba(255,255,255,0.128);color:#bcaa88}
-html[data-theme='dark'] .n-attach{background:rgba(24,33,40,0.55);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .g-ico{background:linear-gradient(150deg, rgba(24,33,40,0.92), rgba(24,33,40,0.55));border:1px solid rgba(255,255,255,0.135);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 20px -12px rgba(0,0,0,0.77)}
-html[data-theme='dark'] .g-hero-card{background:linear-gradient(150deg, rgba(24,33,40,0.86) 0%, rgba(24,33,40,0.50) 100%)}
-html[data-theme='dark'] .g-opt{background:rgba(24,33,40,0.50);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .g-opt.on{background:rgba(24,33,40,0.92)}
-html[data-theme='dark'] .g-mini{background:rgba(24,33,40,0.60);border:1px solid rgba(255,255,255,0.128);box-shadow:0 16px 34px -14px rgba(0,0,0,0.85)}
-html[data-theme='dark'] .g-stepper{background:rgba(24,33,40,0.60);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .g-stepper button{background:rgba(24,33,40,0.90);box-shadow:0 2px 6px -2px rgba(0,0,0,0.51)}
+html[data-theme='dark'] .n-attach{background:rgba(22,22,26,0.55);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .g-ico{background:linear-gradient(150deg, rgba(22,22,26,0.92), rgba(22,22,26,0.55));border:1px solid rgba(255,255,255,0.135);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 20px -12px rgba(0,0,0,0.77)}
+html[data-theme='dark'] .g-hero-card{background:linear-gradient(150deg, rgba(22,22,26,0.86) 0%, rgba(22,22,26,0.50) 100%)}
+html[data-theme='dark'] .g-opt{background:rgba(22,22,26,0.50);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .g-opt.on{background:rgba(22,22,26,0.92)}
+html[data-theme='dark'] .g-mini{background:rgba(22,22,26,0.60);border:1px solid rgba(255,255,255,0.128);box-shadow:0 16px 34px -14px rgba(0,0,0,0.85)}
+html[data-theme='dark'] .g-stepper{background:rgba(22,22,26,0.60);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .g-stepper button{background:rgba(22,22,26,0.90);box-shadow:0 2px 6px -2px rgba(0,0,0,0.51)}
 html[data-theme='dark'] .g-toggle{border:1px solid rgba(255,255,255,0.128);background:rgba(255,255,255,0.200)}
-html[data-theme='dark'] .g-pick{background:rgba(24,33,40,0.50);border:1px solid rgba(255,255,255,0.128)}
-html[data-theme='dark'] .g-pick.on{background:rgba(24,33,40,0.90)}
-html[data-theme='dark'] .g-total{background:linear-gradient(155deg, rgba(24,33,40,0.90), rgba(24,33,40,0.62));border:1px solid rgba(255,255,255,0.135)}
+html[data-theme='dark'] .g-pick{background:rgba(22,22,26,0.50);border:1px solid rgba(255,255,255,0.128)}
+html[data-theme='dark'] .g-pick.on{background:rgba(22,22,26,0.90)}
+html[data-theme='dark'] .g-total{background:linear-gradient(155deg, rgba(22,22,26,0.90), rgba(22,22,26,0.62));border:1px solid rgba(255,255,255,0.135)}
 html[data-theme='dark'] .g-steps li:not(:last-child)::after{background:rgba(255,255,255,0.130)}
-html[data-theme='dark'] .g-dot{background:rgba(24,33,40,0.65);border:1px solid rgba(255,255,255,0.135)}
+html[data-theme='dark'] .g-dot{background:rgba(22,22,26,0.65);border:1px solid rgba(255,255,255,0.135)}
 html[data-theme='dark'] .g-steps li.now .g-dot{color:color-mix(in srgb,var(--acc) 62%,#fff)}
-html[data-theme='dark'] .g-badge{background:rgba(24,33,40,0.78);border:1px solid rgba(255,255,255,0.135)}
-html[data-theme='dark'].lite .n-glass,html[data-theme='dark'].lite .n-header,html[data-theme='dark'].lite .n-tabbar,html[data-theme='dark'].lite .n-search,html[data-theme='dark'].lite .g-mini,html[data-theme='dark'].lite .g-badge{background:rgba(24,33,40,0.92)}
-@media (hover: hover){html[data-theme='dark'] .n-btn-ghost:hover,html[data-theme='dark'] .n-btn-soft:hover{background:rgba(24,33,40,0.82)}}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){html[data-theme='dark'] .n-glass,html[data-theme='dark'] .n-header,html[data-theme='dark'] .n-tabbar,html[data-theme='dark'] .n-search,html[data-theme='dark'] .g-mini,html[data-theme='dark'] .g-badge{background:rgba(24,33,40,0.92)}}
-@media (prefers-reduced-transparency: reduce){html[data-theme='dark'] .n-card,html[data-theme='dark'] .n-glass,html[data-theme='dark'] .n-header,html[data-theme='dark'] .n-tabbar,html[data-theme='dark'] .n-input,html[data-theme='dark'] .n-chip,html[data-theme='dark'] .g-opt,html[data-theme='dark'] .g-pick{background:#1b252c}}
+html[data-theme='dark'] .g-badge{background:rgba(22,22,26,0.78);border:1px solid rgba(255,255,255,0.135)}
+html[data-theme='dark'].lite .n-glass,html[data-theme='dark'].lite .n-header,html[data-theme='dark'].lite .n-tabbar,html[data-theme='dark'].lite .n-search,html[data-theme='dark'].lite .g-mini,html[data-theme='dark'].lite .g-badge{background:rgba(22,22,26,0.92)}
+@media (hover: hover){html[data-theme='dark'] .n-btn-ghost:hover,html[data-theme='dark'] .n-btn-soft:hover{background:rgba(22,22,26,0.82)}}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){html[data-theme='dark'] .n-glass,html[data-theme='dark'] .n-header,html[data-theme='dark'] .n-tabbar,html[data-theme='dark'] .n-search,html[data-theme='dark'] .g-mini,html[data-theme='dark'] .g-badge{background:rgba(22,22,26,0.92)}}
+@media (prefers-reduced-transparency: reduce){html[data-theme='dark'] .n-card,html[data-theme='dark'] .n-glass,html[data-theme='dark'] .n-header,html[data-theme='dark'] .n-tabbar,html[data-theme='dark'] .n-input,html[data-theme='dark'] .n-chip,html[data-theme='dark'] .g-opt,html[data-theme='dark'] .g-pick{background:#18181c}}
 html[data-theme='dark'] .btn-gold{box-shadow:inset 0 1px 0 rgba(255,255,255,0.032), inset 0 -1px 0 rgba(0,0,0,0.20), 0 12px 26px -14px var(--acc, #2a6b8c)}
-html[data-theme='dark'] .btn-ghost{color:var(--ink, #a5abae);background:rgba(24,33,40,0.60);border-color:rgba(255,255,255,0.128);box-shadow:inset 0 1px 0 rgba(255,255,255,0.067), 0 8px 20px -14px rgba(0,0,0,0.77)}
-html[data-theme='dark'] .field{border:1px solid rgba(255,255,255,0.128);background:rgba(24,33,40,0.62);color:var(--ink, #a5abae);box-shadow:inset 0 1px 2px rgba(0,0,0,0.12)}
-html[data-theme='dark'] .field:focus{background:rgba(24,33,40,0.92)}
-html[data-theme='dark'] .label{color:var(--ink2, #a7aeb4)}
-html[data-theme='dark'] .section-title{color:var(--ink, #a5abae)}
-@media (hover: hover){html[data-theme='dark'] .btn-ghost:hover{background:rgba(24,33,40,0.85);color:var(--acc-d, #8ea9b6)}}
+html[data-theme='dark'] .btn-ghost{color:var(--ink, #b3b3bb);background:rgba(22,22,26,0.60);border-color:rgba(255,255,255,0.128);box-shadow:inset 0 1px 0 rgba(255,255,255,0.067), 0 8px 20px -14px rgba(0,0,0,0.77)}
+html[data-theme='dark'] .field{border:1px solid rgba(255,255,255,0.128);background:rgba(22,22,26,0.62);color:var(--ink, #b3b3bb);box-shadow:inset 0 1px 2px rgba(0,0,0,0.12)}
+html[data-theme='dark'] .field:focus{background:rgba(22,22,26,0.92)}
+html[data-theme='dark'] .label{color:var(--ink2, #b3b3bb)}
+html[data-theme='dark'] .section-title{color:var(--ink, #b3b3bb)}
+@media (hover: hover){html[data-theme='dark'] .btn-ghost:hover{background:rgba(22,22,26,0.85);color:var(--acc-d, #f0d697)}}
 /* tanlangan holatlar */
 html[data-theme='dark'] .n-tab.on{color:var(--acc-d)}
 html[data-theme='dark'] .g-opt.on{color:var(--ink)}
@@ -53,33 +53,33 @@ html[data-theme='dark'] .g-steps li.done .g-dot{background:var(--acc);color:#fff
 
 /* ---------- qo'lda: ranglar, tugmalar, Tailwind oq fonlari, tungi manzara ---------- */
 html[data-theme='dark'] { color-scheme: dark; }
-html[data-theme='dark'] body { background: #0b1115 !important; }
+html[data-theme='dark'] body { background: #0b0b0c !important; }
 html[data-theme='dark'] .nat {
-  --ink: #e6edf2; --ink2: #a9b8c3; --ink3: #7f8e99; --line: rgba(255,255,255,.09); --card: rgba(24,33,40,.72); --cloud: #1b252c; --stone-l: #26313a;
+  --ink: #f2f0ea; --ink2: #b3b3bb; --ink3: #8d8d96; --line: rgba(255,255,255,.09); --card: rgba(22,22,26,.72); --cloud: #18181c; --stone-l: #26262c;
   --glass-brd: rgba(255,255,255,.09); --glass-hi: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(255,255,255,.01);
   --shadow: 0 1px 1px rgba(0,0,0,.3), 0 18px 40px -22px rgba(0,0,0,.85);
-  --bg: #0b1115; --sky: #0e1820; --b1: rgba(42,98,150,.30); --b2: rgba(98,78,168,.24); --b3: rgba(28,128,118,.20);
-  --acc-d: color-mix(in srgb, var(--acc) 52%, #fff);
+  --bg: #0b0b0c; --sky: #111113; --b1: rgba(226,191,114,.06); --b2: rgba(255,255,255,.025); --b3: rgba(226,191,114,.035);
+  --acc: #e2bf72; --acc-d: #f0d697; --acc-soft: rgba(226,191,114,.14); --hl: #e2bf72;
 }
 html[data-theme='dark'] .n-btn, html[data-theme='dark'] .btn-gold { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 74%, #fff) 0%, var(--acc) 46%, color-mix(in srgb, var(--acc) 70%, #000) 100%); }
 html[data-theme='dark'] .g-hero-card .g-ico { background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 70%, #fff), var(--acc) 50%, color-mix(in srgb, var(--acc) 70%, #000)); }
-html[data-theme='dark'] .n-chip.on { background: var(--ink); color: #0b1115; border-color: var(--ink); }
+html[data-theme='dark'] .n-chip.on { background: var(--ink); color: #0b0b0c; border-color: var(--ink); }
 html[data-theme='dark'] .n-hint { background: rgba(160,120,30,.22); color: #f1d28a; }
-html[data-theme='dark'] .g-star { color: #4a5660; }
+html[data-theme='dark'] .g-star { color: #44444c; }
 html[data-theme='dark'] .g-toggle { background: rgba(255,255,255,.14); }
-html[data-theme='dark'] .nat .bg-white{background-color:#1b252c}
-html[data-theme='dark'] .nat .bg-white\/90{background-color:rgba(24,33,40,.88)}
-html[data-theme='dark'] .nat .bg-white\/80{background-color:rgba(24,33,40,.82)}
-html[data-theme='dark'] .nat .bg-white\/75{background-color:rgba(24,33,40,.78)}
-html[data-theme='dark'] .nat .bg-white\/70{background-color:rgba(24,33,40,.72)}
-html[data-theme='dark'] .nat .bg-white\/60{background-color:rgba(24,33,40,.62)}
-html[data-theme='dark'] .nat .bg-white\/55{background-color:rgba(24,33,40,.58)}
-html[data-theme='dark'] .nat .bg-white\/50{background-color:rgba(24,33,40,.52)}
-html[data-theme='dark'] .nat .bg-white\/45{background-color:rgba(24,33,40,.46)}
-html[data-theme='dark'] .nat .bg-white\/40{background-color:rgba(24,33,40,.42)}
+html[data-theme='dark'] .nat .bg-white{background-color:#18181c}
+html[data-theme='dark'] .nat .bg-white\/90{background-color:rgba(22,22,26,.88)}
+html[data-theme='dark'] .nat .bg-white\/80{background-color:rgba(22,22,26,.82)}
+html[data-theme='dark'] .nat .bg-white\/75{background-color:rgba(22,22,26,.78)}
+html[data-theme='dark'] .nat .bg-white\/70{background-color:rgba(22,22,26,.72)}
+html[data-theme='dark'] .nat .bg-white\/60{background-color:rgba(22,22,26,.62)}
+html[data-theme='dark'] .nat .bg-white\/55{background-color:rgba(22,22,26,.58)}
+html[data-theme='dark'] .nat .bg-white\/50{background-color:rgba(22,22,26,.52)}
+html[data-theme='dark'] .nat .bg-white\/45{background-color:rgba(22,22,26,.46)}
+html[data-theme='dark'] .nat .bg-white\/40{background-color:rgba(22,22,26,.42)}
 html[data-theme='dark'] .nat .border-white\/80 { border-color: rgba(255,255,255,.12); }
-html[data-theme='dark'] .nat .bg-\[color\:var\(--ink\)\].text-white { color: #0b1115; }
-html[data-theme='dark'] .nat .n-search.\!bg-white { background: rgba(24,33,40,.85) !important; }
+html[data-theme='dark'] .nat .bg-\[color\:var\(--ink\)\].text-white { color: #0b0b0c; }
+html[data-theme='dark'] .nat .n-search.\!bg-white { background: rgba(22,22,26,.85) !important; }
 html[data-theme='dark'] .nat .h-1\.5.bg-white { background-color: #fff; }
 html[data-theme='dark'] .nat .h-1\.5.bg-white\/60 { background-color: rgba(255,255,255,.6); }
 html[data-theme='dark'] .nat .n-scene svg { filter: brightness(.4) saturate(.72) contrast(1.06); }

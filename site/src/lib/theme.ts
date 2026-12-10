@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 
 export type ThemePref = 'light' | 'dark' | 'auto';
+/** tungi: qora granit; kunduzgi: sharqona naqsh (qum fon, ko'k sarlavha) */
+export const DARK_BG = '#0b0b0c';
+export const DAY_BG = '#f3ece0';
+export const DAY_BAR = '#1d4f8a';
 const KEY = 'marmar_theme';
 const EVT = 'marmar-theme';
 
@@ -15,9 +19,9 @@ export function resolveTheme(p: ThemePref = getThemePref()): 'light' | 'dark' { 
 export function applyTheme() {
   const t = resolveTheme();
   document.documentElement.dataset.theme = t;
-  document.documentElement.style.background = t === 'dark' ? '#0b1115' : '';
+  document.documentElement.style.background = t === 'dark' ? DARK_BG : '';
 }
-export const DARK_BG = '#0b1115';
+
 
 export function setThemePref(p: ThemePref) {
   try { if (p === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, p); } catch { /* */ }

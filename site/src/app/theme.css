@@ -1,0 +1,86 @@
+/* MARMAR uslubi (sayt va mobil ilova, .nat):
+   kunduzgi — "Sharqona naqsh" (qum, Samarqand ko'ki, terrakota, oltin),
+   tungi — "Qora granit va oltin" (ranglar dark.css da, bu yerda faqat tugmalar va mayda tuzatishlar).
+   Admin panelga ta'sir qilmaydi: hamma qoida .nat ichida. */
+
+/* ======================= KUNDUZGI: SHARQONA NAQSH ======================= */
+html:not([data-theme='dark']) .nat {
+  --bg: #f3ece0; --sky: #ebe2d2; --acc: #1d4f8a; --acc-d: #163c69; --acc-soft: rgba(29, 79, 138, .12); --hl: #a2471f;
+  --b1: transparent; --b2: transparent; --b3: transparent;
+  --ink: #22283a; --ink2: #4d4b47; --ink3: #6c6861; --line: rgba(34, 40, 58, .1);
+  --card: #fffaf2; --cloud: #fffaf2; --stone-l: #e9dfcd;
+  --glass-brd: #e3d7c3; --glass-hi: inset 0 0 0 transparent;
+  --shadow: 0 1px 0 rgba(120, 90, 40, .05), 0 12px 28px -22px rgba(80, 55, 20, .5);
+  --terra: #a2471f; --nq-gold: #f1c27d; --nq-blue2: #173f6e;
+}
+html:not([data-theme='dark']) .nat .n-backdrop { background: var(--bg); }
+html:not([data-theme='dark']) .nat :is(.n-serif, .n-title, .n-h2, .section-title) { font-family: Lora, Georgia, serif; font-weight: 700; }
+html:not([data-theme='dark']) .nat .gold-line { background: linear-gradient(90deg, #a2471f, #f1c27d); }
+
+/* sarlavha paneli: Samarqand ko'ki + yulduzli naqsh tasmasi */
+html:not([data-theme='dark']) .nat .n-header {
+  --ink: #fffaf2; --ink2: #d3def0; --acc: #a2471f; --line: transparent;
+  color: #fffaf2; border-bottom: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cpath d='M0 7h40' stroke='%23f1c27d' stroke-opacity='.4'/%3E%3Cpath d='M20 1.5l1.7 3.8 3.8 1.7-3.8 1.7L20 12.5l-1.7-3.8L14.5 7l3.8-1.7Z' fill='%23f1c27d'/%3E%3C/svg%3E") left bottom / 40px 14px repeat-x,
+    linear-gradient(to top, #173f6e 14px, #1d4f8a 14px);
+  padding-bottom: 14px; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 10px 24px -18px rgba(23, 63, 110, .8);
+}
+html:not([data-theme='dark']) .nat .n-header .n-icon-btn { background: rgba(255, 255, 255, .14); border-color: transparent; color: #fffaf2; box-shadow: none; }
+html:not([data-theme='dark']) .nat .n-header .n-acc { color: #f1c27d; }
+html:not([data-theme='dark']) .nat .n-header nav a:hover { color: #f1c27d; }
+html:not([data-theme='dark']) .nat .n-header .bg-white\/55 { background: rgba(255, 255, 255, .12); border-color: transparent; box-shadow: none; }
+html:not([data-theme='dark']) .nat .n-header .bg-\[color\:var\(--ink\)\].text-white { background: #fffaf2; color: #1d4f8a; }
+
+/* yuzalar */
+html:not([data-theme='dark']) .nat :is(.n-card, .g-hero-card, .g-total) { background: #fffaf2; border-color: #e3d7c3; }
+html:not([data-theme='dark']) .nat .n-glass { background: rgba(255, 250, 242, .94); border-color: #e3d7c3; }
+html:not([data-theme='dark']) .nat :is(.n-attach, .g-opt, .g-pick, .g-stepper, .g-dot, .g-badge:not(.promo), .n-chip, .n-search) { background: #fffaf2; border-color: #e3d7c3; }
+html:not([data-theme='dark']) .nat .n-search.\!bg-white { background: #fffaf2 !important; }
+html:not([data-theme='dark']) .nat :is(.g-opt.on, .g-pick.on) { background: #fff; }
+html:not([data-theme='dark']) .nat .g-stepper button { background: #f3ece0; }
+html:not([data-theme='dark']) .nat .n-icon-btn { background: #fffaf2; border-color: #e3d7c3; }
+html:not([data-theme='dark']) .nat .n-chip.on { background: #1d4f8a; color: #fffaf2; border-color: #1d4f8a; box-shadow: 0 8px 18px -10px rgba(29, 79, 138, .7); }
+html:not([data-theme='dark']) .nat .bg-\[color\:var\(--ink\)\].text-white { background: #1d4f8a; }
+html:not([data-theme='dark']) .nat .n-skel { background: linear-gradient(90deg, #efe6d6, #fbf6ec, #efe6d6); background-size: 200% 100%; }
+html:not([data-theme='dark']) .nat .g-ico { background: #e3ecf7; border-color: transparent; color: #1d4f8a; box-shadow: none; }
+
+/* katta karta (konstruktor): ko'k, ichida och matn */
+html:not([data-theme='dark']) .nat .g-hero-card { background: #1d4f8a; border-color: #1d4f8a; color: #fffaf2; --ink: #fffaf2; --ink2: #d3def0; --ink3: #b9c9e2; --acc: #f1c27d; --acc-d: #f1c27d; }
+html:not([data-theme='dark']) .nat .g-hero-card .g-ico { background: rgba(241, 194, 125, .18); color: #f1c27d; }
+
+/* tugmalar: asosiy — terrakota, ikkinchi darajali — ko'k chiziqli */
+html:not([data-theme='dark']) .nat :is(.n-btn, .btn-gold) { background: #a2471f; border-color: #8f3d1a; color: #fffaf2; box-shadow: 0 12px 24px -16px rgba(162, 71, 31, .9); }
+html:not([data-theme='dark']) .nat :is(.n-btn-ghost, .btn-ghost) { background: #fffaf2; border: 1.5px solid #1d4f8a; color: #1d4f8a; box-shadow: none; }
+html:not([data-theme='dark']) .nat .n-btn-soft { background: #fffaf2; border-color: #e3d7c3; color: #1d4f8a; box-shadow: none; }
+@media (hover: hover) {
+  html:not([data-theme='dark']) .nat :is(.n-btn-ghost, .btn-ghost, .n-btn-soft):hover { background: #fff; color: #163c69; }
+}
+html:not([data-theme='dark']) .nat .g-steps li.done .g-dot { background: #1d4f8a; color: #fffaf2; }
+
+/* maydonlar */
+html:not([data-theme='dark']) .nat :is(.n-input, .field) { background-color: #fffdf8; border-color: #dccfb8; box-shadow: none; }
+html:not([data-theme='dark']) .nat :is(.n-input, .field):focus { background-color: #fff; border-color: #1d4f8a; }
+
+/* pastki menyu: ko'k, faol bo'lim oltin */
+html:not([data-theme='dark']) .nat .n-tabbar { background: #1d4f8a; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 40px -18px rgba(23, 63, 110, .8); }
+html:not([data-theme='dark']) .nat .n-tab { color: #d3def0; }
+html:not([data-theme='dark']) .nat .n-tab.on { background: rgba(255, 255, 255, .12); color: #f1c27d; box-shadow: none; }
+
+/* fasl manzarasi — iliq qum tusida */
+html:not([data-theme='dark']) .nat .n-scene svg { filter: sepia(.42) saturate(1.05) hue-rotate(-6deg); }
+
+/* pastki qism */
+html:not([data-theme='dark']) .nat #footer { background: #173f6e; }
+
+/* ======================= TUNGI: QORA GRANIT VA OLTIN ======================= */
+html[data-theme='dark'] .nat :is(.n-btn, .btn-gold) { background: linear-gradient(180deg, #ecd08f 0%, #e2bf72 55%, #cfa956 100%); color: #1a1408; border-color: transparent; box-shadow: 0 12px 26px -14px rgba(226, 191, 114, .55); }
+html[data-theme='dark'] .nat .g-hero-card .g-ico { background: linear-gradient(180deg, #ecd08f, #e2bf72 55%, #cfa956); color: #1a1408; }
+html[data-theme='dark'] .nat .g-steps li.done .g-dot { color: #1a1408; }
+html[data-theme='dark'] .nat .g-badge.promo { color: #1a1408; }
+html[data-theme='dark'] .nat .n-icon-btn.\!text-white { color: #1a1408 !important; }
+html[data-theme='dark'] .nat .bg-\[color\:var\(--acc\)\].text-white { color: #1a1408; }
+html[data-theme='dark'] .nat .n-header .n-serif { color: #e2bf72; }
+html[data-theme='dark'] .nat .gold-line { background: linear-gradient(90deg, #e2bf72, #a88234); }
+html[data-theme='dark'] .nat #footer { background: #111113; border-top: 1px solid rgba(226, 191, 114, .18); }

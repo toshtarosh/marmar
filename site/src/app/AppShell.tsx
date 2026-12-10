@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Gem, House, Images, MessageCircle, Moon, PenLine, Phone, Share, Sun, WifiOff, X } from 'lucide-react';
-import { useTheme, DARK_BG } from '../lib/theme';
+import { useTheme, DARK_BG, DAY_BG, DAY_BAR } from '../lib/theme';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
 import { cls, phoneHref } from '../lib/format';
-import { SEASON, SEASON_BG, SEASON_SKY } from './season';
+import { SEASON } from './season';
 import Landscape from './Landscape';
 import './app.css';
 import './dark.css';
+import './theme.css';
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
@@ -72,8 +73,8 @@ export default function AppShell() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SEASON_SKY[SEASON]);
-    document.body.style.background = theme.dark ? DARK_BG : SEASON_BG[SEASON];
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : DAY_BAR);
+    document.body.style.background = theme.dark ? DARK_BG : DAY_BG;
   }, [theme.dark]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);

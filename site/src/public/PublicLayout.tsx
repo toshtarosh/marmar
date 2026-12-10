@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
-import { useTheme, DARK_BG } from '../lib/theme';
+import { useTheme, DARK_BG, DAY_BG, DAY_BAR } from '../lib/theme';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
@@ -10,10 +10,11 @@ import SEO_PAGES from '../seo/pages.json';
 import { INFO_SLUGS } from './InfoPages';
 import { plainText } from '../lib/md';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
-import { SEASON, SEASON_BG, SEASON_SKY } from '../app/season';
+import { SEASON } from '../app/season';
 import Landscape from '../app/Landscape';
 import '../app/app.css';
 import '../app/dark.css';
+import '../app/theme.css';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
@@ -82,8 +83,8 @@ export default function PublicLayout() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SEASON_SKY[SEASON]);
-    document.body.style.background = theme.dark ? DARK_BG : SEASON_BG[SEASON];
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : DAY_BAR);
+    document.body.style.background = theme.dark ? DARK_BG : DAY_BG;
   }, [theme.dark]);
 
   if (!ready) {
