@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /ustaxona/
+Disallow: /ilova/
+Disallow: /kabinet
+
+Sitemap: https://toshtarosh.uz/sitemap.xml
