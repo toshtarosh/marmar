@@ -197,6 +197,8 @@ button.item:not(.nochev)::after{content:"";position:absolute;right:16px;top:50%;
 .modal .cancel{background:rgba(255,255,255,.95);border-radius:var(--r);font-weight:800;box-shadow:0 18px 40px -18px rgba(16,38,54,.5)}
 .modal .zrow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px}
 .modal .zrow button{width:64px;min-height:48px;border-radius:14px;background:var(--soft);color:var(--acc-d);font-weight:800;font-size:1.1rem}
+.modal .sheet .seg{margin:10px 14px 14px!important;overflow:visible}.modal .sheet .seg button{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;flex:1 1 0;min-width:0;min-height:46px;padding:0 6px;border-radius:11px;color:var(--mute2);font-size:.92rem;font-weight:700;white-space:nowrap}.modal .sheet .seg button+button{border-top:0}.modal .sheet .seg button.on{background:#fff;color:var(--acc-d);box-shadow:0 3px 10px -4px rgba(16,38,54,.35)}
+html[data-theme=dark] .modal .sheet .seg button.on{background:#2a3742;color:var(--ink)}
 @keyframes up{from{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
 .ld{min-height:100svh;display:grid;place-items:center;text-align:center;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
