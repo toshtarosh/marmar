@@ -1,0 +1,85 @@
+name: Android ilova (APK)
+
+# Ichki dastur (toshtarosh.uz/ustaxona/) uchun Android qobiq yig'iladi va
+# toshtarosh.uz/ustaxona/marmar.apk manziliga joylanadi.
+# Imzo kaliti repoda faqat shifrlangan holda turadi (android/release.keystore.enc);
+# paroli GitHub → Settings → Secrets → Actions → APK_PASS da.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APK_PASS: ${{ secrets.APK_PASS }}
+    steps:
+      - name: Parolni tekshirish
+        id: gate
+        run: |
+          if [ ${#APK_PASS} -lt 10 ]; then
+            echo "::notice::APK_PASS hali kiritilmagan (yoki 10 belgidan qisqa) — APK yig'ilmadi."
+            echo "ok=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.ok == '1'
+
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.ok == '1'
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.gate.outputs.ok == '1'
+        with:
+          gradle-version: '8.9'
+
+      - name: Imzo kaliti
+        if: steps.gate.outputs.ok == '1'
+        working-directory: android
+        run: |
+          set -e
+          if [ -f release.keystore.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in release.keystore.enc -out release.keystore -pass env:APK_PASS
+          else
+            keytool -genkeypair -keystore release.keystore -storetype PKCS12 -alias marmar \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$APK_PASS" -keypass "$APK_PASS" -dname "CN=MARMAR, O=MARMAR, C=UZ"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in release.keystore -out release.keystore.enc -pass env:APK_PASS
+          fi
+          FP=$(keytool -list -v -keystore release.keystore -storepass "$APK_PASS" -alias marmar | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          [ -n "$FP" ] || { echo "::error::Kalit izi topilmadi"; exit 1; }
+          echo "FP=$FP" >> "$GITHUB_ENV"
+
+      - name: Yig'ish
+        if: steps.gate.outputs.ok == '1'
+        working-directory: android
+        run: gradle --no-daemon assembleRelease -Pvc=${{ github.run_number }} -Pvn=1.0.${{ github.run_number }}
+
+      - name: Saytga joylash
+        if: steps.gate.outputs.ok == '1'
+        run: |
+          set -e
+          rm -f android/release.keystore
+          cp android/app/build/outputs/apk/release/app-release.apk ustaxona/marmar.apk
+          mkdir -p .well-known
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"uz.toshtarosh.ustaxona","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > .well-known/assetlinks.json
+          printf '{"v":"1.0.%s","date":"%s","size":%s}\n' "${{ github.run_number }}" "$(TZ=Asia/Tashkent date +%Y-%m-%d)" "$(stat -c %s ustaxona/marmar.apk)" > ustaxona/apk.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ustaxona/marmar.apk ustaxona/apk.json .well-known/assetlinks.json android/release.keystore.enc
+          git commit -m "android: APK yig'ildi (1.0.${{ github.run_number }})"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done

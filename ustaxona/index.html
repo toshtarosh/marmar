@@ -875,11 +875,20 @@ function userFormV(){const f=S.form;return `<h1 class="h1">${f.id?'Xodimni tahri
   <label class="chk"><input type="checkbox" data-bind="form.active" ${f.active!==false?'checked':''}> Hisob faol (kira oladi)</label></div><button class="btn" data-a="saveUser">${ic('check')} Saqlash</button>`}
 function settingsV(){const f=S.form;return `<h1 class="h1">Sozlamalar</h1><div class="card">${F('Ustaxona nomi','form.company',f.company)}${F('Shahar','form.city',f.city)}${F('Manzil','form.address',f.address)}${F('Telefon','form.phone',f.phone,'type="tel"')}${F('Rahbar F.I.Sh.','form.director',f.director)}
   <label class="f"><span>Shartnoma shartlari (har qator — alohida band)</span><textarea data-bind="form.terms" style="min-height:220px">${esc(f.terms)}</textarea></label><label class="f"><span>Padakolnik shartnomasi shartlari</span><textarea data-bind="form.sillTerms" style="min-height:180px">${esc(f.sillTerms||DEF_SILL_TERMS)}</textarea></label></div><button class="btn" data-a="saveSettings">${ic('check')} Saqlash</button>`}
+/* --- Android ilova (APK): toshtarosh.uz/ustaxona/marmar.apk — GitHub'da avtomatik yig'iladi --- */
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const IN_TWA=(()=>{try{if(String(document.referrer).indexOf('android-app://uz.toshtarosh.ustaxona')===0)sessionStorage.setItem('marmar_twa','1');return sessionStorage.getItem('marmar_twa')==='1'}catch(e){return false}})();
+function apkLoad(){if(S.apkTried)return;S.apkTried=true;fetch('apk.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v){S.apk=j;soft()}}).catch(()=>{})}
+function apkCardV(u){apkLoad();const a=S.apk;if(!a||IN_TWA)return '';const adm=u.role==='admin'||u.base_role==='admin';if(!IS_ANDROID&&!adm)return '';
+  const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'marmar.apk';
+  return `<div class="card"><div class="h2">Android ilova</div><p class="mute sm" style="margin:-4px 0 10px">Versiya ${esc(a.v)} · ${fmtD(a.date)}${a.size?' · '+(a.size/1048576).toFixed(1).replace('.',',')+' MB':''}. Bildirishnomalar ishonchliroq keladi, dastur oʻzi yangilanib turadi.</p>
+  ${IS_ANDROID?`<a class="btn" href="marmar.apk" download="MARMAR.apk">${ic('down')} Yuklab olish va oʻrnatish</a><p class="mute sm" style="margin:8px 0 0">Telefon “nomaʼlum manbadan oʻrnatish”ga ruxsat soʻrasa — ruxsat bering. Oʻrnatgach, MARMAR belgisi orqali oching.</p>`:''}
+  ${adm?`<button class="btn o" style="margin-top:8px" data-a="copyApk" data-v="${esc(url)}">${ic('copy')} Havoladan nusxa olish (xodimlarga yuborish uchun)</button>`:''}</div>`}
 function meV(u){return `<h1 class="h1">Mening hisobim</h1><div class="card"><div class="t" style="font-size:1.2rem;font-weight:800">${esc(u.name)}</div><div class="mute">${ROLE[u.role]} · login: ${esc(u.login)}${u.branch&&brName(u.branch)?' · '+esc(brName(u.branch)):''}</div></div>
   ${rolesOf(u).length>1?`<div class="card"><div class="h2">Vazifam</div><p class="mute sm" style="margin:-4px 0 10px">Bitta login bilan bir nechta vazifada ishlaysiz. Tanlangan vazifaga qarab boʻlimlar oʻzgaradi.</p><div class="seg">${rolesOf(u).map(r=>`<button class="${u.role===r?'on':''}" data-a="setRole" data-id="${r}">${esc(ROLE[r]||r)}</button>`).join('')}</div></div>`:''}
   <div class="card"><div class="h2">Parolni oʻzgartirish</div><label class="f"><span>Hozirgi parol</span><input id="op" type="password" autocomplete="current-password"></label><label class="f"><span>Yangi parol</span><input id="np" type="password" autocomplete="new-password"></label><button class="btn" data-a="chPw">${ic('check')} Parolni yangilash</button></div>
   <div class="card"><div class="h2">Harf oʻlchami</div><div class="row"><button class="btn o s" data-a="zoom" data-d="-1">A−</button><b class="grow" style="text-align:center;font-size:1.2rem">${Math.round(S.z*100)}%</b><button class="btn o s" data-a="zoom" data-d="1">A+</button></div></div>
-  ${pushCardV(u)}
+  ${pushCardV(u)}${apkCardV(u)}
   <button class="btn d" data-a="logout">${ic('out')} Chiqish</button>`}
 
 /* ---------- davomat (ishga keldim / ketdim) va statistika — roʻyxatlar faqat admin uchun ---------- */
@@ -1123,6 +1132,7 @@ const A={
   delivOn:async el=>{const s=S.cache.sales[el.dataset.id];if(!s)return;await op('patch_doc',{p_col:'sales',p_id:s.id,p_patch:{delivery:{needed:true,price:0}}},'Yetkazib berish qoʻshildi — narxini kelishib yozing');render()},
   delivOff:async el=>{const s=S.cache.sales[el.dataset.id];if(!s)return;const c=calc({...s,delivery:{needed:false,price:0}});if(c.paid>c.total)return toast('Toʻlangan summa jamidan oshib ketadi');
     if(!await ask('Yetkazib berish olib tashlansinmi? Mijoz ustaxonadan olib ketadi.','Ha, olib tashlash'))return;await op('patch_doc',{p_col:'sales',p_id:s.id,p_patch:{delivery:{needed:false,price:0}}},'Yetkazib berish olib tashlandi');render()},
+  copyApk:el=>copy(el.dataset.v),
   copyEng:el=>{const s=S.cache.sales[el.dataset.id];copy([s.deceased.name,[s.deceased.born,s.deceased.died].filter(Boolean).join(' – '),s.engraving].filter(Boolean).join('\n'))},
   dst:async el=>{const s=S.cache.sales[el.dataset.id];const st=el.dataset.st;if(st==='done'&&!await ask('Portret va yozuv tayyor, chop etildimi?','Ha, tayyor'))return;
     const k='d'+s.id;const dz={status:st};if(st==='work'||!(s.design&&s.design.by))dz.by=S.meId;if(st==='done')dz.doneAt=today();if(S.notes[k]!=null)dz.note=S.notes[k];if(!s.design)Object.assign(dz,{needed:true});

@@ -1,0 +1,51 @@
+// MARMAR ichki dasturi uchun Android qobiq (Trusted Web Activity).
+// Ilova ichida https://toshtarosh.uz/ustaxona/ ochiladi — dastur yangilansa APK'ni qayta o'rnatish shart emas.
+plugins {
+    id 'com.android.application'
+}
+
+def vc = (project.findProperty('vc') ?: '1').toString().toInteger()
+def vn = (project.findProperty('vn') ?: '1.0').toString()
+
+android {
+    namespace 'uz.toshtarosh.ustaxona'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'uz.toshtarosh.ustaxona'
+        minSdk 21
+        targetSdk 34
+        versionCode vc
+        versionName vn
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../release.keystore')
+            storePassword System.getenv('APK_PASS')
+            keyAlias 'marmar'
+            keyPassword System.getenv('APK_PASS')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
