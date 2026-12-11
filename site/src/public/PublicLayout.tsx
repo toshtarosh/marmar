@@ -88,7 +88,8 @@ export default function PublicLayout() {
   }, [theme.dark]);
 
   if (!ready) {
-    return <div className="nat" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /><Landscape season={SEASON} className="h-[70vh]" /></div>;
+    // yuklanish paytida faqat tinch fon (manzara yo'q)
+    return <div className="nat min-h-screen" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /></div>;
   }
 
   if (error === 'NOT_CONFIGURED') {
@@ -202,7 +203,8 @@ export default function PublicLayout() {
 
       <main key={loc.pathname} className="n-page"><Outlet /></main>
 
-      <Landscape season={SEASON} className="mt-10 h-[160px] md:h-[220px]" particles={false} />
+      {/* futer ustida naqsh tasmasi (ranglari theme.css da: kunduzi ko'k + terrakota, tunda granit + oltin) */}
+      <div className="naqsh-tasma mt-10" aria-hidden="true" />
       <footer id="footer" className="bg-[#22303a] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
           <div>
