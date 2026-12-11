@@ -51,7 +51,9 @@ jobs:
           touch .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html assets ilova favicon.png CNAME .nojekyll .seo-files $(grep -E '^[a-z0-9.-]+$' .seo-files | grep -vxE 'site|ustaxona|supabase|api|assets|ilova|index.html|404.html')
+          # site/public/ dagi ildiz fayllari (masalan, Yandex/Google tasdiqlash fayllari) ham chiqadi
+          PUB_FILES=$(find site/public -maxdepth 1 -type f -printf '%f\n')
+          git add -A index.html assets ilova favicon.png CNAME .nojekyll .seo-files $PUB_FILES $(grep -E '^[a-z0-9.-]+$' .seo-files | grep -vxE 'site|ustaxona|supabase|api|assets|ilova|index.html|404.html')
           for f in $OLD_SEO; do [ -e "$f" ] || git rm -r -q --cached --ignore-unmatch "$f"; done
           if git diff --cached --quiet; then echo "O'zgarish yo'q"; exit 0; fi
           git commit -m "sayt: avtomatik yig'ildi (${GITHUB_SHA::7})"
