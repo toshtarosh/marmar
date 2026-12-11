@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Mountain } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { money } from '../lib/format';
-import type { Product } from '../lib/types';
+import { productPath, type Product } from '../lib/types';
 
 export function priceText(p: Product, currency: string, lang: 'uz' | 'ru', onRequest: string): string {
   return p.price ? money(p.price, currency, lang) : onRequest;
@@ -13,7 +13,7 @@ export default function ProductCard({ p }: { p: Product }) {
   const cat = categories.find((c) => c.id === p.category_id);
   const img = p.images[0];
   return (
-    <Link to={`/mahsulot/${p.id}`} className="n-card group relative flex flex-col overflow-hidden transition hover:-translate-y-1">
+    <Link to={productPath(p)} className="n-card group relative flex flex-col overflow-hidden transition hover:-translate-y-1">
       <div className="relative aspect-[4/5] overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 30% 20%, #f4f6f7 0%, #dfe5e9 55%, #c9d2d8 100%)' }}>
         {img
           ? <img src={img} alt={loc(p, 'name')} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />

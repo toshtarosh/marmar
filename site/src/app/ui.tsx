@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Mountain } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { cls, money } from '../lib/format';
-import type { Product } from '../lib/types';
+import { productPath, type Product } from '../lib/types';
 
 /** Ekranga kirganda ohista paydo bo'ladi */
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -56,7 +56,7 @@ export function ProductTile({ p, wide }: { p: Product; wide?: boolean }) {
   const { loc, t, settings, lang, categories } = useSite();
   const cat = categories.find((c) => c.id === p.category_id);
   return (
-    <Link to={`/mahsulot/${p.id}`} className={cls('n-card n-press block overflow-hidden', wide && 'w-[64vw] max-w-[250px] shrink-0 snap-start-al')}>
+    <Link to={productPath(p)} className={cls('n-card n-press block overflow-hidden', wide && 'w-[64vw] max-w-[250px] shrink-0 snap-start-al')}>
       <div className="relative aspect-[4/5] overflow-hidden">
         {p.images[0]
           ? <img src={p.images[0]} alt={loc(p, 'name')} loading="lazy" className="h-full w-full object-cover" />

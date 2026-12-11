@@ -15,6 +15,8 @@ import Landscape from '../app/Landscape';
 import '../app/app.css';
 import '../app/dark.css';
 import '../app/theme.css';
+import { findProduct } from '../lib/types';
+import { setLangLinks } from '../lib/langUrl';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
@@ -39,8 +41,8 @@ export default function PublicLayout() {
   useEffect(() => {
     if (!ready || preview) return;
     setTrackingEnabled(settings.analytics.enabled);
-    const m = loc.pathname.match(/^\/mahsulot\/([0-9a-f-]{36})/i);
-    trackPage(loc.pathname, m?.[1], lang);
+    const m = loc.pathname.match(/^\/mahsulot\/([^/]+)/);
+    trackPage((lang === 'ru' ? '/ru' : '') + loc.pathname, m ? findProduct(products, decodeURIComponent(m[1]))?.id : undefined, lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
 
@@ -53,7 +55,7 @@ export default function PublicLayout() {
     let title = parts.length ? (page ? (ru ? page.title_ru : page.title_uz) : '') : (ru ? settings.seo.title_ru : settings.seo.title_uz);
     let desc = parts.length ? (page ? (ru ? page.desc_ru : page.desc_uz) : '') : (ru ? settings.seo.desc_ru : settings.seo.desc_uz);
     if (parts[0] === 'mahsulot' && parts[1]) {
-      const p = products.find((x) => x.id === parts[1]);
+      const p = findProduct(products, decodeURIComponent(parts[1]));
       if (p) { title = `${loc0(p, 'name')} — MARMAR`; desc = loc0(p, 'desc').slice(0, 160) || desc; }
     } else if ((INFO_SLUGS as readonly string[]).includes(parts[0]) || (parts[0] === 'maqolalar' && parts[1])) {
       const sp = pages.find((x) => x.slug === (parts[1] || parts[0]));
@@ -63,6 +65,7 @@ export default function PublicLayout() {
       if (c) title = `${loc0(c, 'name')} — ${ru ? 'каталог' : 'katalog'} | MARMAR`;
     }
     if (title) document.title = title;
+    setLangLinks(loc.pathname, lang);
     const md = document.querySelector('meta[name="description"]');
     if (md && desc) md.setAttribute('content', desc);
     if (settings.seo.keywords) {

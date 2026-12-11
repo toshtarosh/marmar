@@ -219,9 +219,17 @@ export interface Product {
   material?: string;
   /** Ichki dastur omboridagi mahsulot id si — bo'lsa, nomi/narxi/rasmi ombordan boshqariladi */
   stock_id?: string | null;
+  /** O'qiladigan manzil: /mahsulot/<slug> (bazada nomdan avtomatik yasaladi) */
+  slug?: string;
   created_at: string;
   updated_at: string;
 }
+
+/** Mahsulot sahifasi manzili: o'qiladigan slug, bo'lmasa (eski ma'lumot) — id */
+export const productPath = (p: Pick<Product, 'id' | 'slug'>) => `/mahsulot/${encodeURIComponent(p.slug || p.id)}`;
+/** /mahsulot/:key — slug ham, eski UUID manzil ham topiladi */
+export const findProduct = <T extends Pick<Product, 'id' | 'slug'>>(list: T[], key?: string): T | undefined =>
+  key ? list.find((x) => x.slug === key) || list.find((x) => x.id === key) : undefined;
 
 /** Katalog filtri uchun yodgorlik turlari */
 export const PRODUCT_TYPES: { id: string; uz: string; ru: string }[] = [

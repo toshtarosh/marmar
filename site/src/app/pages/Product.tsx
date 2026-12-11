@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, Hammer, MessageCircle, PenTool, Phone, Send, Wallet } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { cls, money, phoneHref, telegramHref } from '../../lib/format';
 import { Placeholder, ProductTile, SectionHead } from '../ui';
+import { findProduct, productPath } from '../../lib/types';
 
 export default function Product() {
   const { id } = useParams();
   const nav = useNavigate();
   const { products, categories, loc, t, settings, lang } = useSite();
-  const p = products.find((x) => x.id === id);
+  const p = findProduct(products, id);
   const [idx, setIdx] = useState(0);
 
   if (!p) {
@@ -20,6 +21,7 @@ export default function Product() {
       </div>
     );
   }
+  if (p.slug && id !== p.slug) return <Navigate to={productPath(p)} replace />;
   const cat = categories.find((c) => c.id === p.category_id);
   const related = products.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 8);
   const imgs = p.images.length ? p.images : [''];

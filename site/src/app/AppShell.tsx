@@ -11,6 +11,7 @@ import Landscape from './Landscape';
 import './app.css';
 import './dark.css';
 import './theme.css';
+import { findProduct } from '../lib/types';
 
 const isStandalone = () =>
   window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
@@ -59,7 +60,7 @@ function InstallSheet() {
 
 /* ---------------- Asosiy qobiq ---------------- */
 export default function AppShell() {
-  const { ready, error, settings, t, lang, setLang, preview } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, products } = useSite();
   const loc = useLocation();
   const [consent, setC] = useState<Consent>(getConsent());
   const [online, setOnline] = useState(navigator.onLine);
@@ -82,8 +83,8 @@ export default function AppShell() {
   useEffect(() => {
     if (!ready || preview) return;
     setTrackingEnabled(settings.analytics.enabled);
-    const m = loc.pathname.match(/^\/mahsulot\/([0-9a-f-]{36})/i);
-    trackPage('/ilova' + (loc.pathname === '/' ? '' : loc.pathname), m?.[1], lang);
+    const m = loc.pathname.match(/^\/mahsulot\/([^/]+)/);
+    trackPage('/ilova' + (loc.pathname === '/' ? '' : loc.pathname), m ? findProduct(products, decodeURIComponent(m[1]))?.id : undefined, lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
 

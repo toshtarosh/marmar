@@ -5,6 +5,7 @@ import {
   DEFAULT_CALC, DEFAULT_SETTINGS, DEFAULT_SILL, type CalcSettings, type SillSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
   type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
 } from './types';
+import { isRuPath, langUrl } from './langUrl';
 
 interface SiteCtx {
   ready: boolean;
@@ -110,6 +111,8 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   const [tick, setTick] = useState(0);
   const lastLoad = useRef(0);
   const [lang, setLangState] = useState<Lang>(() => {
+    // ommaviy saytda til manzildan olinadi (/ru/... — ruscha)
+    if (scope === 'site' && !location.pathname.startsWith('/admin')) return isRuPath() ? 'ru' : 'uz';
     try {
       const q = new URLSearchParams(location.search).get('lang');
       if (q === 'ru' || q === 'uz') return q;
@@ -119,9 +122,11 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   });
 
   const setLang = useCallback((l: Lang) => {
-    setLangState(l);
     try { localStorage.setItem('marmar_lang', l); } catch { /* */ }
-  }, []);
+    // ommaviy sayt: boshqa tildagi manzilga o'tamiz (/katalog <-> /ru/katalog)
+    if (scope === 'site' && !location.pathname.startsWith('/admin') && (l === 'ru') !== isRuPath()) { location.assign(langUrl(l)); return; }
+    setLangState(l);
+  }, [scope]);
 
   const apply = useCallback((d: CacheData, pv: boolean) => {
     const merged = mergeSettings(d.settings as Partial<SiteSettings> | null);

@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Mountain, Phone } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { cls, phoneHref } from '../lib/format';
 import OrderForm from './OrderForm';
 import ProductCard, { priceText } from './ProductCard';
+import { findProduct, productPath } from '../lib/types';
 
 export default function ProductPage() {
   const { id } = useParams();
   const { products, categories, loc, t, settings, lang } = useSite();
-  const p = products.find((x) => x.id === id);
+  const p = findProduct(products, id);
   const [img, setImg] = useState(0);
 
   if (!p) {
@@ -20,6 +21,8 @@ export default function ProductPage() {
       </div>
     );
   }
+  // eski manzil (/mahsulot/<uuid>) — yangi o'qiladigan manzilga
+  if (p.slug && id !== p.slug) return <Navigate to={productPath(p)} replace />;
   const cat = categories.find((c) => c.id === p.category_id);
   const related = products.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 4);
   const desc = loc(p, 'desc');
