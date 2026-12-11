@@ -4,5 +4,6 @@ Disallow: /admin
 Disallow: /ustaxona/
 Disallow: /ilova/
 Disallow: /kabinet
+Disallow: /ru/kabinet
 
 Sitemap: https://toshtarosh.uz/sitemap.xml
