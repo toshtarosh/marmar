@@ -21,6 +21,8 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'catalog.all': { grp: 'Katalog', uz: 'Hammasi', ru: 'Все' },
   'catalog.empty': { grp: 'Katalog', uz: "Hozircha bu bo'limda mahsulot yo'q", ru: 'В этом разделе пока нет изделий' },
   'catalog.featured': { grp: 'Katalog', uz: 'Tavsiya etamiz', ru: 'Рекомендуем' },
+  'product.size': { grp: 'Katalog', uz: 'Oʻlchami', ru: 'Размер' },
+  'product.material': { grp: 'Katalog', uz: 'Material', ru: 'Материал' },
   'product.not_found': { grp: 'Katalog', uz: 'Mahsulot topilmadi', ru: 'Изделие не найдено' },
   'gallery.empty': { grp: 'Katalog', uz: "Rasmlar tez orada qo'shiladi", ru: 'Фотографии скоро появятся' },
 

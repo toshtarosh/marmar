@@ -409,6 +409,12 @@ div.f.dp{display:block;margin:0 0 12px}div.f.dp>span{display:block;font-size:.8r
 .tlc{margin-top:3px;white-space:pre-wrap;word-break:break-word;line-height:1.4}.tlc s{color:var(--mute);text-decoration-color:rgba(194,65,47,.6)}.tlf{color:var(--mute);font-weight:700}
 .approk{margin-top:10px;font-size:.82rem;font-weight:700;color:var(--green);display:flex;align-items:center;gap:6px}.approk svg{width:16px;height:16px}
 .txf{max-height:82vh;overflow:auto}.txf .dp{padding:0 14px}.txf .dp>span{color:var(--mute)!important}.txf textarea{margin-top:4px;width:100%;min-height:110px}.txf .txn{font-size:.74rem;color:var(--mute);padding:0 16px 8px;margin:0}
+.chip.amber{background:rgba(196,138,26,.15);color:#8a5a00}html[data-theme=dark] .chip.amber{color:#e2bf72}.chip .ic{width:.95em;height:.95em;vertical-align:-1px}
+.sitecard .tgl{margin:0;cursor:pointer}.sitecard .tgl b{display:block}.sitecard .tgl small{display:block;color:var(--mute);font-size:.78rem;margin-top:2px;line-height:1.35}
+.pimgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pimg{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--card2);border:1px solid var(--brd)}.pimg img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.pimg button{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;line-height:1;display:grid;place-items:center}.pimg span{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:99px}.pimg.main{border:2px solid var(--acc)}
+.pimgAdd{aspect-ratio:4/5;border-radius:12px;border:1.5px dashed var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--acc-d);font-size:.78rem;font-weight:700;cursor:pointer;text-align:center;padding:4px}.pimgAdd .ic{width:22px;height:22px}.pimgAdd.busy{opacity:.6;cursor:wait}
+.sitest{margin-top:12px;font-size:.84rem;font-weight:600}.sitest .ok{color:var(--green)}.sitest .bad{color:var(--red)}
 /* ===== kassa ===== */
 .kxh{display:flex;align-items:center;gap:10px;padding:11px 0}.kxh+.kxh{border-top:1px solid var(--line)}.kxh .grow{min-width:0}.kxh .grow b{display:block;font-size:.92rem}
 .kxh small,.kxw small{display:block;font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kxh .btn{margin:0}
@@ -607,7 +613,7 @@ const keepCfgInUrl=()=>{try{if(CFG&&!/^#c=/.test(location.hash))history.replaceS
 window.addEventListener('hashchange',()=>{if(readHashCfg())location.reload()});
 const cfgLink=()=>CFG?location.origin+location.pathname+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key})))).replace(/\+/g,'-').replace(/\//g,'_'):'';
 let SES=lsGet('marmar_ses',null);
-const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing',BRANCH:'Filialni tanlang',LOCKED:'Yozuv qulflangan: mijoz tasdiqlagan. Faqat admin qulfni ochib oʻzgartira oladi',NOT_APPROVED:'Savdo hali tasdiqlanmagan',BAD_DATE:'Sana notoʻgʻri',CANCELLED:'Savdo bekor qilingan',LOC_NEED:'Joylashuv aniqlanmadi — qayta urining',LOC_ACC:'Joylashuv aniq emas. Bir oz kutib yoki eshik oldiga chiqib qayta bosing',GEO_DENIED:'Joylashuvga ruxsat berilmagan. Telefon sozlamalarida brauzer yoki MARMAR ilovasiga “Joylashuv” ruxsatini yoqing va qayta bosing',GEO_TIMEOUT:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_FAIL:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_NONE:'Bu telefon joylashuvni aniqlay olmaydi',NOSUB:'Bu telefonda bildirishnoma hali yoqilmagan',WAIT:'Biroz kuting va qayta bosing',SW:'Brauzer ruxsat bermadi'};
+const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing',BRANCH:'Filialni tanlang',LOCKED:'Yozuv qulflangan: mijoz tasdiqlagan. Faqat admin qulfni ochib oʻzgartira oladi',NOT_APPROVED:'Savdo hali tasdiqlanmagan',BAD_DATE:'Sana notoʻgʻri',NOT_IMAGE:'Bu rasm emas — JPG, PNG yoki WEBP tanlang',UPLOAD:'Rasm yuklanmadi — qayta urinib koʻring',CANCELLED:'Savdo bekor qilingan',LOC_NEED:'Joylashuv aniqlanmadi — qayta urining',LOC_ACC:'Joylashuv aniq emas. Bir oz kutib yoki eshik oldiga chiqib qayta bosing',GEO_DENIED:'Joylashuvga ruxsat berilmagan. Telefon sozlamalarida brauzer yoki MARMAR ilovasiga “Joylashuv” ruxsatini yoqing va qayta bosing',GEO_TIMEOUT:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_FAIL:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_NONE:'Bu telefon joylashuvni aniqlay olmaydi',NOSUB:'Bu telefonda bildirishnoma hali yoqilmagan',WAIT:'Biroz kuting va qayta bosing',SW:'Brauzer ruxsat bermadi'};
 function errText(m){m=String(m||'');const i=m.indexOf(':');const k=i>0?m.slice(0,i):m,arg=i>0?m.slice(i+1):'';if(k==='STOCK')return `${arg}: omborda yetarli emas`;if(k==='NOPROD')return `${arg} omborda topilmadi`;if(/function .* does not exist|Could not find the function/i.test(m))return 'Server sozlanmagan — SQL faylini Supabase’da ishga tushiring';return ERR[k]||('Xatolik: '+m)}
 async function rpc(fn,args={}){
   if(!CFG)throw new Error('NOCFG');const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
@@ -658,6 +664,11 @@ const users=()=>Object.values(S.cache.users).sort((a,b)=>(a.name||'').localeComp
 const uname=id=>(S.cache.users[id]||{}).name||'—';
 const prods=()=>Object.values(S.cache.products).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 const isSvc=p=>p&&p.category==='Xizmat';
+/* --- ombor -> sayt katalogi: belgi + rasm + o'lcham + narx bo'lsa toshtarosh.uz da chiqadi (server o'zi sinxronlaydi) --- */
+const pImgs=p=>(Array.isArray(p&&p.images)?p.images:[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u));
+const siteMiss=p=>[!pImgs(p).length&&'rasm',!String(p&&p.size||'').trim()&&'oʻlcham',!(+(p&&p.price)>0)&&'narx'].filter(Boolean);
+const siteChip=p=>!p||!p.site?'':siteMiss(p).length?`<span class="chip amber" title="Yetishmaydi: ${esc(siteMiss(p).join(', '))}">${ic('globe')} Sayt: toʻliq emas</span>`:`<span class="chip done">${ic('globe')} Saytda</span>`;
+const siteStV=()=>{const f=S.form||{};const m=siteMiss(f);return !f.site?'<span class="mute">Belgilanmagan — saytda chiqmaydi.</span>':m.length?`<span class="bad">Saytda chiqmaydi: ${esc(m.join(', '))} yoʻq.</span>`:'<span class="ok">✓ Saqlangach toshtarosh.uz katalogida chiqadi.</span>'};
 const sales=()=>Object.values(S.cache.sales).sort((a,b)=>(b.created||0)-(a.created||0));
 const settings=()=>({company:'MARMAR',city:'',phone:'',address:'',director:'',terms:DEF_TERMS,sillTerms:DEF_SILL_TERMS,...(S.cache.meta.settings||{})});
 const termsOf=(st,s)=>s&&s.kind==='sill'?(st.sillTerms||DEF_SILL_TERMS):st.terms;
@@ -834,7 +845,7 @@ function salesV(u){const mine=sales().filter(s=>s.status!=='cancelled'&&(seesAll
 /* --- ombor --- */
 function stockList(){const u=me();const q=S.q.stock.trim().toLowerCase();const ps=prods().filter(p=>!q||[p.name,p.category,p.material,p.size].join(' ').toLowerCase().includes(q));
   return ps.map(p=>{const low=!isSvc(p)&&(+p.stock||0)<=(+p.minStock||0);
-    return `<div class="item"><${canStock(u)?`button data-a="editProd" data-id="${esc(p.id)}" style="all:unset;flex:1;cursor:pointer"`:'div class="grow"'}><div class="t">${esc(p.name)}</div><div class="mute sm">${esc([p.category,p.material,p.size].filter(Boolean).join(' · '))}</div><div class="money gold">${fmt(p.price)}</div></${canStock(u)?'button':'div'}>
+    return `<div class="item"><${canStock(u)?`button data-a="editProd" data-id="${esc(p.id)}" style="all:unset;flex:1;cursor:pointer"`:'div class="grow"'}><div class="t">${esc(p.name)}</div><div class="mute sm">${esc([p.category,p.material,p.size].filter(Boolean).join(' · '))}</div><div class="money gold">${fmt(p.price)}</div>${p.site?`<div style="margin-top:4px">${siteChip(p)}</div>`:''}</${canStock(u)?'button':'div'}>
     ${isSvc(p)?'<span class="chip gray">Xizmat</span>':canStock(u)?`<div class="right"><div class="stepper"><button data-a="stk" data-id="${esc(p.id)}" data-d="-1" aria-label="Kamaytirish">${ic('minus')}</button><output class="${low?'low':''}">${+p.stock||0}</output><button data-a="stk" data-id="${esc(p.id)}" data-d="1" aria-label="Koʻpaytirish">${ic('plus')}</button></div>${low?'<span class="chip red">Kam qoldi</span>':''}</div>`:`<div class="right"><span class="money ${low?'low':''}" style="font-size:1.25rem">${+p.stock||0} ta</span>${low?'<span class="chip red">Kam qoldi</span>':''}</div>`}</div>`}).join('')||'<div class="empty">Mahsulot yoʻq'+(u.role==='admin'?' — “Yangi mahsulot” tugmasini bosing':'')+'</div>'}
 function stockV(u){const ps=prods().filter(p=>!isSvc(p));
   return `<h1 class="h1">Ombor</h1><p class="sub">Umumiy ombor — ikkala filial uchun bitta</p><div class="stats">${stat('Mahsulot turi',ps.length)}${stat('Jami dona',ps.reduce((a,p)=>a+(+p.stock||0),0))}</div>
@@ -843,10 +854,14 @@ function stockV(u){const ps=prods().filter(p=>!isSvc(p));
 function productFormV(){const f=S.form;return `<h1 class="h1">${f.id?'Mahsulotni tahrirlash':'Yangi mahsulot'}</h1><div class="card">
   ${F('Nomi *','form.name',f.name,'placeholder="Masalan: Qora granit yodgorlik"')}
   <label class="f"><span>Turi</span><select data-bind="form.category">${CATS.map(c=>`<option ${f.category===c?'selected':''}>${c}</option>`).join('')}</select></label>
-  <div class="g2">${F('Material','form.material',f.material,'placeholder="Granit, marmar…"')}${F('Oʻlcham','form.size',f.size,'placeholder="100×50×8 sm"')}</div>
-  <div class="g2">${M('Sotuv narxi *','form.price',f.price)}${M('Tannarx','form.cost',f.cost)}</div>
+  <div class="g2">${F('Material','form.material',f.material,'placeholder="Granit, marmar…"')}${F('Oʻlcham','form.size',f.size,'placeholder="100×50×8 sm" data-part="sitest"')}</div>
+  <div class="g2">${M('Sotuv narxi *','form.price',f.price,'sitest')}${M('Tannarx','form.cost',f.cost)}</div>
   <div class="g2">${M('Ombordagi soni','form.stock',f.stock)}${M('Ogohlantirish chegarasi','form.minStock',f.minStock)}</div>
   <p class="mute sm">“Xizmat” turidagi mahsulot (portret oʻyish, yozuv va h.k.) ombordan ayirilmaydi.</p></div>
+  <div class="card sitecard"><label class="chk tgl"><input type="checkbox" data-bind="form.site" data-re ${f.site?'checked':''}><span><b>Saytda koʻrsatish</b><small>toshtarosh.uz katalogida chiqadi — rasm, oʻlcham va narx kiritilgan boʻlsa</small></span></label>
+  <div class="pimgs">${pImgs(f).map((u,i)=>`<div class="pimg${i?'':' main'}"><img src="${esc(u)}" alt="" data-a="pimgMain" data-i="${i}">${i?'':'<span>Asosiy</span>'}<button type="button" data-a="pimgDel" data-i="${i}" aria-label="Rasmni olib tashlash">×</button></div>`).join('')}${pImgs(f).length<6?`<label class="pimgAdd${S.pimgBusy?' busy':''}">${S.pimgBusy?'<span>Yuklanmoqda…</span>':`${ic('plus')}<span>Rasm qoʻshish</span>`}<input type="file" accept="image/*" id="pimgIn" hidden ${S.pimgBusy?'disabled':''}></label>`:''}</div>
+  ${pImgs(f).length>1?'<p class="mute sm" style="margin:6px 0 0">Asosiy qilish uchun rasmni bosing.</p>':''}
+  <div class="sitest" id="p-sitest">${siteStV()}</div></div>
   <button class="btn" data-a="saveProd">${ic('check')} Saqlash</button>${f.id?`<button class="btn d" data-a="delProd">${ic('trash')} Oʻchirish</button>`:''}`}
 
 /* --- saytdan buyurtmalar (toshtarosh.uz) --- */
@@ -1548,12 +1563,21 @@ function recStop(){pressing=false;if(REC&&REC.state==='recording')REC.stop()}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#micBtn')){e.preventDefault();pressing=true;recStart()}});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(pressing||REC)recStop()}));
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#micBtn'))e.preventDefault()});
+async function fnCall(name,body){if(!CFG)throw new Error('NOCFG');const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
+  let r;try{r=await fetch(CFG.url.replace(/\/+$/,'')+'/functions/v1/'+name,{method:'POST',headers:h,body:JSON.stringify(body)})}catch(e){throw new Error('NET')}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){const m=String((j&&(j.message||j.msg))||r.status);if(m==='AUTH'&&SES)dropSession(true);throw new Error(m)}return j}
+async function pimgUpload(file){const f=S.form;if(!f||!SES)return;if(pImgs(f).length>=6)return toast('Koʻpi bilan 6 ta rasm');
+  S.pimgBusy=true;render();
+  try{const blob=await shrinkImg(file);if(blob.size>5*1048576)throw new Error('TOO_BIG');const r=await fnCall('stock-image',{token:SES.token,data:await b64(blob)});if(!r||!r.url)throw new Error('UPLOAD');
+    f.images=[...pImgs(f),r.url];toast('Rasm yuklandi — “Saqlash”ni bosing')}
+  catch(e){toast(errText(e.message))}finally{S.pimgBusy=false;render()}}
 async function shrinkImg(file){if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type))return file;try{const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
   const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
   return await new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.82))}catch(e){return file}}
 document.addEventListener('change',async e=>{const el=e.target;
   if(el.id==='pushChat'){S.push.chat=el.checked;lsSet('marmar_push_chat',el.checked);pushSync();toast(el.checked?'Chat xabarlari ham keladi':'Chat xabarlari kelmaydi');return}
   if(el.id==='pttT'){CH.ptt=el.checked;lsSet('marmar_ptt',CH.ptt);if(CH.ptt){const a=audioEl();a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';a.play().catch(()=>{});toast('Ratsiya yoqildi: ovozli xabarlar oʻzi eshittiriladi')}else{CH.queue=[];toast('Ratsiya oʻchirildi')}return}
+  if(el.id==='pimgIn'&&el.files&&el.files[0]){const fl=el.files[0];el.value='';pimgUpload(fl);return}
   if(el.id==='chatFile'&&el.files&&el.files[0]){const f=el.files[0];el.value='';const isImg=/^image\//.test(f.type);const blob=isImg?await shrinkImg(f):f;
     if(blob.size>5*1048576){toast('Fayl 5 MB dan katta');return}toast('Yuborilmoqda…');
     try{await rpc('chat_send',{p_token:SES.token,p_kind:isImg?'image':'file',p_body:'',p_file_name:f.name,p_mime:isImg?(blob.type||'image/jpeg'):(f.type||'application/octet-stream'),p_data:await b64(blob)});toast('Yuborildi');chatPull()}catch(x){toast(errText(x.message))}}});
@@ -1864,7 +1888,7 @@ async function goLink(g){const u=me();if(!g||!u)return;
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.go)goLink(d.go)});
 
 /* ---------- harakatlar ---------- */
-const PARTS={pick:pickList,totals:totalsV,slist:salesList,plist:stockList,sillp:sillPriceV,sillsum:sillSumV};
+const PARTS={pick:pickList,totals:totalsV,slist:salesList,plist:stockList,sillp:sillPriceV,sillsum:sillSumV,sitest:siteStV};
 const go=(v)=>{S.view=v;render();window.scrollTo(0,0)};
 const A={
   tab:el=>{S.tab=el.dataset.id;S.view=null;render();window.scrollTo(0,0)},
@@ -1999,8 +2023,12 @@ const A={
   newProd:()=>{S.form={name:'',category:CATS[0],material:'',size:'',price:0,cost:0,stock:0,minStock:1};go({t:'product',back:null})},
   editProd:el=>{S.form=clone(S.cache.products[el.dataset.id]);go({t:'product',back:null})},
   saveProd:async()=>{const f=S.form;if(!f.name||!f.name.trim())return toast('Nomini kiriting');if(!(+f.price>0))return toast('Narxini kiriting');
-    const p={name:f.name.trim(),category:f.category||CATS[0],material:f.material||'',size:f.size||'',price:+f.price||0,cost:+f.cost||0,stock:Math.max(0,Math.round(+f.stock||0)),minStock:Math.max(0,+f.minStock||0)};
-    if(await op('put_doc',{p_col:'products',p_id:f.id||uid(),p_data:p},'Saqlandi')){S.view=null;render()}},
+    if(S.pimgBusy)return toast('Rasm yuklanmoqda — biroz kuting');
+    const p={name:f.name.trim(),category:f.category||CATS[0],material:f.material||'',size:f.size||'',price:+f.price||0,cost:+f.cost||0,stock:Math.max(0,Math.round(+f.stock||0)),minStock:Math.max(0,+f.minStock||0),site:!!f.site,images:pImgs(f).slice(0,8)};
+    const miss=p.site?siteMiss(p):[];
+    if(await op('put_doc',{p_col:'products',p_id:f.id||uid(),p_data:p},!p.site?'Saqlandi':miss.length?`Saqlandi. Saytda chiqmaydi: ${miss.join(', ')} yoʻq`:'Saqlandi. Saytda koʻrinadi')){S.view=null;render()}},
+  pimgDel:el=>{const f=S.form;if(!f)return;const a=pImgs(f);a.splice(+el.dataset.i,1);f.images=a;render()},
+  pimgMain:el=>{const f=S.form;if(!f)return;const a=pImgs(f),i=+el.dataset.i;if(!i)return;const [x]=a.splice(i,1);a.unshift(x);f.images=a;render()},
   delProd:async()=>{if(await ask('Mahsulot oʻchirilsinmi?','Oʻchirish',true)&&await op('del_doc',{p_col:'products',p_id:S.form.id},'Oʻchirildi')){S.view=null;render()}},
   newUser:()=>{S.form={name:'',phone:'',role:'seller',login:'',pw:'',active:true,branch:'',rx:{}};go({t:'user'})},
   editUser:el=>{const x=clone(S.cache.users[el.dataset.id]);S.form={...x,pw:'',branch:x.branch||'',rx:Object.fromEntries((Array.isArray(x.roles)?x.roles:[]).map(r=>[r,true]))};go({t:'user'})},

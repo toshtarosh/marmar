@@ -46,6 +46,12 @@ export default function ProductPage() {
           {cat && <div className="n-muted text-sm font-semibold">{loc(cat, 'name')}</div>}
           <h1 className="section-title mt-2">{loc(p, 'name')}</h1>
           <div className="n-acc mt-4 text-2xl font-extrabold">{priceText(p, settings.currency, lang, t('price.on_request'))}</div>
+          {(p.size || p.material) && (
+            <dl className="mt-5 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">
+              {p.size && <><dt className="n-muted">{t('product.size')}</dt><dd className="font-semibold">{p.size}</dd></>}
+              {p.material && <><dt className="n-muted">{t('product.material')}</dt><dd className="font-semibold">{p.material}</dd></>}
+            </dl>
+          )}
           {desc && <div className="n-muted mt-6 whitespace-pre-line leading-relaxed">{desc}</div>}
           {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="btn-ghost mt-6"><Phone size={16} />{settings.phones[0]}</a>}
           <div className="mt-8"><OrderForm productId={p.id} /></div>

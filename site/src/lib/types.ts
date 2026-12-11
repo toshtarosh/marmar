@@ -214,6 +214,11 @@ export interface Product {
   sort: number;
   /** turlari: PRODUCT_TYPES dagi id lar (vertikal, gorizontal, ...) */
   types?: string[];
+  /** Ombordan (ichki dastur) keladi: o'lcham va material */
+  size?: string;
+  material?: string;
+  /** Ichki dastur omboridagi mahsulot id si — bo'lsa, nomi/narxi/rasmi ombordan boshqariladi */
+  stock_id?: string | null;
   created_at: string;
   updated_at: string;
 }

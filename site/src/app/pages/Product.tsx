@@ -49,6 +49,12 @@ export default function Product() {
         <h1 className="n-title mt-3">{name}</h1>
         <div className="n-acc mt-2 text-[24px] font-extrabold">{p.price ? money(p.price, settings.currency, lang) : t('price.on_request')}</div>
         {p.price ? <div className="n-muted mt-0.5 text-[13px]">{t('app.price_note')}</div> : null}
+        {(p.size || p.material) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {p.size && <span className="n-chip !min-h-[30px] !px-3 !text-[12.5px]">{t('product.size')}: {p.size}</span>}
+            {p.material && <span className="n-chip !min-h-[30px] !px-3 !text-[12.5px]">{t('product.material')}: {p.material}</span>}
+          </div>
+        )}
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-2 px-4">

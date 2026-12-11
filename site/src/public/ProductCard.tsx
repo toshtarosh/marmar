@@ -23,6 +23,7 @@ export default function ProductCard({ p }: { p: Product }) {
       <div className="flex flex-1 flex-col p-4">
         {cat && <div className="n-muted text-[12px] font-semibold">{loc(cat, 'name')}</div>}
         <h3 className="mt-0.5 text-[16px] font-bold leading-snug">{loc(p, 'name')}</h3>
+        {p.size && <div className="n-muted mt-1 text-[12.5px] font-semibold">{t('product.size')}: {p.size}</div>}
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="n-acc text-[15px] font-extrabold">{priceText(p, settings.currency, lang, t('price.on_request'))}</span>
           <span className="n-soft grid h-8 w-8 place-items-center rounded-full text-[color:var(--acc-d)] transition"><ArrowUpRight size={16} /></span>

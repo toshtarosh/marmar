@@ -66,6 +66,7 @@ export function ProductTile({ p, wide }: { p: Product; wide?: boolean }) {
       <div className="p-3">
         {cat && <div className="n-muted truncate text-[12px] font-semibold">{loc(cat, 'name')}</div>}
         <div className="mt-0.5 line-clamp-2 text-[15px] font-bold leading-snug">{loc(p, 'name')}</div>
+        {p.size && <div className="n-muted mt-0.5 truncate text-[12px] font-semibold">{t('product.size')}: {p.size}</div>}
         <div className="n-acc mt-1.5 text-[15px] font-extrabold">{p.price ? money(p.price, settings.currency, lang) : t('price.on_request')}</div>
       </div>
     </Link>
