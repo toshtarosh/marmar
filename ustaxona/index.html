@@ -415,6 +415,10 @@ div.f.dp{display:block;margin:0 0 12px}div.f.dp>span{display:block;font-size:.8r
 .pimg button{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;line-height:1;display:grid;place-items:center}.pimg span{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:99px}.pimg.main{border:2px solid var(--acc)}
 .pimgAdd{aspect-ratio:4/5;border-radius:12px;border:1.5px dashed var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--acc-d);font-size:.78rem;font-weight:700;cursor:pointer;text-align:center;padding:4px}.pimgAdd .ic{width:22px;height:22px}.pimgAdd.busy{opacity:.6;cursor:wait}
 .sitest{margin-top:12px;font-size:.84rem;font-weight:600}.sitest .ok{color:var(--green)}.sitest .bad{color:var(--red)}
+.btn.geow{opacity:1!important;font-variant-numeric:tabular-nums;animation:geop 1.4s ease-in-out infinite}@keyframes geop{50%{filter:brightness(1.12)}}
+.geoerr{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(194,65,47,.08);border:1px solid rgba(194,65,47,.35);font-size:.86rem;line-height:1.45}.geoerr>b{color:var(--red);display:block;margin-bottom:4px}
+.geoerr p{margin:6px 0}.geoerr ul{margin:4px 0 6px;padding-left:18px}.geoerr li{margin:4px 0}.attbar+.geoerr{margin:-6px 0 14px}
+.attman{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:2px 0;font-size:.78rem}.attman svg{width:14px;height:14px}
 /* ===== kassa ===== */
 .kxh{display:flex;align-items:center;gap:10px;padding:11px 0}.kxh+.kxh{border-top:1px solid var(--line)}.kxh .grow{min-width:0}.kxh .grow b{display:block;font-size:.92rem}
 .kxh small,.kxw small{display:block;font-size:.76rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kxh .btn{margin:0}
@@ -613,7 +617,7 @@ const keepCfgInUrl=()=>{try{if(CFG&&!/^#c=/.test(location.hash))history.replaceS
 window.addEventListener('hashchange',()=>{if(readHashCfg())location.reload()});
 const cfgLink=()=>CFG?location.origin+location.pathname+'#c='+btoa(unescape(encodeURIComponent(JSON.stringify({u:CFG.url,k:CFG.key})))).replace(/\+/g,'-').replace(/\//g,'_'):'';
 let SES=lsGet('marmar_ses',null);
-const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing',BRANCH:'Filialni tanlang',LOCKED:'Yozuv qulflangan: mijoz tasdiqlagan. Faqat admin qulfni ochib oʻzgartira oladi',NOT_APPROVED:'Savdo hali tasdiqlanmagan',BAD_DATE:'Sana notoʻgʻri',NOT_IMAGE:'Bu rasm emas — JPG, PNG yoki WEBP tanlang',UPLOAD:'Rasm yuklanmadi — qayta urinib koʻring',CANCELLED:'Savdo bekor qilingan',LOC_NEED:'Joylashuv aniqlanmadi — qayta urining',LOC_ACC:'Joylashuv aniq emas. Bir oz kutib yoki eshik oldiga chiqib qayta bosing',GEO_DENIED:'Joylashuvga ruxsat berilmagan. Telefon sozlamalarida brauzer yoki MARMAR ilovasiga “Joylashuv” ruxsatini yoqing va qayta bosing',GEO_TIMEOUT:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_FAIL:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_NONE:'Bu telefon joylashuvni aniqlay olmaydi',NOSUB:'Bu telefonda bildirishnoma hali yoqilmagan',WAIT:'Biroz kuting va qayta bosing',SW:'Brauzer ruxsat bermadi'};
+const ERR={EMPTY:'Boʻsh xabar yuborilmaydi',TOO_BIG:'Fayl juda katta (5 MB gacha)',GONE:'Fayl oʻchirilgan (24 soat oʻtgan)',BAD:'Login yoki parol notoʻgʻri',INACTIVE:'Bu hisob oʻchirilgan — admin bilan bogʻlaning',AUTH:'Sessiya tugadi — qaytadan kiring',ROLE:'Bu amal uchun huquqingiz yoʻq',EXISTS:'Admin allaqachon mavjud — kiring',SHORT:'Parol kamida 4 belgi',LOGIN_TAKEN:'Bu login band',LAST_ADMIN:'Kamida bitta faol admin qolishi kerak',OLD_PW:'Hozirgi parol notoʻgʻri',BAD_LOGIN:'Login: kamida 3 ta lotin harf yoki raqam',NET:'Internet yoʻq yoki server javob bermadi',NOSALE:'Savdo topilmadi yoki bekor qilingan',AMOUNT:'Summani kiriting',COL:'Notoʻgʻri soʻrov',NOUSER:'Xodim topilmadi',ATT_IN:'Bugun “Ishga keldim” allaqachon belgilangan',ATT_OUT:'Avval “Ishga keldim” tugmasini bosing',BRANCH:'Filialni tanlang',LOCKED:'Yozuv qulflangan: mijoz tasdiqlagan. Faqat admin qulfni ochib oʻzgartira oladi',NOT_APPROVED:'Savdo hali tasdiqlanmagan',BAD_DATE:'Sana notoʻgʻri',REASON:'Sababini yozing',NOUSER:'Xodim topilmadi',NOT_ATT:'Bu xodim uchun davomat yuritilmaydi',BAD_TIME:'Vaqt notoʻgʻri: bugungi, hozirgacha va oxirgi ketgan vaqtidan keyin boʻlsin',GEO_CANCEL:'Bekor qilindi',NOT_IMAGE:'Bu rasm emas — JPG, PNG yoki WEBP tanlang',UPLOAD:'Rasm yuklanmadi — qayta urinib koʻring',CANCELLED:'Savdo bekor qilingan',LOC_NEED:'Joylashuv aniqlanmadi — qayta urining',LOC_ACC:'Joylashuv aniq emas. Bir oz kutib yoki eshik oldiga chiqib qayta bosing',GEO_DENIED:'Joylashuvga ruxsat berilmagan. Telefon sozlamalarida brauzer yoki MARMAR ilovasiga “Joylashuv” ruxsatini yoqing va qayta bosing',GEO_TIMEOUT:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_FAIL:'Joylashuvni aniqlab boʻlmadi. GPS (Joylashuv) yoqilganini tekshirib, qayta urining',GEO_NONE:'Bu telefon joylashuvni aniqlay olmaydi',NOSUB:'Bu telefonda bildirishnoma hali yoqilmagan',WAIT:'Biroz kuting va qayta bosing',SW:'Brauzer ruxsat bermadi'};
 function errText(m){m=String(m||'');const i=m.indexOf(':');const k=i>0?m.slice(0,i):m,arg=i>0?m.slice(i+1):'';if(k==='STOCK')return `${arg}: omborda yetarli emas`;if(k==='NOPROD')return `${arg} omborda topilmadi`;if(/function .* does not exist|Could not find the function/i.test(m))return 'Server sozlanmagan — SQL faylini Supabase’da ishga tushiring';return ERR[k]||('Xatolik: '+m)}
 async function rpc(fn,args={}){
   if(!CFG)throw new Error('NOCFG');const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
@@ -1644,12 +1648,36 @@ function attDay(rows,live){const seg=[];let cur=null;
 /* xodim: bugungi holatni olish */
 let attP=null;
 /* joylashuv: "Ishga keldim" faqat filialda; ilova ochiq paytda filialdan chiqilsa — avtomatik "Ketdim" (server hal qiladi) */
-function geoNow(timeout){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('GEO_NONE'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||9999}),e=>rej(new Error(e&&e.code===1?'GEO_DENIED':e&&e.code===3?'GEO_TIMEOUT':'GEO_FAIL')),{enableHighAccuracy:true,timeout:timeout||15000,maximumAge:20000})})}
+/* Joylashuv: watchPosition (maximumAge 0). `max` ms davomida eng aniq o'lchov saqlanadi,
+   aniqlik `good` m yoki yaxshiroq bo'lishi bilan to'xtaydi. onProgress(best) — har yangi o'lchovda.
+   Qaytgan promise'da .cancel() bor (kuzatishni to'xtatadi). */
+function geoNow(o){if(typeof o==='number')o={max:o};o=o||{};const MAX=o.max||30000,GOOD=o.good||100;let stop=()=>{};
+  const pr=new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('GEO_NONE'));let best=null,id=null,tm=null,done=false,lastErr=null;
+    const fin=err=>{if(done)return;done=true;clearTimeout(tm);try{if(id!=null)navigator.geolocation.clearWatch(id)}catch(e){}
+      if(err&&(err.message==='GEO_DENIED'||err.message==='GEO_CANCEL'))return rej(err);if(best)res(best);else rej(err||lastErr||new Error('GEO_TIMEOUT'))};
+    stop=()=>fin(new Error('GEO_CANCEL'));
+    try{id=navigator.geolocation.watchPosition(p=>{const g={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||9999)};
+        if(!best||g.acc<best.acc)best=g;try{o.onProgress&&o.onProgress(best)}catch(e){}if(best.acc<=GOOD)fin(null)},
+      e=>{if(e&&e.code===1)fin(new Error('GEO_DENIED'));else lastErr=new Error(e&&e.code===3?'GEO_TIMEOUT':'GEO_FAIL')},
+      {enableHighAccuracy:true,maximumAge:0})}catch(e){return fin(new Error('GEO_FAIL'))}
+    tm=setTimeout(()=>fin(null),MAX)});
+  pr.cancel=()=>{pr.catch(()=>{});stop()};return pr}
+const GEO_MAX=30000,GEO_GOOD=100,GEO_BAD=300; // 30 s, ±100 m da to'xtaydi; ±300 m dan yomon — server qabul qilmaydi
+const geoLblTxt=()=>{const w=S.geoWait;return w?`Joylashuv aniqlanmoqda${w.acc!=null?`: ±${grp(w.acc)} m`:'…'}`:''};
+function geoLbl(){const t=geoLblTxt();if(!t)return;document.querySelectorAll('[data-a="att"][data-k="in"]').forEach(b=>{b.textContent=t;b.disabled=true;b.classList.add('geow')})}
+/* aniqlik yomon yoki joylashuv olinmasa — sabab va qisqa yo'riqnoma */
+function geoErrV(){const e=S.geoErr;if(!e)return '';
+  return `<div class="geoerr" role="alert"><b>${e.acc!=null?`Telefon joylashuvi ±${grp(e.acc)} m — juda noaniq`:esc(errText(e.code||'GEO_FAIL'))}</b>
+  <p>Telefonda <b>aniq joylashuvni</b> yoqing va qayta bosing:</p>
+  <ul><li><b>iPhone:</b> Sozlamalar › Maxfiylik › Joylashuv xizmatlari › Safari saytlari › “Aniq joylashuv” ni yoqing</li>
+  <li><b>Android:</b> Chrome joylashuv ruxsati “Aniq” boʻlsin (Sozlamalar › Ilovalar › Chrome › Ruxsatlar › Joylashuv › “Aniq joylashuvdan foydalanish”)</li></ul>
+  <p class="mute sm">Ochiq joyga yoki eshik oldiga chiqib qayta urinib koʻring. Boʻlmasa, rahbarga ayting — u qoʻlda belgilab qoʻyadi.</p>
+  <button class="lnk" data-a="geoErrX">Yopish</button></div>`}
 let pingAt=0,pingP=null;
 async function geoGranted(){try{if(!navigator.permissions||!navigator.permissions.query)return true;const s=await navigator.permissions.query({name:'geolocation'});return s.state==='granted'}catch(e){return true}}
 function attPing(force){const u=me();if(!SES||!attRole(u)||document.visibilityState!=='visible')return;const a=S.att.me;if(!a||a.day!==today()||!attDay(a.rows,true).on)return;
   const n=Date.now();if(pingP||(!force&&n-pingAt<170000))return;pingAt=n;
-  pingP=(async()=>{try{if(!await geoGranted())return;const g=await geoNow(12000);const r=await rpc('att_ping',{p_token:SES.token,p_lat:g.lat,p_lng:g.lng,p_acc:Math.round(g.acc)});
+  pingP=(async()=>{try{if(!await geoGranted())return;const g=await geoNow({max:15000,good:GEO_GOOD});const r=await rpc('att_ping',{p_token:SES.token,p_lat:g.lat,p_lng:g.lng,p_acc:Math.round(g.acc)});
     if(r&&r.auto){toast(`Filialdan chiqdingiz — “Ketdim” avtomatik belgilandi (${hm(r.at)})`,6000);await attMe();render()}}catch(e){}finally{pingP=null}})()}
 setInterval(()=>attPing(false),60000);
 function attMe(){const u=me();if(!SES||!attRole(u))return Promise.resolve();if(attP)return attP;
@@ -1665,14 +1693,14 @@ function askNote(text,ok){return new Promise(r=>{const m=$('#modal');m.innerHTML
   $('#mT').textContent=text;$('#mY').textContent=ok;const done=v=>{m.innerHTML='';r(v)};$('#mY').onclick=()=>done({note:$('#mI').value.trim()});$('#mN').onclick=()=>done(null);$('#mBg').onclick=e=>{if(e.target.id==='mBg')done(null)}})}
 /* xodimning birinchi sahifasida: "Ishga keldim" / "Ketdim" */
 function attV(u){if(!attRole(u)||S.tab!==TABS[u.role][0][0])return '';const a=S.att.me;if(!a||a.day!==today())return '';const d=attDay(a.rows,true);
-  if(!a.rows.length)return `<div class="card attc"><div class="h2">Ishga keldingizmi?</div><p class="mute sm" style="margin:0 0 12px">Faqat filialda bosiladi — joylashuvingiz tekshiriladi. Rahbarga kelgan vaqtingiz haqida xabar boradi.</p><button class="btn" data-a="att" data-k="in">${ic('check')} Ishga keldim</button></div>`;
+  if(!a.rows.length)return `<div class="card attc"><div class="h2">Ishga keldingizmi?</div><p class="mute sm" style="margin:0 0 12px">Faqat filialda bosiladi — joylashuvingiz tekshiriladi. Rahbarga kelgan vaqtingiz haqida xabar boradi.</p><button class="btn${S.geoWait?' geow':''}" data-a="att" data-k="in" ${S.geoWait?'disabled':''}>${S.geoWait?esc(geoLblTxt()):ic('check')+' Ishga keldim'}</button>${geoErrV()}</div>`;
   if(d.on)return `<div class="attbar on"><span class="dot"></span><span class="grow">${hm(d.seg[d.seg.length-1].in)} dan beri ishdasiz<small class="attsm">Filialdan chiqsangiz, ilova ochilganda “Ketdim” oʻzi belgilanadi</small></span><button class="btn o s" data-a="att" data-k="out">${ic('out')} Ketdim</button></div>`;
-  return `<div class="attbar"><span class="dot off"></span><span class="grow">Bugun ${durTxt(d.min)} ishladingiz</span><button class="btn o s" data-a="att" data-k="in">Yana keldim</button></div>`}
+  return `<div class="attbar"><span class="dot off"></span><span class="grow">Bugun ${durTxt(d.min)} ishladingiz</span><button class="btn o s${S.geoWait?' geow':''}" data-a="att" data-k="in" ${S.geoWait?'disabled':''}>${S.geoWait?esc(geoLblTxt()):'Yana keldim'}</button></div>${geoErrV()}`}
 /* admin bosh sahifasi: bugun kim ishda */
 function attTodayV(){const ws=users().filter(x=>attRole(x)&&x.active!==false);if(!ws.length)return '';const t=S.att.today;const rows=t&&t.day===today()?t.rows:[];
   const it=ws.map(w=>{const rs=rows.filter(r=>r.uid===w.id);const d=attDay(rs,true);return{w,d,st:!rs.length?2:d.on?0:1}}).sort((a,b)=>a.st-b.st||String(a.d.first||'').localeCompare(String(b.d.first||''))||(a.w.name||'').localeCompare(b.w.name||''));
   const n=it.filter(x=>x.st===0).length,ini=nm=>String(nm||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-  return `<div class="card"><div class="h2 hrow sf"><span>Bugun ishda</span><span class="chip ${n?'done':'gray'}">${n} / ${ws.length}</span></div>${!t?'<div class="mute sm">Yuklanmoqda…</div>':it.map(({w,d,st})=>`<div class="pres2"><span class="pav">${esc(ini(w.name))}</span><div class="grow"><div class="t">${esc(w.name)}</div>${st===0&&d.seg.length>1?`<div class="mute sm">bugun jami ${durTxt(d.min)}</div>`:st===1?`<div class="mute sm">${durTxt(d.min)} ishladi</div>`:''}${d.notes.length?`<div class="sm note2">“${esc(d.notes[d.notes.length-1])}”</div>`:''}</div><span class="hp ${st===0?'gn':st===1?'gr':'am'}">${st===0?hm(d.seg[d.seg.length-1].in)+' dan ishda':st===1?hm(d.lastOut)+' da ketdi':'Kelmagan'}</span></div>`).join('')}</div>`}
+  return `<div class="card"><div class="h2 hrow sf"><span>Bugun ishda</span><span class="chip ${n?'done':'gray'}">${n} / ${ws.length}</span></div>${!t?'<div class="mute sm">Yuklanmoqda…</div>':it.map(({w,d,st})=>`<div class="pres2"><span class="pav">${esc(ini(w.name))}</span><div class="grow"><div class="t">${esc(w.name)}</div>${st===0&&d.seg.length>1?`<div class="mute sm">bugun jami ${durTxt(d.min)}</div>`:st===1?`<div class="mute sm">${durTxt(d.min)} ishladi</div>`:''}${d.notes.length?`<div class="sm note2">“${esc(d.notes[d.notes.length-1])}”</div>`:''}${st!==0&&me()&&me().role==='admin'?`<button class="lnk attman" data-a="attMan" data-id="${esc(w.id)}">${ic('edit')} Ishga keldi deb belgilash</button>`:''}</div><span class="hp ${st===0?'gn':st===1?'gr':'am'}">${st===0?hm(d.seg[d.seg.length-1].in)+' dan ishda':st===1?hm(d.lastOut)+' da ketdi':'Kelmagan'}</span></div>`).join('')}</div>`}
 /* oy boʻyicha savdo, mahsulot va xodim ishlari (savdo hujjatlaridan) */
 function monthStats(m){const all=sales().filter(s=>s.status!=='cancelled');const ss=all.filter(s=>(s.date||'').startsWith(m));
   const sum=ss.reduce((a,s)=>a+calc(s).total,0);const cash=all.reduce((a,s)=>a+(s.payments||[]).filter(p=>(p.date||'').startsWith(m)).reduce((b,p)=>b+(+p.amount||0),0),0);
@@ -1791,7 +1819,7 @@ function kassaV(u){if(!canCash(u))return '<div class="empty">Bu boʻlim faqat ad
   ${salV}${histV}${adm?`<button class="btn o" data-a="kxStart">Hisob boshlanishi: ${fmtD(start)} · oʻzgartirish</button>`:''}`}
 /* kassa uchun oddiy forma oynasi */
 function kxForm(title,fields){return new Promise(r=>{const m=$('#modal');
-  m.innerHTML=`<div class="modal" id="mBg"><div class="box"><div class="sheet kxf"><p id="mT"></p>${fields.map((f,i)=>`<label class="kxfl">${esc(f.l)}${f.t==='select'?`<select id="kf${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]===f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="kf${i}" ${f.t==='num'?'inputmode="numeric"':f.t==='date'?'type="date"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join('')}<button id="mY">Saqlash</button></div><button class="cancel" id="mN">Bekor qilish</button></div></div>`;
+  m.innerHTML=`<div class="modal" id="mBg"><div class="box"><div class="sheet kxf"><p id="mT"></p>${fields.map((f,i)=>`<label class="kxfl">${esc(f.l)}${f.t==='select'?`<select id="kf${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]===f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="kf${i}" ${f.t==='num'?'inputmode="numeric"':f.t==='date'?'type="date"':f.t==='time'?'type="time"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join('')}<button id="mY">Saqlash</button></div><button class="cancel" id="mN">Bekor qilish</button></div></div>`;
   $('#mT').textContent=title;
   fields.forEach((f,i)=>{const I=$('#kf'+i);if(f.t==='select')return;I.value=f.t==='num'?(+f.v?grp(+f.v):''):(f.v||'');if(f.t==='num')I.oninput=()=>{const d=I.value.replace(/\D/g,'');I.value=d?grp(+d):''}});
   const done=v=>{m.innerHTML='';r(v)};
@@ -1811,7 +1839,7 @@ function daysV(a){if(!a||!a.list.length)return '<div class="days mute sm">Bu oyd
 const KEYN={engraving:'yozuv',customer:'mijoz',deceased:'marhum',items:'mahsulotlar',cemetery:'qabriston',discount:'chegirma',ready:'tayyor boʻlish sanasi',note:'izoh',date:'sana',name:'nomi',price:'narxi',category:'turi',minStock:'eng kam qoldiq',photo:'rasm',size:'oʻlcham',material:'material',siteOrderId:'sayt arizasi',delivery:'yetkazib berish'};
 function evInfo(r){const i=r.info||{},no=i.no?'№'+i.no:'';const s=r.ref&&S.cache.sales[r.ref];const cu=s&&s.customer&&s.customer.name?' · '+s.customer.name:'';const keys=(i.keys||[]).map(k=>KEYN[k]||k).join(', ');
   switch(r.kind){
-    case 'in':return['check','in','Ishga keldi',i.note?'“'+i.note+'”':''];
+    case 'in':return i.manual?['edit','in','Ishga keldi — admin qoʻlda belgiladi','“'+(i.reason||'')+'”'+(i.by?' · '+uname(i.by):'')]:['check','in','Ishga keldi',i.note?'“'+i.note+'”':''];
     case 'out':return['out','out','Ishdan ketdi',i.note?'“'+i.note+'”':''];
     case 'sale':return['cart','','Yangi savdo '+no+cu,s?fmt(calc(s).total):''];
     case 'pay':return['coin','money','Toʻlov qabul qildi '+no,fmt(i.amount)];
@@ -2014,10 +2042,26 @@ const A={
   pushIosOk:()=>{lsSet('marmar_push_ios',Date.now());render()},
   pushTest:async()=>{try{await rpc('push_test',{p_token:SES.token});toast('Yuborildi — bir necha soniyada keladi')}catch(e){toast(errText(e.message))}},
   stDay:el=>{const d=dStart(S.st.day||today());d.setDate(d.getDate()+ +el.dataset.d);let v=ymd(d);if(v>today())v=today();S.st.day=v;S.st.who='';render();stLoad(false)},
-  att:async el=>{const k=el.dataset.k;const r=await askNote(k==='in'?'Ishga kelganingizni belgilaysizmi? Rahbarga xabar boradi.':'Ishdan ketyapsizmi? Rahbarga xabar boradi.',k==='in'?'Ha, ishga keldim':'Ha, ketyapman');if(!r)return;
-    S.busy=true;try{let g=null;if(k==='in'){toast('Joylashuv tekshirilmoqda…',15000);g=await geoNow(15000)}
-      S.att.me=await rpc('att_mark',{p_token:SES.token,p_kind:k,p_note:r.note,...(g?{p_lat:g.lat,p_lng:g.lng,p_acc:Math.round(g.acc)}:{})});toast(k==='in'?'Belgilandi. Xayrli ish kuni!':'Belgilandi. Yaxshi dam oling!');render();if(k==='in')pingAt=Date.now()}
-    catch(e){const m=String(e.message||'');const far=m.match(/LOC_FAR:(\d+)/);toast(far?`Siz filialdan ${grp(+far[1])} m uzoqdasiz. “Ishga keldim” faqat filialda bosiladi`:errText(m),6000);attMe()}finally{S.busy=false}},
+  att:async el=>{const k=el.dataset.k;if(S.geoWait)return;
+    // joylashuv tugma bosilishi bilan aniqlana boshlaydi (tasdiqlash oynasi ochiq turganda ham)
+    let gp=null;if(k==='in'){S.geoErr=null;S.geoWait={acc:null};render();gp=geoNow({max:GEO_MAX,good:GEO_GOOD,onProgress:b=>{S.geoWait={acc:b.acc};geoLbl()}});gp.catch(()=>{})}
+    const r=await askNote(k==='in'?'Ishga kelganingizni belgilaysizmi? Rahbarga xabar boradi.':'Ishdan ketyapsizmi? Rahbarga xabar boradi.',k==='in'?'Ha, ishga keldim':'Ha, ketyapman');
+    if(!r){if(gp)gp.cancel();S.geoWait=null;render();return}
+    if(gp)geoLbl();
+    S.busy=true;try{let g=null;
+      if(k==='in'){try{g=await gp}catch(e){S.geoWait=null;if(e.message!=='GEO_NONE')S.geoErr={acc:null,code:e.message};throw e}
+        S.geoWait=null;
+        if(g.acc>GEO_BAD){S.geoErr={acc:g.acc};toast(`Telefon joylashuvi ±${grp(g.acc)} m — juda noaniq`,6000);return}}
+      S.att.me=await rpc('att_mark',{p_token:SES.token,p_kind:k,p_note:r.note,...(g?{p_lat:g.lat,p_lng:g.lng,p_acc:Math.round(g.acc)}:{})});S.geoErr=null;toast(k==='in'?'Belgilandi. Xayrli ish kuni!':'Belgilandi. Yaxshi dam oling!');if(k==='in')pingAt=Date.now()}
+    catch(e){const m=String(e.message||'');const far=m.match(/LOC_FAR:(\d+)/);toast(far?`Siz filialdan ${grp(+far[1])} m uzoqdasiz. “Ishga keldim” faqat filialda bosiladi`:errText(m),6000);attMe()}finally{S.busy=false;S.geoWait=null;render()}},
+  geoErrX:()=>{S.geoErr=null;render()},
+  attMan:async el=>{const u=me();if(!u||u.role!=='admin')return toast('Bu amal faqat admin uchun');const w=S.cache.users[el.dataset.id];if(!w)return;
+    const now=new Date();const v=await kxForm(`${w.name||'Xodim'} — “Ishga keldi” ni qoʻlda belgilash`,[{l:'Kelgan vaqti (bugun)',t:'time',v:hm(now)},{l:'Sababi (majburiy)',ph:'Masalan: telefonda GPS ishlamadi'}]);if(!v)return;
+    const reason=String(v[1]||'').trim();if(reason.length<3)return toast('Sababini yozing');
+    const tm=/^\d{1,2}:\d{2}$/.test(v[0])?v[0].padStart(5,'0'):hm(now);const at=new Date(today()+'T'+tm+':00');
+    if(isNaN(at)||at.getTime()>Date.now()+60000)return toast('Vaqt hozirdan keyin boʻlishi mumkin emas');
+    try{await rpc('att_admin_mark',{p_token:SES.token,p_uid:w.id,p_reason:reason,p_at:at.toISOString()});toast(`${w.name}: ${hm(at)} da ishga keldi deb belgilandi`);await attPoll();render()}
+    catch(e){toast(e.message==='ATT_IN'?`${w.name} allaqachon ishda`:errText(e.message),6000)}},
   stk:el=>{const p=S.cache.products[el.dataset.id];const d=+el.dataset.d;const n=(+p.stock||0)+d;if(n<0)return;S.cache.products={...S.cache.products,[p.id]:{...p,stock:n}};render();
     rpc('adjust_stock',{p_token:SES.token,p_id:p.id,p_delta:d}).catch(e=>toast(errText(e.message))).finally(()=>pull())},
   newProd:()=>{S.form={name:'',category:CATS[0],material:'',size:'',price:0,cost:0,stock:0,minStock:1};go({t:'product',back:null})},
