@@ -6,6 +6,9 @@ import { cls, phoneHref } from '../lib/format';
 import OrderForm from './OrderForm';
 import ProductCard, { priceText } from './ProductCard';
 import { findProduct, productPath } from '../lib/types';
+import { Img } from '../lib/img';
+import { catSlug, IMG_SIZES } from '../seo/meta.js';
+import Breadcrumbs from './Breadcrumbs';
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -26,20 +29,21 @@ export default function ProductPage() {
   const cat = categories.find((c) => c.id === p.category_id);
   const related = products.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 4);
   const desc = loc(p, 'desc');
+  const name = loc(p, 'name');
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-14">
-      <Link to={cat ? `/katalog/${cat.slug}` : '/katalog'} className="n-chip"><ArrowLeft size={16} />{cat ? loc(cat, 'name') : t('nav.catalog')}</Link>
-      <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-14">
+      <Breadcrumbs items={[{ to: '/katalog', label: t('nav.catalog') }, ...(cat ? [{ to: `/katalog/${catSlug(cat)}`, label: loc(cat, 'name') }] : []), { label: name }]} />
+      <div className="mt-2 grid gap-8 md:grid-cols-2 md:gap-14">
         <div>
           <div className="n-card aspect-[4/5] overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 30% 20%, #f4f6f7 0%, #dfe5e9 55%, #c9d2d8 100%)' }}>
-            {p.images[img] ? <img src={p.images[img]} alt={loc(p, 'name')} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[#8a97a3]"><Mountain size={60} strokeWidth={1.5} /></div>}
+            {p.images[img] ? <Img key={p.images[img]} src={p.images[img]} sizes={IMG_SIZES.main} priority={img === 0} alt={img ? `${name} — ${img + 1}` : name} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[#8a97a3]"><Mountain size={60} strokeWidth={1.5} /></div>}
           </div>
           {p.images.length > 1 && (
             <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
               {p.images.map((u, i) => (
-                <button key={u + i} onClick={() => setImg(i)} className={cls('h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2', i === img ? 'border-[color:var(--acc)]' : 'border-transparent opacity-70')}>
-                  <img src={u} alt="" className="h-full w-full object-cover" />
+                <button key={u + i} onClick={() => setImg(i)} aria-label={`${name} — ${i + 1}`} aria-pressed={i === img} className={cls('h-20 w-16 shrink-0 overflow-hidden rounded-lg border-2', i === img ? 'border-[color:var(--acc)]' : 'border-transparent opacity-70')}>
+                  <Img src={u} sizes="64px" alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -47,7 +51,7 @@ export default function ProductPage() {
         </div>
         <div>
           {cat && <div className="n-muted text-sm font-semibold">{loc(cat, 'name')}</div>}
-          <h1 className="section-title mt-2">{loc(p, 'name')}</h1>
+          <h1 className="section-title mt-2">{name}</h1>
           <div className="n-acc mt-4 text-2xl font-extrabold">{priceText(p, settings.currency, lang, t('price.on_request'))}</div>
           {(p.size || p.material) && (
             <dl className="mt-5 grid max-w-sm grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">

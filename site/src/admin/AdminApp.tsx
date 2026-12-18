@@ -61,6 +61,13 @@ function Gate() {
 export default function AdminApp() {
   useEffect(() => {
     document.title = 'MARMAR — Admin';
+    // admin sarlavhalari (font-display) Cormorant bilan: ommaviy sayt bu shriftni yuklamaydi (index.html)
+    if (!document.getElementById('admin-font')) {
+      const l = document.createElement('link');
+      l.id = 'admin-font'; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap';
+      document.head.appendChild(l);
+    }
     const m = document.querySelector('meta[name="theme-color"]');
     m?.setAttribute('content', '#ffffff');
     return () => m?.setAttribute('content', '#0b0b0c');

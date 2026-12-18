@@ -4,6 +4,7 @@ import { useSite } from '../lib/site';
 import { cls, phoneHref, telegramHref } from '../lib/format';
 import { Md, faqItems, plainText } from '../lib/md';
 import type { SitePage } from '../lib/types';
+import Breadcrumbs from './Breadcrumbs';
 
 /** Doimiy manzilli ma'lumot sahifalari (tartibi menyu va pastki ro'yxat uchun) */
 export const INFO_SLUGS = ['xizmatlar', 'uzoqdan-buyurtma', 'shartlar', 'portret', 'tosh-turlari', 'savollar'] as const;
@@ -62,7 +63,8 @@ export function InfoPage({ slug }: { slug: string }) {
   const p = pages.find((x) => x.slug === slug);
   if (!p) return ready ? <Missing /> : null;
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+      <Breadcrumbs items={[{ label: title(p) }]} />
       <div className="gold-line mb-5" />
       <h1 className="section-title">{title(p)}</h1>
       {p.image && <img src={p.image} alt={title(p)} className="mt-8 w-full rounded-2xl object-cover" loading="lazy" />}
@@ -95,7 +97,8 @@ export function ArticlesPage() {
   const { ru, title, body } = useT();
   const list = pages.filter((p) => p.kind === 'article');
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 md:py-20">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-16">
+      <Breadcrumbs items={[{ label: ru ? 'Полезные статьи' : 'Foydali maqolalar' }]} />
       <div className="gold-line mb-5" />
       <h1 className="section-title">{ru ? 'Полезные статьи' : 'Foydali maqolalar'}</h1>
       {list.length ? (
@@ -115,6 +118,21 @@ export function ArticlesPage() {
   );
 }
 
+/** 2026-12-10T08:06:41Z -> 10.12.2026 */
+const dmy = (s?: string) => { const d = String(s || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : ''; };
+
+/** Maqola sanalari (statik HTML va Schema.org Article bilan bir xil) */
+function ArticleDates({ p, ru }: { p: SitePage; ru: boolean }) {
+  if (!dmy(p.created_at)) return null;
+  const upd = String(p.updated_at || '').slice(0, 10) > String(p.created_at).slice(0, 10);
+  return (
+    <p className="n-muted mt-3 text-sm">
+      <time dateTime={p.created_at}>{ru ? 'Опубликовано' : 'Eʼlon qilingan'}: {dmy(p.created_at)}</time>
+      {upd && <> · <time dateTime={p.updated_at}>{ru ? 'Обновлено' : 'Yangilangan'}: {dmy(p.updated_at)}</time></>}
+    </p>
+  );
+}
+
 export function ArticlePage() {
   const { slug } = useParams();
   const { pages, ready } = useSite();
@@ -123,9 +141,10 @@ export function ArticlePage() {
   if (!p) return ready ? <Missing /> : null;
   const others = pages.filter((x) => x.kind === 'article' && x.slug !== p.slug).slice(0, 4);
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
-      <Link to="/maqolalar" className="n-muted text-sm hover:underline">← {ru ? 'Все статьи' : 'Barcha maqolalar'}</Link>
-      <h1 className="section-title mt-4">{title(p)}</h1>
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+      <Breadcrumbs items={[{ to: '/maqolalar', label: ru ? 'Полезные статьи' : 'Foydali maqolalar' }, { label: title(p) }]} />
+      <h1 className="section-title">{title(p)}</h1>
+      <ArticleDates p={p} ru={ru} />
       {p.image && <img src={p.image} alt={title(p)} className="mt-8 w-full rounded-2xl object-cover" loading="lazy" />}
       <Md text={body(p)} className="n-muted mt-6" />
       <Cta />

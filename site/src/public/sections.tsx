@@ -86,6 +86,8 @@ export function ProductsSection({ s }: { s: Section }) {
   const { block, products, categories, t, loc } = useSite();
   const b = block(s);
   const [cat, setCat] = useState('');
+  // mahsuloti bor toifalargina (bo'sh toifa tugmasi bo'sh ro'yxat ochmasin)
+  const cats = categories.filter((c) => products.some((p) => p.category_id === c.id));
   const featured = products.filter((p) => p.featured);
   const base = cat ? products.filter((p) => p.category_id === cat) : (featured.length ? featured : products);
   const list = base.slice(0, 8);
@@ -98,10 +100,10 @@ export function ProductsSection({ s }: { s: Section }) {
         </div>
         {products.length > 0 && <Link to="/katalog" className="n-acc shrink-0 whitespace-nowrap pb-1 text-[15px] font-bold">{t('app.see_all')} ›</Link>}
       </div>
-      {categories.length > 0 && (
+      {cats.length > 1 && (
         <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <button onClick={() => setCat('')} className={cls('n-chip', !cat && 'on')}>{t('catalog.all')}</button>
-          {categories.map((c) => (
+          {cats.map((c) => (
             <button key={c.id} onClick={() => setCat(c.id)} className={cls('n-chip', cat === c.id && 'on')}>{loc(c, 'name')}</button>
           ))}
         </div>

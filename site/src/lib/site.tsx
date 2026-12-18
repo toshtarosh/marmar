@@ -6,6 +6,7 @@ import {
   type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
 } from './types';
 import { isRuPath, langUrl } from './langUrl';
+import { BOOT_QUERIES } from './bootQueries.js';
 
 interface SiteCtx {
   ready: boolean;
@@ -55,6 +56,81 @@ function readCache(scope: string): CacheData | null {
 function writeCache(scope: string, d: CacheData) {
   try { localStorage.setItem(`marmar_cache_${scope}`, JSON.stringify({ v: CACHE_V, t: Date.now(), d })); } catch { /* joy yo'q */ }
 }
+/** brauzerda shu sayt ma'lumotining saqlangan nusxasi bormi (src/main.tsx uchun) */
+export const hasSiteCache = (scope: 'site' | 'app' = 'site') => supabaseConfigured && !readPreviewFlag() && !!readCache(scope);
+
+interface Loaded { d: CacheData; err: string }
+type Res = { data: unknown; error: { message: string } | null };
+/** Barcha ommaviy ma'lumot bitta to'plamda (pv — admin preview: qoralamalar bilan).
+ *  So'rovlar src/lib/bootQueries.js dagi ro'yxat bilan bir xil bo'lishi shart. */
+async function loadAll(pv: boolean): Promise<Loaded> {
+  const res = await Promise.all([
+    supabase.from('site_settings').select('value,draft').eq('key', 'main').maybeSingle(),
+    supabase.from('site_sections').select('*').order('sort'),
+    supabase.from('site_texts').select('*'),
+    supabase.from('site_categories').select('*').eq('visible', true).order('sort'),
+    supabase.from('site_products').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
+    supabase.from('site_media').select('*').eq('in_gallery', true).order('sort').order('created_at', { ascending: false }),
+    supabase.from('site_news').select('*').eq('published', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30),
+    supabase.rpc('site_reviews_public', { p_limit: 40 }),
+    supabase.from('site_pages').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
+  ]);
+  return toLoaded(res as Res[], pv);
+}
+function toLoaded([st, sec, tx, cat, pr, gal, nw, rv, pgs]: Res[], pv: boolean): Loaded {
+  const firstErr = [st, sec, tx, cat, pr, gal].find((r) => r.error)?.error;
+  const set = st.data as { value: unknown; draft: unknown } | null;
+  return {
+    err: firstErr ? firstErr.message : '',
+    d: {
+      settings: set ? ((pv && set.draft) || set.value) : null,
+      sections: (sec.data as Section[]) || [],
+      texts: (tx.data as SiteText[]) || [],
+      categories: (cat.data as Category[]) || [],
+      products: (pr.data as Product[]) || [],
+      gallery: (gal.data as Media[]) || [],
+      // yangi jadvallar hali bo'lmasa ham sayt ishlayveradi
+      news: nw.error ? [] : ((nw.data as News[]) || []),
+      reviews: rv.error ? EMPTY_REVIEWS : ((rv.data as ReviewsPublic) || EMPTY_REVIEWS),
+      pages: pgs.error ? [] : ((pgs.data as SitePage[]) || []),
+    },
+  };
+}
+/** index.html dagi skript sahifa ochilishi bilan yuborgan so'rovlar (src/lib/bootQueries.js) — bir marta ishlatiladi */
+declare global { interface Window { __SB?: Record<string, Promise<Res>> } }
+async function loadBoot(sb: Record<string, Promise<Res>>): Promise<Loaded> {
+  const res = await Promise.all(BOOT_QUERIES.map(([k]) => sb[k] || Promise.resolve<Res>({ data: null, error: { message: `boot: ${k}` } })));
+  // site_settings: REST ro'yxat qaytaradi, maybeSingle() kabi birinchi qatorni olamiz
+  const st = res[0];
+  if (Array.isArray(st.data)) st.data = st.data[0] ?? null;
+  return toLoaded(res, false);
+}
+
+/**
+ * Sahifa ochilishi bilan (React chizilmasdan oldin) ma'lumotni so'rab qo'yish — src/main.tsx chaqiradi.
+ * Natijasi SiteProvider'ning birinchi holati bo'ladi: bo'sh ekran ko'rinmaydi.
+ */
+let boot: { scope: string; p: Promise<Loaded>; done?: Loaded } | null = null;
+export function prefetchSite(scope: 'site' | 'app' = 'site'): Promise<unknown> {
+  if (!supabaseConfigured || readPreviewFlag()) return Promise.resolve();
+  if (!boot || boot.scope !== scope) {
+    const sb = scope === 'site' ? window.__SB : undefined;
+    delete window.__SB;
+    const b: NonNullable<typeof boot> = { scope, p: (sb ? loadBoot(sb) : loadAll(false)).catch((e) => ({ d: null as unknown as CacheData, err: String(e?.message || e) })) };
+    b.p.then((r) => { b.done = r; });
+    boot = b;
+  }
+  return boot.p;
+}
+/** tayyor turgan birinchi ma'lumot: oldindan so'ralgani yoki brauzerdagi nusxa */
+function initialData(scope: string): CacheData | null {
+  if (!supabaseConfigured || readPreviewFlag()) return null;
+  if (boot && boot.scope === scope && boot.done && !boot.done.err && boot.done.d) return boot.done.d;
+  return readCache(scope);
+}
+
+const normProducts = (list?: Product[] | null): Product[] => (list || []).map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images : [] }));
+const normReviews = (r?: ReviewsPublic | null): ReviewsPublic => (r && Array.isArray(r.items) ? r : EMPTY_REVIEWS);
 
 const coord = (x: unknown): number | null => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
 
@@ -96,17 +172,19 @@ function readPreviewFlag(): boolean {
 
 /** scope="site" — ommaviy sayt bo'limlari; scope="app" — mobil ilova bo'limlari (kalit "app_" bilan) */
 export function SiteProvider({ children, scope = 'site' }: { children: ReactNode; scope?: 'site' | 'app' }) {
-  const [ready, setReady] = useState(false);
+  // birinchi chizishdayoq tayyor ma'lumot (bo'lsa) — oraliq bo'sh ekransiz
+  const [init] = useState(() => initialData(scope));
+  const [ready, setReady] = useState(!!init);
   const [error, setError] = useState('');
-  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
-  const [rawSections, setRawSections] = useState<Section[]>([]);
-  const [texts, setTexts] = useState<SiteText[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [gallery, setGallery] = useState<Media[]>([]);
-  const [news, setNews] = useState<News[]>([]);
-  const [reviews, setReviews] = useState<ReviewsPublic>(EMPTY_REVIEWS);
-  const [pages, setPages] = useState<SitePage[]>([]);
+  const [settings, setSettings] = useState<SiteSettings>(() => (init ? mergeSettings(init.settings as Partial<SiteSettings> | null) : DEFAULT_SETTINGS));
+  const [rawSections, setRawSections] = useState<Section[]>(() => init?.sections || []);
+  const [texts, setTexts] = useState<SiteText[]>(() => init?.texts || []);
+  const [categories, setCategories] = useState<Category[]>(() => init?.categories || []);
+  const [products, setProducts] = useState<Product[]>(() => normProducts(init?.products));
+  const [gallery, setGallery] = useState<Media[]>(() => init?.gallery || []);
+  const [news, setNews] = useState<News[]>(() => init?.news || []);
+  const [reviews, setReviews] = useState<ReviewsPublic>(() => normReviews(init?.reviews));
+  const [pages, setPages] = useState<SitePage[]>(() => init?.pages || []);
   const [preview, setPreview] = useState(false);
   const [tick, setTick] = useState(0);
   const lastLoad = useRef(0);
@@ -134,23 +212,18 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
     setRawSections(d.sections || []);
     setTexts(d.texts || []);
     setCategories(d.categories || []);
-    setProducts((d.products || []).map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images : [] })));
+    setProducts(normProducts(d.products));
     setGallery(d.gallery || []);
     setNews(d.news || []);
-    setReviews(d.reviews && Array.isArray(d.reviews.items) ? d.reviews : EMPTY_REVIEWS);
+    setReviews(normReviews(d.reviews));
     setPages(d.pages || []);
     setPreview(pv);
     // tanlangan til sozlamalarda yo'q bo'lsa — standart tilga o'tamiz
     setLangState((cur) => (merged.languages.includes(cur) ? cur : merged.default_lang));
   }, []);
 
-  // Oxirgi saqlangan nusxa darhol ko'rsatiladi (sayt bir zumda ochiladi), keyin yangilanadi
-  useEffect(() => {
-    if (!supabaseConfigured || readPreviewFlag()) return;
-    const c = readCache(scope);
-    if (c) { apply(c, false); setReady(true); }
-  }, [scope, apply]);
-
+  // Oxirgi saqlangan nusxa (yoki oldindan so'ralgan ma'lumot) birinchi chizishdayoq ko'rsatiladi (yuqorida, init),
+  // keyin bazadan yangilanadi.
   useEffect(() => {
     if (!supabaseConfigured) { setError('NOT_CONFIGURED'); setReady(true); return; }
     let alive = true;
@@ -165,34 +238,16 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
           pv = Boolean(role);
         }
       }
-      const [st, sec, tx, cat, pr, gal, nw, rv, pgs] = await Promise.all([
-        supabase.from('site_settings').select('value,draft').eq('key', 'main').maybeSingle(),
-        supabase.from('site_sections').select('*').order('sort'),
-        supabase.from('site_texts').select('*'),
-        supabase.from('site_categories').select('*').eq('visible', true).order('sort'),
-        supabase.from('site_products').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
-        supabase.from('site_media').select('*').eq('in_gallery', true).order('sort').order('created_at', { ascending: false }),
-        supabase.from('site_news').select('*').eq('published', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30),
-        supabase.rpc('site_reviews_public', { p_limit: 40 }),
-        supabase.from('site_pages').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
-      ]);
+      // sahifa ochilishida oldindan so'ralgan ma'lumot (src/main.tsx) — qayta so'ramaymiz
+      const pre = !pv && boot && boot.scope === scope ? boot.p : null;
+      boot = null;
+      const r = (pre && (await pre)) || null;
+      // oldindan so'ralgani xato bilan tugagan bo'lsa — yana bir marta so'raymiz
+      const { d, err } = r && r.d && !r.err ? r : await loadAll(pv);
       if (!alive) return;
-      const firstErr = [st, sec, tx, cat, pr, gal].find((r) => r.error)?.error;
-      if (firstErr) setError(firstErr.message); else setError('');
-      const d: CacheData = {
-        settings: st.data ? ((pv && st.data.draft) || st.data.value) : null,
-        sections: (sec.data as Section[]) || [],
-        texts: (tx.data as SiteText[]) || [],
-        categories: (cat.data as Category[]) || [],
-        products: (pr.data as Product[]) || [],
-        gallery: (gal.data as Media[]) || [],
-        // yangi jadvallar hali bo'lmasa ham sayt ishlayveradi
-        news: nw.error ? [] : ((nw.data as News[]) || []),
-        reviews: rv.error ? EMPTY_REVIEWS : ((rv.data as ReviewsPublic) || EMPTY_REVIEWS),
-        pages: pgs.error ? [] : ((pgs.data as SitePage[]) || []),
-      };
-      apply(d, pv);
-      if (!pv && !firstErr) writeCache(scope, d);
+      setError(err);
+      if (d !== init) apply(d, pv);
+      if (!pv && !err) writeCache(scope, d);
       setReady(true);
     })().catch((e) => { if (alive) { setError(String(e?.message || e)); setReady(true); } });
     return () => { alive = false; };
