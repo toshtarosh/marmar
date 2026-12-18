@@ -72,7 +72,9 @@ export default function SettingsPage() {
             <div className="flex gap-6">
               <Toggle checked={s.languages.includes('uz')} onChange={(v) => toggleLang('uz', v)} label="O'zbekcha" />
               <Toggle checked={s.languages.includes('ru')} onChange={(v) => toggleLang('ru', v)} label="Ruscha" />
+              <Toggle checked={s.cyrillic !== false} onChange={(v) => set({ cyrillic: v })} label="Ўзбекча (кирилл)" />
             </div>
+            <p className="mt-1.5 text-xs text-slate-500">Kirill yozuvi: bosh sahifa, katalog, granit toifasi, shartlar, portret, uzoqdan buyurtma, Jizzax va Doʻstlik sahifalari. Matn lotin matndan avtomatik oʻgiriladi.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Standart til"><select className="a-input" value={s.default_lang} onChange={(e) => set({ default_lang: e.target.value as Lang })}><option value="uz">O'zbekcha</option><option value="ru">Ruscha</option></select></Field>

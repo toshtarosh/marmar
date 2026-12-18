@@ -21,6 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CAT_ALIAS, catSlug, categoryMeta, plain, productMeta, sitePageMeta, staticMeta, fmtSom, imgVariants, IMG_SIZES, variantPath } from '../src/seo/meta.js';
+import { cyr, cyrHref, isCyrRoute } from '../src/seo/cyr.js';
 
 const ORIGIN = 'https://toshtarosh.uz';
 const DIST = path.resolve('dist');
@@ -124,6 +125,10 @@ const [settingsRow] = await sb('settings', 'site_settings?select=value&key=eq.ma
 if (!settingsRow?.value) throw new Error('prerender: site_settings (main) topilmadi — yigʻish toʻxtatildi');
 const S = settingsRow.value;
 const seo = S.seo || {};
+// o'zbekcha kirill yozuvi (/uz-cyrl/...): admin Sozlamalarda o'chirilmagan va o'zbek tili yoqilgan bo'lsa
+const CYR_ON = S.cyrillic !== false && (!Array.isArray(S.languages) || !S.languages.length || S.languages.includes('uz'));
+/** kirill varianti yozilgan sahifalar (sitemap va hreflang uchun) */
+const cyrWritten = new Set();
 const catsAll = (await sb('cats', 'site_categories?select=*&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
 const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image,created_at,updated_at&visible=eq.true&order=sort');
 const articles = spages.filter((p) => p.kind === 'article' && /^[a-z0-9-]{2,60}$/.test(p.slug || ''));
@@ -339,8 +344,43 @@ const dmy = (s) => { const d = day(s); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? `$
 const written = new Set();
 const sitemap = new Map(); // route -> { priority, lastmod }
 
+// ---------- kirill varianti (src/seo/cyr.js — React bilan bir xil o'girish) ----------
+const hasCyr = (route) => CYR_ON && isCyrRoute(route);
+const cyrAbs = (route) => ORIGIN + cyrHref(route);
+/** ichki havola: kirill varianti bor sahifaga — /uz-cyrl/..., qolganlari lotin manzilida qoladi */
+function cyrLink(u) {
+  if (!/^\/(?!\/)/.test(u) || /^\/(ru|uz-cyrl)(\/|$)/.test(u)) return u;
+  const i = u.search(/[?#]/);
+  const p = i < 0 ? u : u.slice(0, i);
+  return isCyrRoute(p) ? cyrHref(p) + (i < 0 ? '' : u.slice(i)) : u;
+}
+/** HTML bo'lagi: teglar orasidagi matn va alt/title/aria-label kirillga; havolalar cyrLink bilan (script/style — o'zgarmaydi) */
+function cyrHtml(html) {
+  return String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/).map((part, i) => {
+    if (i % 2 === 0) return cyr(part);
+    if (/^<(script|style)/i.test(part)) return part;
+    return part.replace(/\s(alt|title|aria-label)="([^"]*)"/g, (_, a, v) => ` ${a}="${cyr(v)}"`).replace(/\shref="([^"]*)"/g, (_, u) => ` href="${cyrLink(u)}"`);
+  }).join('');
+}
+const LD_TEXT = new Set(['name', 'description', 'text', 'headline', 'streetAddress', 'addressLocality', 'addressRegion']);
+/** Schema.org: matnlar kirillga, kirill varianti bor sahifalar manzili /uz-cyrl/ ga (Organization manzili o'zgarmaydi) */
+function cyrLd(o) {
+  if (Array.isArray(o)) return o.map(cyrLd);
+  if (!o || typeof o !== 'object') return o;
+  const r = {};
+  for (const [k, v] of Object.entries(o)) {
+    if (typeof v === 'string' && LD_TEXT.has(k)) r[k] = cyr(v);
+    else if (typeof v === 'string' && ['url', 'item', 'mainEntityOfPage'].includes(k) && o['@type'] !== 'Organization' && v.startsWith(ORIGIN + '/')) r[k] = ORIGIN + cyrLink(v.slice(ORIGIN.length));
+    else if (k === 'inLanguage' && v === 'uz') r[k] = 'uz-Cyrl';
+    else r[k] = cyrLd(v);
+  }
+  return r;
+}
+const cyrLdScripts = (html) => String(html).replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (_, j) => ldScript(cyrLd(JSON.parse(j))));
+
 function fileFor(lang, route) {
-  const base = lang === 'ru' ? (route ? `ru/${route}` : 'ru') : route;
+  const pre = lang === 'ru' ? 'ru' : lang === 'uz-Cyrl' ? 'uz-cyrl' : '';
+  const base = pre ? (route ? `${pre}/${route}` : pre) : route;
   if (!base) return [path.join(DIST, 'index.html')];
   const files = [path.join(DIST, `${base}.html`)];
   // /katalog ham, /katalog/ ham 200 bilan ochilsin (ichma-ich bo'lmagan manzillar uchun)
@@ -351,23 +391,43 @@ function fileFor(lang, route) {
 /** noindex: true — sahifa ochiladi, lekin qidiruvga kirmaydi va sitemap'ga yozilmaydi */
 /** lead — sayt ko'rinishidagi birinchi ekran (hozircha bosh sahifa): React chizgan bilan bir xil o'lchamda bo'lgani uchun
  *  LCP birinchi chizishdayoq hisoblanadi, sayt chizilganda sakrash ham bo'lmaydi */
-function write(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '', noindex = false, lead = '' }) {
-  const url = abs(lang, route);
+function write(route, lang, opts) {
+  emit(route, lang, opts, false);
+  // o'zbekcha kirill varianti (/uz-cyrl/...): shu sahifaning o'zbekcha matni kirillga o'girilgan nusxasi
+  if (lang === 'uz' && hasCyr(route)) {
+    emit(route, lang, opts, true);
+    if (!opts.noindex) cyrWritten.add(route);
+  }
+}
+
+/** sahifa sarlavhasidagi til havolalari (joriy tildan boshqalari) */
+function langLinks(route, cur) {
+  const list = [['uz', abs('uz', route), 'Oʻzbekcha'], ...(hasCyr(route) ? [['uz-Cyrl', cyrAbs(route), 'Ўзбекча']] : []), ['ru', abs('ru', route), 'Русский']];
+  return list.filter(([l]) => l !== cur).map(([l, u, n]) => `<a href="${u.slice(ORIGIN.length)}" hreflang="${l}" lang="${l}">${n}</a>`).join(' · ');
+}
+
+function emit(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '', noindex = false, lead = '' }, cy) {
+  const hl = cy ? 'uz-Cyrl' : lang;
+  const url = cy ? cyrAbs(route) : abs(lang, route);
+  const C = cy ? cyrHtml : (x) => x;
+  if (cy) { title = cyr(title); desc = cyr(desc); extraHead = cyrLdScripts(extraHead); }
   let h = tpl;
-  h = h.replace(/<html lang="[a-z]+"/, `<html lang="${lang}"`);
-  // ruscha sahifa: kirill shrift fayllari ham oldindan yuklanadi (src/fonts.css)
-  h = h.replace('<!--fonts-ru-->', lang === 'ru'
-    ? ['lora-cyrillic', 'manrope-cyrillic'].map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('\n    ')
+  h = h.replace(/<html lang="[a-z]+"/, `<html lang="${hl}"`);
+  // ruscha va kirill sahifa: kirill shrift fayllari ham oldindan yuklanadi (src/fonts.css; қ, ғ, ҳ — "cyrillic-ext" faylida)
+  h = h.replace('<!--fonts-ru-->', lang === 'ru' || cy
+    ? (cy ? ['lora-cyrillic', 'manrope-cyrillic', 'manrope-cyrillic-ext'] : ['lora-cyrillic', 'manrope-cyrillic']).map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('\n    ')
     : '');
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
   // kompaniya va filiallar (Schema.org) — admin paneldagi filiallar ma'lumotidan
   const LD_RE = /<!-- Google va Yandex uchun[^>]*-->\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/;
-  h = LD_RE.test(h) ? h.replace(LD_RE, ldScript(bizGraph(lang))) : h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ldScript(bizGraph(lang)));
+  const biz = ldScript(cy ? cyrLd(bizGraph('uz')) : bizGraph(lang));
+  h = LD_RE.test(h) ? h.replace(LD_RE, biz) : h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, biz);
   const head = [
     ...(noindex ? ['<meta name="robots" content="noindex, follow" />'] : []),
     `<link rel="canonical" href="${url}" />`,
     `<link rel="alternate" hreflang="uz" href="${abs('uz', route)}" />`,
+    ...(hasCyr(route) ? [`<link rel="alternate" hreflang="uz-Cyrl" href="${cyrAbs(route)}" />`] : []),
     `<link rel="alternate" hreflang="ru" href="${abs('ru', route)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${abs('uz', route)}" />`,
     '<meta property="og:type" content="website" />',
@@ -384,20 +444,23 @@ function write(route, lang, { title, desc, body, image, priority = '0.6', extraH
   // JavaScriptsiz ham o'qiladigan matn. data-pre — shu HTML qaysi manzil uchun yozilgani:
   // manzil mos kelsa, sayt ma'lumot kelguncha shu matnni ko'rsatib turadi (bo'sh ekran o'rniga), src/main.tsx.
   // Tizim shrifti va margin o'rniga padding: veb-shrift almashganda va sayt chizilganda sahifa siljimaydi (CLS).
-  const other = lang === 'ru' ? 'uz' : 'ru';
-  const header = `<header><p><a href="${href(lang, '')}"><strong>${esc(site)}</strong></a> · <a href="${href(other, route)}" hreflang="${other}" lang="${other}">${other === 'ru' ? 'Русский' : 'Oʻzbekcha'}</a></p></header>`;
-  const nav = `<nav><ul>${NAV.map(([r, n]) => `<li><a href="${href(lang, r)}">${esc(n[lang])}</a></li>`).join('')}</ul></nav>`;
-  const pre = href(lang, route).replace(/(.)\/$/, '$1');
+  const langs = langLinks(route, hl);
+  const header = `<header><p><a href="${cy ? cyrHref('') : href(lang, '')}"><strong>${esc(site)}</strong></a> · ${langs}</p></header>`;
+  const nav = C(`<nav><ul>${NAV.map(([r, n]) => `<li><a href="${href(lang, r)}">${esc(n[lang])}</a></li>`).join('')}</ul></nav>`);
+  const pre = (cy ? cyrHref(route) : href(lang, route)).replace(/(.)\/$/, '$1');
   const box = "max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#22303a;line-height:1.6";
+  const main = C(body), foot = C(branchesHtml(lang));
+  // homeLead'dagi <!--langs--> o'rniga til havolalari (kirillga o'girilgandan keyin — "Oʻzbekcha" lotincha qoladi)
+  const leadHtml = lead ? C(lead).replace('<!--langs-->', `<span class="text-sm font-bold">${langs}</span>`) : '';
   h = h.replace('<div id="root"></div>', lead
-    ? `<div id="root"><div data-pre="${esc(pre)}">${lead}<div style="${box}"><main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div></div>`
-    : `<div id="root"><div data-pre="${esc(pre)}" style="${box}">${header}<main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div>`);
-  for (const f of fileFor(lang, route)) {
+    ? `<div id="root"><div data-pre="${esc(pre)}">${leadHtml}<div style="${box}"><main>${main}</main>${nav}<footer>${foot}</footer></div></div></div>`
+    : `<div id="root"><div data-pre="${esc(pre)}" style="${box}">${header}<main>${main}</main>${nav}<footer>${foot}</footer></div></div>`);
+  for (const f of fileFor(hl, route)) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, h);
   }
-  const top = lang === 'ru' ? 'ru' : route.split('/')[0];
-  if (top) { written.add(top); if (lang === 'ru' || !route.includes('/')) written.add(`${top}.html`); }
+  const top = lang === 'ru' ? 'ru' : cy ? 'uz-cyrl' : route.split('/')[0];
+  if (top) { written.add(top); if (lang === 'ru' || cy || !route.includes('/')) written.add(`${top}.html`); }
   if (!noindex && !sitemap.has(route)) sitemap.set(route, { priority, lastmod });
 }
 
@@ -420,7 +483,6 @@ const ICON_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 const ICON_SEND = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
 /** bosh sahifaning birinchi ekrani: sarlavha paneli va hero (klasslar React'dagi bilan bir xil — src/public/HomeBlocks.tsx) */
 function homeLead(lang, hero, h1, tagline) {
-  const other = lang === 'ru' ? 'uz' : 'ru';
   const c = sec('hero');
   const img = c.image || c.image_mobile || '';
   const nBr = BR.filter((b) => b.name_uz || b.address_uz).length;
@@ -430,7 +492,7 @@ function homeLead(lang, hero, h1, tagline) {
   return `<div class="nat site" style="min-height:0">`
     + `<header class="n-header"><div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-20">`
     + `<a href="${href(lang, '')}" class="n-serif text-[24px] font-semibold tracking-[0.14em] text-[color:var(--ink)] md:text-[28px]">${esc(site)}</a>`
-    + `<a href="${href(other, '')}" hreflang="${other}" lang="${other}" class="text-sm font-bold">${other === 'ru' ? 'Русский' : 'Oʻzbekcha'}</a></div></header>`
+    + `<!--langs--></div></header>`
     + `<section class="m-dark m-hero"><div class="m-wrap m-hero-in"><div>`
     + `<div class="m-eyebrow">${tx('home.eyebrow', lang)}</div><h1>${esc(h1)}</h1>`
     + (tagline ? `<p class="m-tagline">${esc(tagline)}</p>` : '') + (hero.subtitle ? `<p class="m-desc">${esc(hero.subtitle)}</p>` : '')
@@ -654,9 +716,11 @@ for (const old of Object.keys(CAT_ALIAS)) {
 }
 
 // sitemap.xml (har bir sahifa ikki tilda, hreflang bilan) va robots.txt
-const alt = (route) => LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(l, route)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs('uz', route)}"/>`;
+// kirill varianti bor sahifalar: uchinchi manzil (/uz-cyrl/...) ham, hreflang="uz-Cyrl" bilan
+const variants = (route) => [...LANGS.map((l) => [l, abs(l, route)]), ...(cyrWritten.has(route) ? [['uz-Cyrl', cyrAbs(route)]] : [])];
+const alt = (route) => variants(route).map(([l, u]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs('uz', route)}"/>`;
 const urls = [];
-for (const [route, s] of sitemap) for (const l of LANGS) urls.push(`  <url><loc>${abs(l, route)}</loc>${alt(route)}${s.lastmod ? `<lastmod>${s.lastmod}</lastmod>` : ''}<priority>${s.priority}</priority></url>`);
+for (const [route, s] of sitemap) for (const [, u] of variants(route)) urls.push(`  <url><loc>${u}</loc>${alt(route)}${s.lastmod ? `<lastmod>${s.lastmod}</lastmod>` : ''}<priority>${s.priority}</priority></url>`);
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
@@ -679,4 +743,4 @@ written.add('robots.txt');
 written.add('img-map.json');
 // ish jarayoni (workflow) qaysi fayllarni ildizga qo'shishini bilishi uchun
 fs.writeFileSync(path.join(DIST, '.seo-files'), [...written].sort().join('\n') + '\n');
-console.log(`prerender: ${sitemap.size} sahifa (sitemap) × ${LANGS.length} til, ${cats.length}/${catsAll.length} toifa (mahsuloti borlari), ${prods.length} mahsulot, ${articles.length} maqola, ${BR.length} filial`);
+console.log(`prerender: ${sitemap.size} sahifa (sitemap) × ${LANGS.length} til + ${cyrWritten.size} ta kirill sahifa, ${cats.length}/${catsAll.length} toifa (mahsuloti borlari), ${prods.length} mahsulot, ${articles.length} maqola, ${BR.length} filial`);

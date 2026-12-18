@@ -5,7 +5,7 @@ import {
   DEFAULT_CALC, DEFAULT_SETTINGS, DEFAULT_SILL, type CalcSettings, type SillSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
   type PortfolioItem, type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
 } from './types';
-import { isRuPath, langUrl } from './langUrl';
+import { CYR_MODE, isRuPath, langUrl } from './langUrl';
 import { BOOT_QUERIES } from './bootQueries.js';
 
 interface SiteCtx {
@@ -207,8 +207,8 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
 
   const setLang = useCallback((l: Lang) => {
     try { localStorage.setItem('marmar_lang', l); } catch { /* */ }
-    // ommaviy sayt: boshqa tildagi manzilga o'tamiz (/katalog <-> /ru/katalog)
-    if (scope === 'site' && !location.pathname.startsWith('/admin') && (l === 'ru') !== isRuPath()) { location.assign(langUrl(l)); return; }
+    // ommaviy sayt: boshqa tildagi manzilga o'tamiz (/katalog <-> /ru/katalog; kirill sahifadan — lotin yoki ruscha manzilga)
+    if (scope === 'site' && !location.pathname.startsWith('/admin') && ((l === 'ru') !== isRuPath() || CYR_MODE)) { location.assign(langUrl(l)); return; }
     setLangState(l);
   }, [scope]);
 
@@ -320,7 +320,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
 
   // SEO, favicon va til atributi
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = scope === 'site' && CYR_MODE && lang === 'uz' ? 'uz-Cyrl' : lang;
     const title = lang === 'ru' ? settings.seo.title_ru : settings.seo.title_uz;
     const desc = lang === 'ru' ? settings.seo.desc_ru : settings.seo.desc_uz;
     // sayt sahifalarining sarlavhasini PublicLayout o'zi qo'yadi (har sahifaga alohida)

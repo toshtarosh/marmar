@@ -5,14 +5,18 @@ import App from './App';
 import './fonts.css';
 import './index.css';
 import { detectLite } from './lib/perf';
-import { isRuPath, langRedirect } from './lib/langUrl';
+import { CYR_MODE, isRuPath, langRedirect } from './lib/langUrl';
+import { CYR_PREFIX, isCyrPath } from './seo/cyr.js';
+import { startCyrDom } from './lib/cyrDom';
 import { hasSiteCache, prefetchSite } from './lib/site';
 
 detectLite();
 
-// Ruscha sahifalar /ru/... manzilida: router shu prefiks bilan ishlaydi, ichki havolalar ham /ru/ bilan chiqadi
+// Ruscha sahifalar /ru/... manzilida: router shu prefiks bilan ishlaydi, ichki havolalar ham /ru/ bilan chiqadi.
+// Kirill yozuvi — /uz-cyrl/... (xuddi shunday; matn sahifada kirillga o'giriladi: src/lib/cyrDom.ts)
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-const basename = BASE + (isRuPath(location.pathname.slice(BASE.length)) ? '/ru' : '');
+const sub = location.pathname.slice(BASE.length);
+const basename = BASE + (isRuPath(sub) ? '/ru' : isCyrPath(sub) ? CYR_PREFIX : '');
 
 function render() {
   createRoot(document.getElementById('root')!).render(
@@ -25,6 +29,7 @@ function render() {
 }
 
 if (!langRedirect()) {
+  if (CYR_MODE) startCyrDom();
   const path = location.pathname.replace(/(.)\/$/, '$1');
   const isSite = !/^\/admin(\/|$)/.test(path);
   if (isSite) prefetchSite('site');
