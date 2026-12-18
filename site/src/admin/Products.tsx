@@ -192,14 +192,21 @@ function ProductForm({ draft, setDraft, cats, onSave }: { draft: Draft; setDraft
   );
 }
 
+const SEO_KEYS = ['seo_title_uz', 'seo_title_ru', 'seo_desc_uz', 'seo_desc_ru', 'intro_uz', 'intro_ru'] as const;
+
 function CategoriesModal({ cats, onClose }: { cats: Category[]; onClose: () => void }) {
   const toast = useToast();
   const [rows, setRows] = useState<Category[]>(cats);
   const [busy, setBusy] = useState(false);
+  const [seoOpen, setSeoOpen] = useState('');
+  const setRow = (i: number, v: Partial<Category>) => setRows(rows.map((x, j) => (j === i ? { ...x, ...v } : x)));
   const save = async () => {
     setBusy(true);
     for (const [i, c] of rows.entries()) {
-      const row = { slug: c.slug, name_uz: c.name_uz, name_ru: c.name_ru, visible: c.visible, sort: i + 1 };
+      const row = {
+        slug: c.slug, name_uz: c.name_uz, name_ru: c.name_ru, visible: c.visible, sort: i + 1,
+        ...Object.fromEntries(SEO_KEYS.map((k) => [k, String(c[k] || '').trim()])),
+      };
       const { error } = c.id.startsWith('new-') ? await supabase.from('site_categories').insert(row) : await supabase.from('site_categories').update(row).eq('id', c.id);
       if (error) { setBusy(false); return toast(errMsg(error), 'err'); }
     }
@@ -210,15 +217,43 @@ function CategoriesModal({ cats, onClose }: { cats: Category[]; onClose: () => v
       footer={<><button className="a-btn-o" onClick={() => setRows([...rows, { id: 'new-' + Date.now(), slug: 'cat-' + Date.now().toString(36), name_uz: '', name_ru: '', sort: rows.length + 1, visible: true }])}><Plus size={15} />Qo'shish</button><button className="a-btn" disabled={busy} onClick={save}>Saqlash</button></>}>
       <div className="space-y-2">
         {rows.map((c, i) => (
-          <div key={c.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_140px_auto]">
-            <input className="a-input" placeholder="O'zbekcha" value={c.name_uz} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name_uz: e.target.value } : x)))} />
-            <input className="a-input" placeholder="Ruscha" value={c.name_ru} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name_ru: e.target.value } : x)))} />
-            <input className="a-input hidden sm:block" placeholder="slug" value={c.slug} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') } : x)))} />
-            <Toggle checked={c.visible} onChange={(v) => setRows(rows.map((x, j) => (j === i ? { ...x, visible: v } : x)))} />
+          <div key={c.id} className="rounded-lg border border-slate-100 p-2">
+            <div className="grid grid-cols-[1fr_1fr_auto_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_140px_auto_auto]">
+              <input className="a-input" placeholder="O'zbekcha" value={c.name_uz} onChange={(e) => setRow(i, { name_uz: e.target.value })} />
+              <input className="a-input" placeholder="Ruscha" value={c.name_ru} onChange={(e) => setRow(i, { name_ru: e.target.value })} />
+              <input className="a-input hidden sm:block" placeholder="slug" value={c.slug}
+                title={c.id.startsWith('new-') ? '' : "Diqqat: mavjud toifaning slug'ini o'zgartirmang — ombor (ustaxona) sinxroni unga bog'langan"}
+                onChange={(e) => setRow(i, { slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} />
+              <button type="button" onClick={() => setSeoOpen(seoOpen === c.id ? '' : c.id)}
+                className={cls('rounded-md border px-2 py-1.5 text-xs font-semibold', seoOpen === c.id ? 'border-slate-900 bg-slate-900 text-white' : SEO_KEYS.some((k) => c[k]) ? 'border-emerald-300 text-emerald-700' : 'border-slate-300 text-slate-600')}>SEO</button>
+              <Toggle checked={c.visible} onChange={(v) => setRow(i, { visible: v })} />
+            </div>
+            {seoOpen === c.id && (
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <Field label="Sarlavha — title (o'zbekcha)" hint={`${(c.seo_title_uz || '').length}/60. Bo'sh — “${c.name_uz} — katalog | MARMAR”`}>
+                  <input className="a-input" maxLength={80} value={c.seo_title_uz || ''} onChange={(e) => setRow(i, { seo_title_uz: e.target.value })} />
+                </Field>
+                <Field label="Sarlavha — title (ruscha)" hint={`${(c.seo_title_ru || '').length}/60`}>
+                  <input className="a-input" maxLength={80} value={c.seo_title_ru || ''} onChange={(e) => setRow(i, { seo_title_ru: e.target.value })} />
+                </Field>
+                <Field label="Izoh — description (o'zbekcha)" hint={`${(c.seo_desc_uz || '').length}/160`}>
+                  <textarea className="a-input min-h-[64px]" maxLength={200} value={c.seo_desc_uz || ''} onChange={(e) => setRow(i, { seo_desc_uz: e.target.value })} />
+                </Field>
+                <Field label="Izoh — description (ruscha)" hint={`${(c.seo_desc_ru || '').length}/160`}>
+                  <textarea className="a-input min-h-[64px]" maxLength={200} value={c.seo_desc_ru || ''} onChange={(e) => setRow(i, { seo_desc_ru: e.target.value })} />
+                </Field>
+                <Field label="Kirish matni (o'zbekcha)" hint="Toifa sahifasida sarlavha ostida chiqadi. Faqat real ma'lumot: material, ishlov, o'lchamlar">
+                  <textarea className="a-input min-h-[90px]" maxLength={1500} value={c.intro_uz || ''} onChange={(e) => setRow(i, { intro_uz: e.target.value })} />
+                </Field>
+                <Field label="Kirish matni (ruscha)">
+                  <textarea className="a-input min-h-[90px]" maxLength={1500} value={c.intro_ru || ''} onChange={(e) => setRow(i, { intro_ru: e.target.value })} />
+                </Field>
+              </div>
+            )}
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-slate-400">Kategoriyani yashirsangiz, uning mahsulotlari katalogda kategoriyasiz ko'rinadi. Slug — havola uchun lotin nom (masalan: granite).</p>
+      <p className="mt-3 text-xs text-slate-400">Kategoriyani yashirsangiz, uning mahsulotlari katalogda kategoriyasiz ko'rinadi. Slug — havola uchun lotin nom (masalan: granite); mavjud toifaning slug'ini o'zgartirmang — ombor sinxroni unga bog'langan. “SEO” — toifa sahifasining Google/Yandex'dagi sarlavhasi, izohi va kirish matni (bo'sh bo'lsa standart matn).</p>
     </Modal>
   );
 }

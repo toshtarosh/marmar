@@ -108,5 +108,35 @@
   "h1_ru": "Полезные статьи",
   "text_uz": "",
   "text_ru": ""
+ },
+ "portfolio": {
+  "title_uz": "Tayyorlangan ishlar — granit va marmar yodgorliklar | MARMAR",
+  "title_ru": "Наши работы — памятники из гранита и мрамора | MARMAR",
+  "desc_uz": "MARMAR ustaxonasi bajargan ishlar: qabr toshlari va yodgorliklar fotolari, materiali, oʻlchami, dizayni va oʻrnatilgan hududi. Jizzax viloyati.",
+  "desc_ru": "Работы мастерской MARMAR: фото памятников, материал, размер, дизайн и район установки. Джизакская область.",
+  "h1_uz": "Tayyorlangan ishlar",
+  "h1_ru": "Наши работы",
+  "text_uz": "Ustaxonamiz bajargan ishlar: foto, material, oʻlcham, dizayn va oʻrnatilgan hudud.",
+  "text_ru": "Работы нашей мастерской: фото, материал, размер, дизайн и район установки."
+ },
+ "biz-haqimizda": {
+  "title_uz": "MARMAR haqida — granit va marmar ustaxonasi, Jizzax viloyati",
+  "title_ru": "О мастерской MARMAR — гранит и мрамор, Джизакская область",
+  "desc_uz": "MARMAR — Doʻstlik va Jizzax shahridagi oʻz ustaxonasi: qabr toshlari tayyorlash, portret va yozuv gravirovkasi, yodgorlik oʻrnatish va padakolniklar.",
+  "desc_ru": "MARMAR — собственная мастерская в Дустлике и Джизаке: изготовление памятников, гравировка портретов и надписей, установка и подоконники.",
+  "h1_uz": "MARMAR haqida",
+  "h1_ru": "О MARMAR",
+  "text_uz": "",
+  "text_ru": ""
+ },
+ "aloqa": {
+  "title_uz": "Aloqa: telefon, manzil va filiallar — MARMAR",
+  "title_ru": "Контакты: телефоны, адреса и филиалы — MARMAR",
+  "desc_uz": "MARMAR filiallari Doʻstlik va Jizzax shahrida: telefonlar, manzillar, ish vaqti va xaritada yoʻl. Telegram orqali yozing yoki ariza qoldiring.",
+  "desc_ru": "Филиалы MARMAR в Дустлике и Джизаке: телефоны, адреса, время работы и маршрут на карте. Напишите в Telegram или оставьте заявку.",
+  "h1_uz": "Aloqa va filiallar",
+  "h1_ru": "Контакты и филиалы",
+  "text_uz": "Qoʻngʻiroq qiling, Telegramda yozing yoki ustaxonaga keling. Ish vaqtida 1 soat ichida javob beramiz.",
+  "text_ru": "Позвоните, напишите в Telegram или приезжайте в мастерскую. В рабочее время ответим в течение 1 часа."
  }
 }

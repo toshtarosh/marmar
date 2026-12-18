@@ -171,7 +171,7 @@ export function HomePortfolio({ s, stone }: P & { s: Section }) {
   return (
     <Sec id={s.key} stone={stone}>
       <Head eyebrow={t('home.pf.eyebrow')} title={b.title} lead={b.subtitle}
-        more={portfolio.length > 3 ? { to: '/portfolio', label: t('home.pf.more') } : undefined} />
+        more={{ to: '/portfolio', label: t('home.pf.more') }} />
       <div className="m-grid c3">{portfolio.slice(0, 3).map((it) => <PortfolioCard key={it.id} it={it} />)}</div>
     </Sec>
   );

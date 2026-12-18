@@ -108,19 +108,23 @@ const W = {
 };
 const w = (k, lang) => W[k][lang];
 
+// statik menyu (React'dagi yuqori menyu tartibida, keyin qolgan sahifalar); portfolio — faqat ish bo'lsa (pastda qo'shiladi)
 const NAV = [
-  ['', W.home], ['katalog', W.catalog], ['kalkulyator', T('Narx kalkulyatori', 'Калькулятор цены')], ['konstruktor', T('Konstruktor', 'Конструктор')],
-  ['padakolnik', T('Padakolnik', 'Подоконники')], ['xizmatlar', T('Xizmatlar', 'Услуги')], ['uzoqdan-buyurtma', T('Uzoqdan buyurtma', 'Заказ издалека')],
-  ['shartlar', T('Narx va shartlar', 'Цены и условия')], ['savollar', T('Savollar', 'Вопросы')], ['maqolalar', W.articles],
-  ['sharhlar', T('Sharhlar', 'Отзывы')], ['buyurtma', W.order],
+  ['', W.home], ['katalog', W.catalog], ['xizmatlar', T('Xizmatlar', 'Услуги')], ['portfolio', T('Portfolio', 'Портфолио')],
+  ['shartlar', T('Narx va toʻlov', 'Цены и оплата')], ['maqolalar', W.articles], ['aloqa', T('Aloqa', 'Контакты')],
+  ['kalkulyator', T('Narx kalkulyatori', 'Калькулятор цены')], ['konstruktor', T('Konstruktor', 'Конструктор')],
+  ['padakolnik', T('Padakolnik', 'Подоконники')], ['uzoqdan-buyurtma', T('Uzoqdan buyurtma', 'Заказ издалека')],
+  ['savollar', T('Savollar', 'Вопросы')], ['sharhlar', T('Sharhlar', 'Отзывы')], ['biz-haqimizda', T('Biz haqimizda', 'О нас')], ['buyurtma', W.order],
 ];
+// hududiy sahifalar (src/public/InfoPages.tsx REGION_SLUGS bilan bir xil)
+const REGION_SLUGS = ['jizzax', 'jizzax-viloyati', 'dostlik'];
 
 // ---------- ma'lumotlar ----------
 const [settingsRow] = await sb('settings', 'site_settings?select=value&key=eq.main');
 if (!settingsRow?.value) throw new Error('prerender: site_settings (main) topilmadi — yigʻish toʻxtatildi');
 const S = settingsRow.value;
 const seo = S.seo || {};
-const catsAll = (await sb('cats', 'site_categories?select=id,slug,name_uz,name_ru&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
+const catsAll = (await sb('cats', 'site_categories?select=*&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
 const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image,created_at,updated_at&visible=eq.true&order=sort');
 const articles = spages.filter((p) => p.kind === 'article' && /^[a-z0-9-]{2,60}$/.test(p.slug || ''));
 const prods = (await sb('prods', 'site_products?select=id,slug,category_id,name_uz,name_ru,desc_uz,desc_ru,price,images,size,material,updated_at&visible=eq.true&order=sort.asc,created_at.desc'))
@@ -138,6 +142,8 @@ const portfolio = (await sbOptional('portfolio', 'site_portfolio?select=id,title
   .map((x) => ({ ...x, images: Array.isArray(x.images) ? x.images.filter((u) => typeof u === 'string' && /^https:\/\//.test(u)) : [] }));
 
 /** Saytdagi qisqa matnlar: src/lib/texts.ts (standart) + admin "Matnlar"da o'zgartirilganlari — React bilan bir xil */
+if (!portfolio.length) NAV.splice(NAV.findIndex(([r]) => r === 'portfolio'), 1);
+
 function loadTexts(rows) {
   const src = fs.readFileSync(path.resolve('src/lib/texts.ts'), 'utf8');
   const start = src.indexOf('= {', src.indexOf('DEFAULT_TEXTS'));
@@ -437,6 +443,39 @@ function homeLead(lang, hero, h1, tagline) {
 
 const articleLi = (a, lang, withDesc) => `<li><a href="${href(lang, 'maqolalar/' + a.slug)}">${esc(L(a, 'title', lang))}</a>${withDesc ? ` — ${esc(L(a, 'desc', lang) || plain(L(a, 'body', lang), 120))}` : ''}</li>`;
 
+// /portfolio: har bir ish — foto (ALT bilan), nomi, materiali, o'lchami, dizayni, hududi
+const pfRows = (x, lang) => [['pf.material', L(x, 'material', lang)], ['pf.size', x.size], ['pf.design', L(x, 'design', lang)], ['pf.region', L(x, 'region', lang)]].filter((r) => r[1]);
+function portfolioHtml(lang) {
+  return portfolio.map((x, i) => {
+    const pic = imgs(x)[0];
+    const rows = pfRows(x, lang);
+    return `<article><h2>${esc(L(x, 'title', lang))}</h2>`
+      + (pic ? `<img ${imgAttr(pic, '(min-width: 1000px) 400px, (min-width: 640px) 46vw, 92vw')} alt="${esc(L(x, 'alt', lang) || L(x, 'title', lang))}" loading="${i < 3 ? 'eager' : 'lazy'}" style="max-width:100%;height:auto;display:block;margin:12px 0">` : '')
+      + (rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${tx(k, lang)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '')
+      + `<p><a href="${href(lang, 'buyurtma')}">${tx('pf.order', lang)}</a></p></article>`;
+  }).join('');
+}
+// /biz-haqimizda: "about" bo'limi matni, nima uchun MARMAR, xizmatlar, ish bosqichlari
+function aboutHtml(lang) {
+  const about = sec('about')[lang] || {}, proc = sec('process')[lang] || {};
+  const page = pages['biz-haqimizda'];
+  return `<h1>${esc(about.title || L(page, 'h1', lang))}</h1>${about.body ? `<p>${esc(about.body)}</p>` : ''}`
+    + `<h2>${tx('home.why.title', lang)}</h2><ol>${[1, 2, 3, 4, 5, 6].filter((i) => TX[`home.why${i}.t`]).map((i) => `<li><strong>${tx(`home.why${i}.t`, lang)}</strong> — ${tx(`home.why${i}.d`, lang)}</li>`).join('')}</ol>`
+    + `<h2>${tx('home.svc.title', lang)}</h2><ul>${[1, 2, 3, 4].map((i) => `<li><strong>${tx(`home.svc${i}.t`, lang)}</strong> — ${tx(`home.svc${i}.d`, lang)}</li>`).join('')}</ul>`
+    + (Array.isArray(proc.steps) && proc.steps.length ? `<h2>${esc(proc.title || tx('home.steps.eyebrow', lang))}</h2><ol>${proc.steps.map((x) => `<li><strong>${esc(x.t)}</strong> — ${esc(x.d)}</li>`).join('')}</ol>` : '')
+    + `<p><a href="${href(lang, 'aloqa')}">${w('branches', lang)}</a> · <a href="${href(lang, 'buyurtma')}">${w('order', lang)}</a></p>`;
+}
+// /aloqa: telefonlar, Telegram, ish vaqti (filiallar — pastki qismda, branchesHtml), ariza
+function contactHtml(lang) {
+  const tg = String(S.telegram || '').replace(/^@/, '');
+  const hours = L(S, 'hours', lang);
+  return `<ul>${(S.phones || []).map((p) => `<li>${w('phone', lang)}: <a href="tel:${e164(p)}">${esc(p)}</a></li>`).join('')}`
+    + (tg ? `<li>${w('tg', lang)}: <a href="https://t.me/${esc(tg)}">${esc(S.telegram)}</a></li>` : '')
+    + (hours ? `<li>${w('hours', lang)}: ${esc(hours)}</li>` : '') + '</ul>'
+    + `<h2>${tx('order.next.title', lang)}</h2><ol>${[1, 2, 3, 4].map((i) => `<li>${tx(`order.next${i}`, lang)}</li>`).join('')}</ol>`
+    + `<p><a href="${href(lang, 'buyurtma')}">${w('order', lang)}</a></p>`;
+}
+
 // ---------- sahifalar (har biri ikki tilda) ----------
 for (const lang of LANGS) {
   const ru = lang === 'ru';
@@ -485,11 +524,15 @@ for (const lang of LANGS) {
     if (route === 'maqolalar') body += `<ul>${articles.map((a) => articleLi(a, lang, true)).join('')}</ul>`;
     if (route === 'katalog') body += `${cats.length ? `<h2>${w('cats', lang)}</h2>${catList(lang)}` : ''}<h2>${w('products', lang)}</h2>${prodList(prods, lang)}`;
     if (route === 'yangiliklar' && news.length) body += `<ul>${news.map((n) => `<li><strong>${esc(L(n, 'title', lang))}</strong>${L(n, 'body', lang) ? ` — ${esc(plain(L(n, 'body', lang), 200))}` : ''}</li>`).join('')}</ul>`;
+    if (route === 'portfolio') body += portfolio.length ? portfolioHtml(lang) : `<p>${tx('pf.page.empty', lang)}</p><p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`;
+    if (route === 'biz-haqimizda') body = aboutHtml(lang);
+    if (route === 'aloqa') body += contactHtml(lang);
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (yupqa sahifa), lekin ochiladi
-    const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length);
+    const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length) || (route === 'portfolio' && !portfolio.length);
     const lowPrio = ['buyurtma', 'maxfiylik'].includes(route);
     const m = staticMeta(p, lang);
-    write(route, lang, { title: m.title, desc: m.desc, body, image: ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
+    const pfImg = route === 'portfolio' ? firstImg(portfolio[0]) : '';
+    write(route, lang, { title: m.title, desc: m.desc, body, image: pfImg || ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
   }
 
   for (const c of cats) {
@@ -501,7 +544,7 @@ for (const lang of LANGS) {
     write(route, lang, {
       title: m.title, desc: m.desc,
       image: firstImg(list[0]) || ogDefault, priority: '0.8', extraHead: [cardPreload(list), ldScript(crumbsLd(lang, items))].filter(Boolean).join('\n    '),
-      body: crumbs(lang, items) + `<h1>${esc(name)}</h1>${prodList(list, lang)}<p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`,
+      body: crumbs(lang, items) + `<h1>${esc(name)}</h1>${c[`intro_${lang}`] ? mdHtml(c[`intro_${lang}`], lang) : ''}${prodList(list, lang)}<p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`,
     });
   }
 
@@ -573,7 +616,8 @@ for (const lang of LANGS) {
       title: m.title, desc: m.desc, image: sp.image || ogDefault,
       extraHead: lds.map(ldScript).join('\n    '),
       priority: isArticle ? '0.6' : '0.8', lastmod: day(sp.updated_at),
-      body: crumbs(lang, items) + `<h1>${esc(title)}</h1>${dates}${mdHtml(bodyMd, lang)}`,
+      body: crumbs(lang, items) + `<h1>${esc(title)}</h1>${dates}${mdHtml(bodyMd, lang)}`
+        + (REGION_SLUGS.includes(sp.slug) && prods.length ? `<h2>${w('catalog', lang)}</h2>${prodList([...prods].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 4), lang)}` : ''),
     });
   }
 }

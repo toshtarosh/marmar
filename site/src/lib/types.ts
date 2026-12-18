@@ -199,6 +199,13 @@ export interface Category {
   name_ru: string;
   sort: number;
   visible: boolean;
+  /** toifa sahifasi uchun (bo'sh bo'lsa — standart matn): sarlavha, izoh va H1 ostidagi kirish matni */
+  seo_title_uz?: string;
+  seo_title_ru?: string;
+  seo_desc_uz?: string;
+  seo_desc_ru?: string;
+  intro_uz?: string;
+  intro_ru?: string;
 }
 
 export interface Product {

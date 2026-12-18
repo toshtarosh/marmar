@@ -56,12 +56,15 @@ export function productMeta(p, cat, lang, site = SITE) {
   return { title, desc: plain(`${lead} ${extra}`, 160) };
 }
 
+/** toifa sahifasi; admin "Kategoriyalar → SEO" da yozilgan sarlavha/izoh ustun (bo'sh bo'lsa — standart) */
 export function categoryMeta(c, lang, site = SITE) {
   const ru = lang === 'ru';
   const name = L(c, 'name', lang);
+  // faqat shu tildagi maydon (ruscha sahifaga o'zbekcha izoh tushmasin)
+  const own = (f) => oneLine(c && c[`${f}_${lang}`]);
   return {
-    title: `${name} — ${ru ? 'каталог' : 'katalog'} | ${site}`,
-    desc: ru ? `${name}: изделия из гранита и мрамора, фото и цены. ${site}, Джизак и Дустлик.` : `${name}: granit va marmar mahsulotlari, rasmlar va narxlar. ${site}, Jizzax va Doʻstlik.`,
+    title: own('seo_title') || `${name} — ${ru ? 'каталог' : 'katalog'} | ${site}`,
+    desc: own('seo_desc') || plain(own('intro'), 160) || (ru ? `${name}: изделия из гранита и мрамора, фото и цены. ${site}, Джизак и Дустлик.` : `${name}: granit va marmar mahsulotlari, rasmlar va narxlar. ${site}, Jizzax va Doʻstlik.`),
   };
 }
 

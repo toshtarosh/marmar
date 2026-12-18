@@ -352,4 +352,13 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'bar.tg': { grp: 'Tugmalar', uz: 'Telegram', ru: 'Telegram' },
   'bar.order': { grp: 'Tugmalar', uz: 'Buyurtma', ru: 'Заказать' },
   'product.order': { grp: 'Katalog', uz: 'Buyurtma', ru: 'Заказать' },
+  'nav.services': { grp: 'Menyu', uz: 'Xizmatlar', ru: 'Услуги' },
+  'nav.portfolio': { grp: 'Menyu', uz: 'Portfolio', ru: 'Портфолио' },
+  'nav.terms': { grp: 'Menyu', uz: 'Narx va toʻlov', ru: 'Цены и оплата' },
+  'nav.articles': { grp: 'Menyu', uz: 'Maqolalar', ru: 'Статьи' },
+  'pf.page.title': { grp: 'Portfolio', uz: 'Tayyorlangan ishlar', ru: 'Наши работы' },
+  'pf.page.lead': { grp: 'Portfolio', uz: 'Ustaxonamiz bajargan ishlar: foto, material, oʻlcham, dizayn va oʻrnatilgan hudud.', ru: 'Работы нашей мастерской: фото, материал, размер, дизайн и район установки.' },
+  'pf.page.empty': { grp: 'Portfolio', uz: 'Ishlarimiz fotosuratlari tez orada qoʻshiladi. Hozircha katalogni koʻring yoki Telegram orqali namunalarni soʻrang.', ru: 'Фотографии наших работ скоро появятся. Пока посмотрите каталог или попросите примеры в Telegram.' },
+  'contact.h1': { grp: 'Aloqa', uz: 'Aloqa va filiallar', ru: 'Контакты и филиалы' },
+  'contact.lead': { grp: 'Aloqa', uz: 'Qoʻngʻiroq qiling, Telegramda yozing yoki ustaxonaga keling. Ish vaqtida 1 soat ichida javob beramiz.', ru: 'Позвоните, напишите в Telegram или приезжайте в мастерскую. В рабочее время ответим в течение 1 часа.' },
 };
