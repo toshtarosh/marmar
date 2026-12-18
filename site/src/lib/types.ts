@@ -47,8 +47,9 @@ export interface SiteSettings {
   maintenance: boolean;
   maintenance_uz: string;
   maintenance_ru: string;
-  /** metrika_id — Yandex Metrika hisoblagich raqami (bo'sh bo'lsa o'chiq); webvisor — seanslarni yozib olish */
-  analytics: { enabled: boolean; retention_days: number; metrika_id: string; webvisor: boolean };
+  /** metrika_id — Yandex Metrika hisoblagich raqami (bo'sh bo'lsa o'chiq); webvisor — seanslarni yozib olish;
+   *  ga4_id — Google Analytics 4 (G-...); gtm_id — Google Tag Manager (GTM-...). GTM kiritilsa GA4 GTM ichida sozlanadi. */
+  analytics: { enabled: boolean; retention_days: number; metrika_id: string; webvisor: boolean; ga4_id: string; gtm_id: string };
   notifications: { sound: boolean; browser: boolean };
   privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
   sms_login: boolean;
@@ -128,7 +129,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   languages: ['uz', 'ru'], default_lang: 'uz', currency: 'UZS',
   seo: { title_uz: 'MARMAR', title_ru: 'MARMAR', desc_uz: '', desc_ru: '', keywords: '' },
   maintenance: false, maintenance_uz: '', maintenance_ru: '',
-  analytics: { enabled: true, retention_days: 365, metrika_id: '', webvisor: true },
+  analytics: { enabled: true, retention_days: 365, metrika_id: '', webvisor: true, ga4_id: '', gtm_id: '' },
   notifications: { sound: true, browser: true },
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
   sms_login: false,

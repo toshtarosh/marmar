@@ -6,6 +6,7 @@ import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
+import { googleHit, installClickTracking } from '../lib/analytics';
 import SEO_PAGES from '../seo/pages.json';
 import { INFO_SLUGS, REGION_SLUGS } from './InfoPages';
 import { categoryMeta, findCat, productMeta, sitePageMeta, staticMeta } from '../seo/meta.js';
@@ -127,6 +128,17 @@ export default function PublicLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname, loc.search, consent, settings.analytics.metrika_id]);
 
+  // Google Analytics 4 / Tag Manager (takroriy hisobga qarshi qoidalar — src/lib/analytics.ts)
+  useEffect(() => {
+    if (!ready || preview || !(settings.analytics.ga4_id || settings.analytics.gtm_id)) return;
+    const tm = window.setTimeout(() => googleHit({ ga4: settings.analytics.ga4_id, gtm: settings.analytics.gtm_id, banner: settings.privacy.cookie_banner, consent }), 300);
+    return () => window.clearTimeout(tm);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loc.pathname, loc.search, consent, settings.analytics.ga4_id, settings.analytics.gtm_id]);
+
+  // qo'ng'iroq va Telegram havolalarini bosish — konversiya hodisasi (analitika yuklanmagan bo'lsa hech narsa yubormaydi)
+  useEffect(() => { if (!preview) installClickTracking(); }, [preview]);
+
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
     // ommaviy sayt: kunduzi och tosh rangi (ilova o'zining DAY_BAR/DAY_BG ranglarini saqlaydi)
@@ -194,7 +206,7 @@ export default function PublicLayout() {
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
   ].filter(Boolean) as { to: string; label: string }[];
   const phone = settings.phones[0];
-  const showBanner = fontsReady && settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id) && consent === 'unset';
+  const showBanner = fontsReady && settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id || !!settings.analytics.ga4_id || !!settings.analytics.gtm_id) && consent === 'unset';
 
   return (
     <div className="nat site min-h-screen" data-season={SEASON}>
