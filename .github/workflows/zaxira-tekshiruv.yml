@@ -34,4 +34,5 @@ jobs:
           S_DB: ${{ secrets.SUPABASE_DB_URL }}
           S_PW: ${{ secrets.BACKUP_PASSWORD }}
           S_SK: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: for n in S_DB S_PW S_SK; do if [ -n "${!n}" ]; then echo "$n: BOR"; else echo "$n: yo'q"; fi; done
+        run: |
+          for n in S_DB S_PW S_SK; do if [ -n "${!n}" ]; then echo "$n: BOR"; else echo "$n: yo'q"; fi; done
