@@ -127,6 +127,10 @@ const seo = S.seo || {};
 const catsAll = (await sb('cats', 'site_categories?select=*&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
 const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image,created_at,updated_at&visible=eq.true&order=sort');
 const articles = spages.filter((p) => p.kind === 'article' && /^[a-z0-9-]{2,60}$/.test(p.slug || ''));
+// futerdagi "Hududlar": bazada sahifasi bor hududiy sahifalar (React futeri bilan bir xil)
+const regionPages = REGION_SLUGS.map((s) => spages.find((x) => x.slug === s && x.kind !== 'article')).filter(Boolean);
+// /biz-haqimizda to'liq matni: admin "Sahifalar"dagi "biz-haqimizda" yozuvi (bo'lmasa — avvalgidek)
+const aboutPage = spages.find((x) => x.slug === 'biz-haqimizda' && x.kind !== 'article');
 const prods = (await sb('prods', 'site_products?select=id,slug,category_id,name_uz,name_ru,desc_uz,desc_ru,price,images,size,material,updated_at&visible=eq.true&order=sort.asc,created_at.desc'))
   .filter((p) => /^[a-z0-9][a-z0-9-]{0,99}$/.test(p.slug || ''));
 const sections = (await sb('sections', 'site_sections?select=key,type,content,sort&enabled=eq.true&order=sort')).filter((s) => (s.sort ?? 0) < 100);
@@ -318,7 +322,8 @@ function branchesHtml(lang) {
       + (tel ? `<p>${w('phone', lang)}: <a href="tel:${e164(tel)}">${esc(tel)}</a></p>` : '')
       + `<p>${w('hours', lang)}: ${esc(brHours(b, lang))}</p>`
       + (b.map_link ? `<p><a href="${esc(b.map_link)}" rel="noopener">${w('map', lang)}</a></p>` : '') + '</div>';
-  }).join('')}${S.telegram ? `<p>${w('tg', lang)}: <a href="https://t.me/${esc(String(S.telegram).replace(/^@/, ''))}">${esc(S.telegram)}</a></p>` : ''}</section>`;
+  }).join('')}${S.telegram ? `<p>${w('tg', lang)}: <a href="https://t.me/${esc(String(S.telegram).replace(/^@/, ''))}">${esc(S.telegram)}</a></p>` : ''}</section>`
+    + (regionPages.length ? `<section><h2>${esc(T('Hududlar', 'Регионы')[lang])}</h2><ul>${regionPages.map((x) => `<li><a href="${href(lang, x.slug)}">${esc(L(x, 'title', lang))}</a></li>`).join('')}</ul></section>` : '');
 }
 
 // ---------- umumiy qismlar ----------
@@ -459,7 +464,8 @@ function portfolioHtml(lang) {
 function aboutHtml(lang) {
   const about = sec('about')[lang] || {}, proc = sec('process')[lang] || {};
   const page = pages['biz-haqimizda'];
-  return `<h1>${esc(about.title || L(page, 'h1', lang))}</h1>${about.body ? `<p>${esc(about.body)}</p>` : ''}`
+  return `<h1>${esc((aboutPage && L(aboutPage, 'title', lang)) || about.title || L(page, 'h1', lang))}</h1>${about.body ? `<p>${esc(about.body)}</p>` : ''}`
+    + (aboutPage && L(aboutPage, 'body', lang) ? mdHtml(L(aboutPage, 'body', lang), lang) : '')
     + `<h2>${tx('home.why.title', lang)}</h2><ol>${[1, 2, 3, 4, 5, 6].filter((i) => TX[`home.why${i}.t`]).map((i) => `<li><strong>${tx(`home.why${i}.t`, lang)}</strong> — ${tx(`home.why${i}.d`, lang)}</li>`).join('')}</ol>`
     + `<h2>${tx('home.svc.title', lang)}</h2><ul>${[1, 2, 3, 4].map((i) => `<li><strong>${tx(`home.svc${i}.t`, lang)}</strong> — ${tx(`home.svc${i}.d`, lang)}</li>`).join('')}</ul>`
     + (Array.isArray(proc.steps) && proc.steps.length ? `<h2>${esc(proc.title || tx('home.steps.eyebrow', lang))}</h2><ol>${proc.steps.map((x) => `<li><strong>${esc(x.t)}</strong> — ${esc(x.d)}</li>`).join('')}</ol>` : '')
@@ -530,7 +536,7 @@ for (const lang of LANGS) {
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (yupqa sahifa), lekin ochiladi
     const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length) || (route === 'portfolio' && !portfolio.length);
     const lowPrio = ['buyurtma', 'maxfiylik'].includes(route);
-    const m = staticMeta(p, lang);
+    const m = route === 'biz-haqimizda' && aboutPage ? sitePageMeta(aboutPage, lang, site) : staticMeta(p, lang);
     const pfImg = route === 'portfolio' ? firstImg(portfolio[0]) : '';
     write(route, lang, { title: m.title, desc: m.desc, body, image: pfImg || ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
   }

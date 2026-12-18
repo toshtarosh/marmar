@@ -79,6 +79,10 @@ export default function PublicLayout() {
     } else if (([...INFO_SLUGS, ...REGION_SLUGS] as readonly string[]).includes(a) || (a === 'maqolalar' && b)) {
       const sp = pages.find((x) => x.slug === (b || a) && (a === 'maqolalar' ? x.kind === 'article' : x.kind !== 'article'));
       if (sp) m = sitePageMeta(sp, lang, site); else found = false;
+    } else if (a === 'biz-haqimizda') {
+      // admin "Sahifalar"dagi "biz-haqimizda" yozuvi bo'lsa — uning sarlavhasi va izohi (statik HTML bilan bir xil)
+      const sp = pages.find((x) => x.slug === 'biz-haqimizda' && x.kind !== 'article');
+      if (sp) m = sitePageMeta(sp, lang, site);
     } else if (a === 'katalog' && b) {
       const c = findCat(categories.filter((x) => products.some((p) => p.category_id === x.id)), b);
       if (c) m = categoryMeta(c, lang, site);
@@ -164,6 +168,8 @@ export default function PublicLayout() {
     ...INFO_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') })),
     ...(pages.some((p) => p.kind === 'article') ? [{ to: '/maqolalar', label: lang === 'ru' ? 'Статьи' : 'Maqolalar' }] : []),
   ];
+  // hududiy sahifalar (Jizzax, Jizzax viloyati, Do'stlik) — bazada sahifasi bo'lsagina futerda chiqadi
+  const regionLinks = REGION_SLUGS.map((s) => pages.find((p) => p.slug === s && p.kind !== 'article')).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') }));
   const inNav = new Set(nav.map((n) => n.to));
   const more = [
     settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc') },
@@ -262,6 +268,9 @@ export default function PublicLayout() {
             )}
             {(lang === 'ru' ? settings.hours_ru : settings.hours_uz) && (
               <div><div className="label !text-white/55">{t('footer.hours')}</div><div className="whitespace-pre-line text-white/80">{lang === 'ru' ? settings.hours_ru : settings.hours_uz}</div></div>
+            )}
+            {regionLinks.length > 0 && (
+              <div><div className="label !text-white/55">{t('footer.regions')}</div>{regionLinks.map((l) => <Link key={l.to} to={l.to} className="block font-semibold text-white/80 hover:text-white">{l.label}</Link>)}</div>
             )}
           </div>
           <div className="space-y-4 text-sm">

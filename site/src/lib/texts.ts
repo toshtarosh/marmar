@@ -64,6 +64,7 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'footer.phone': { grp: 'Pastki qism', uz: 'Telefon', ru: 'Телефон' },
   'footer.privacy': { grp: 'Pastki qism', uz: 'Maxfiylik siyosati', ru: 'Политика конфиденциальности' },
   'footer.map': { grp: 'Pastki qism', uz: "Xaritada ko'rish", ru: 'Открыть на карте' },
+  'footer.regions': { grp: 'Pastki qism', uz: 'Hududlar', ru: 'Регионы' },
 
   'cookie.text': { grp: 'Maxfiylik', uz: "Roziligingiz bilan sayt Yandex Metrika (cookie) orqali tashriflar statistikasini yig'adi. Ism va telefon raqamingiz unga yuborilmaydi.", ru: 'С вашего согласия сайт собирает статистику посещений через Яндекс Метрику (cookie). Имя и телефон туда не передаются.' },
   'cookie.accept': { grp: 'Maxfiylik', uz: 'Roziman', ru: 'Согласен' },

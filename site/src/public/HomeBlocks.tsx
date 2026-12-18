@@ -15,6 +15,7 @@ import ProductCard from './ProductCard';
 import PortfolioCard from './PortfolioCard';
 import OrderForm from './OrderForm';
 import { GallerySection, HeroArt, SmartLink } from './sections';
+import { REGION_SLUGS } from './InfoPages';
 
 type P = { s?: Section; stone?: boolean };
 
@@ -298,8 +299,10 @@ export function HomeFaq({ stone, page }: P & { page: SitePage }) {
 }
 
 /* ---------------- 11. FILIALLAR VA ALOQA ---------------- */
-export function HomeBranches({ s, stone }: P) {
-  const { t, settings, lang } = useSite();
+export function HomeBranches({ s, stone, regions }: P & { regions?: boolean }) {
+  const { t, settings, lang, pages, loc } = useSite();
+  // filial id'si hududiy sahifa slug'i bilan bir xil bo'lsa (dostlik, jizzax) va sahifa bazada bo'lsa — havola (faqat /aloqa'da)
+  const regionPage = (id: string) => (regions && (REGION_SLUGS as readonly string[]).includes(id) ? pages.find((p) => p.slug === id && p.kind !== 'article') : undefined);
   const [map, setMap] = useState('');
   const list = settings.branches.filter((b) => b.name_uz || b.address_uz);
   const hours = lang === 'ru' ? settings.hours_ru : settings.hours_uz;
@@ -327,6 +330,7 @@ export function HomeBranches({ s, stone }: P) {
                   {route && <a href={route} target="_blank" rel="noopener noreferrer" className="btn-ghost !min-h-[44px] !px-4 !py-2 text-[14px]"><Navigation size={15} />{t('branch.route')}</a>}
                   {showMap && hasCoords(b) && map !== b.id && <button type="button" onClick={() => setMap(b.id)} className="btn-ghost !min-h-[44px] !px-4 !py-2 text-[14px]"><MapPin size={15} />{t('home.br.map')}</button>}
                 </div>
+                {regionPage(b.id) && <Link to={`/${b.id}`} className="n-acc mt-4 inline-flex min-h-[44px] items-center gap-1.5 font-semibold hover:underline">{loc(regionPage(b.id)!, 'title')} <ArrowRight size={15} /></Link>}
               </div>
             );
           })}
