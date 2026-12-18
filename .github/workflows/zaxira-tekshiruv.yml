@@ -1,0 +1,37 @@
+name: Zaxira kalitlarini tekshirish (vaqtinchalik)
+# Faqat kalit BOR yoki YO'Qligini yozadi. Qiymatlar logga chiqmaydi (repo ochiq).
+on:
+  push:
+    branches: [claude/zaxira-diag]
+permissions:
+  contents: read
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository secrets va variables
+        env:
+          S_DB: ${{ secrets.SUPABASE_DB_URL }}
+          S_PW: ${{ secrets.BACKUP_PASSWORD }}
+          S_SK: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          V_DB: ${{ vars.SUPABASE_DB_URL }}
+          V_PW: ${{ vars.BACKUP_PASSWORD }}
+          V_SK: ${{ vars.SUPABASE_SERVICE_KEY }}
+        run: |
+          for n in S_DB S_PW S_SK V_DB V_PW V_SK; do if [ -n "${!n}" ]; then echo "$n: BOR"; else echo "$n: yo'q"; fi; done
+          if [ -n "$S_DB" ]; then
+            case "$S_DB" in postgres://*|postgresql://*) echo "S_DB format: postgres URI";; *) echo "S_DB format: NOTO'G'RI (postgresql:// bilan boshlanmaydi)";; esac
+            echo "$S_DB" | grep -q 'pooler.supabase.com' && echo "S_DB: pooler manzili" || echo "S_DB: pooler emas"
+            echo "$S_DB" | grep -q 'marmar_backup.mjhthzxdctpdpsgpkawe' && echo "S_DB: foydalanuvchi marmar_backup" || echo "S_DB: boshqa foydalanuvchi"
+            psql "$S_DB" -Atc "select 'ulanish OK: '||current_user||', faqat-o''qish='||current_setting('default_transaction_read_only')" 2>&1 | sed -E 's#postgres(ql)?://[^ ]+#<URL>#g' | head -3
+          fi
+  pages-env:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: github-pages environment secrets
+        env:
+          S_DB: ${{ secrets.SUPABASE_DB_URL }}
+          S_PW: ${{ secrets.BACKUP_PASSWORD }}
+          S_SK: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: for n in S_DB S_PW S_SK; do if [ -n "${!n}" ]; then echo "$n: BOR"; else echo "$n: yo'q"; fi; done
