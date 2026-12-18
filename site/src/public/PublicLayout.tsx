@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
-import { useTheme, DARK_BG, DAY_BG, DAY_BAR } from '../lib/theme';
+import { useTheme, DARK_BG } from '../lib/theme';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
@@ -15,8 +15,11 @@ import Landscape from '../app/Landscape';
 import '../app/app.css';
 import '../app/dark.css';
 import '../app/theme.css';
+import './site-theme.css';
 import { findProduct } from '../lib/types';
 import { setLangLinks } from '../lib/langUrl';
+
+const SITE_DAY_BG = '#f5f3ef';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
@@ -32,7 +35,7 @@ function setRobots(noindex: boolean) {
 }
 
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news, reviews, products, categories, pages, loc: loc0 } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news, reviews, products, categories, pages, portfolio, gallery, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -112,13 +115,14 @@ export default function PublicLayout() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme.dark ? DARK_BG : DAY_BAR);
-    document.body.style.background = theme.dark ? DARK_BG : DAY_BG;
+    // ommaviy sayt: kunduzi och tosh rangi (ilova o'zining DAY_BAR/DAY_BG ranglarini saqlaydi)
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SITE_DAY_BG);
+    document.body.style.background = theme.dark ? DARK_BG : SITE_DAY_BG;
   }, [theme.dark]);
 
   if (!ready) {
     // yuklanish paytida faqat tinch fon (manzara yo'q)
-    return <div className="nat min-h-screen" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /></div>;
+    return <div className="nat site min-h-screen" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /></div>;
   }
 
   if (error === 'NOT_CONFIGURED') {
@@ -148,7 +152,8 @@ export default function PublicLayout() {
     { to: '/konstruktor', label: t('nav.constructor') },
     settings.sill.enabled && { to: '/padakolnik', label: t('nav.sill') },
     settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc'), at: 'xl' },
-    { to: '/#gallery', label: t('nav.gallery'), at: 'xl' },
+    // "Ishlarimiz" — faqat ko'rsatadigan ish bo'lsa (bo'sh bo'lim menyuda turmaydi)
+    (portfolio.length > 0 || gallery.length > 0) && { to: '/#gallery', label: t('nav.gallery'), at: 'xl' },
     news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), at: '2xl' },
     { to: '/#contact', label: t('nav.contact'), at: '2xl' },
   ].filter(Boolean) as { to: string; label: string; at?: 'xl' | '2xl' }[];
@@ -213,9 +218,8 @@ export default function PublicLayout() {
       </header>
 
       {open && (
-        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] 2xl:hidden">
-          <Landscape season={SEASON} className="h-[180px]" particles={false} />
-          <div className="p-6 pt-4">
+        <div className="fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] 2xl:hidden">
+          <div className="p-6 pt-5">
           <div className="flex items-center justify-between">
             <span className="n-serif text-[26px] font-semibold tracking-[0.14em]">{settings.site_name}</span>
             <button onClick={() => setOpen(false)} className="n-icon-btn" aria-label="Yopish"><X size={20} /></button>
@@ -232,8 +236,8 @@ export default function PublicLayout() {
 
       <main key={loc.pathname} className="n-page"><Outlet /></main>
 
-      {/* futer ustida naqsh tasmasi (ranglari theme.css da: kunduzi ko'k + terrakota, tunda granit + oltin) */}
-      <div className="naqsh-tasma mt-10" aria-hidden="true" />
+      {/* futer ustida naqsh tasmasi (ranglari: site-theme.css — grafit + oltin; bosh sahifada yakuniy to'q blokka yopishadi) */}
+      <div className={cls('naqsh-tasma', loc.pathname !== '/' && 'mt-10')} aria-hidden="true" />
       <footer id="footer" className="bg-[#22303a] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
           <div>
@@ -280,11 +284,13 @@ export default function PublicLayout() {
         </div>
       </footer>
 
-      {/* telefonda pastki tezkor panel */}
-      <div className="n-glass fixed inset-x-3 bottom-0 z-40 flex gap-2 rounded-[24px] p-2 sm:hidden" style={{ marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
-        {phone && <a href={phoneHref(phone)} className="btn-ghost shrink-0 whitespace-nowrap !px-4"><Phone size={16} />{t('btn.call')}</a>}
-        <Link to="/buyurtma" className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-3">{t('btn.order')}</Link>
-      </div>
+      {/* telefonda pastki tezkor panel: Qo'ng'iroq | Telegram | Buyurtma (buyurtma sahifasida — faqat birinchi ikkisi).
+          Futerning pastki chizig'ida (pb-40) panel uchun joy qoldirilgan — kontentni yopmaydi. */}
+      <nav className="m-bar" aria-label={lang === 'ru' ? 'Быстрая связь' : 'Tezkor aloqa'}>
+        {phone && <a href={phoneHref(phone)} className="o"><Phone size={16} />{t('bar.call')}</a>}
+        {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="o"><Send size={16} />{t('bar.tg')}</a>}
+        {loc.pathname !== '/buyurtma' && <Link to="/buyurtma" className="p">{t('bar.order')}</Link>}
+      </nav>
 
       {showBanner && (
         <div className="n-card fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg p-4 sm:bottom-4">

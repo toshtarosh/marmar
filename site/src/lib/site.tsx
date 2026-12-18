@@ -3,7 +3,7 @@ import { supabase, supabaseConfigured } from './supabase';
 import { DEFAULT_TEXTS } from './texts';
 import {
   DEFAULT_CALC, DEFAULT_SETTINGS, DEFAULT_SILL, type CalcSettings, type SillSettings, type Category, type Lang, type LocalizedBlock, type Media, type News,
-  type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
+  type PortfolioItem, type Product, type ReviewsPublic, type Section, type SiteSettings, type SiteText, type SitePage,
 } from './types';
 import { isRuPath, langUrl } from './langUrl';
 import { BOOT_QUERIES } from './bootQueries.js';
@@ -19,6 +19,7 @@ interface SiteCtx {
   news: News[];
   reviews: ReviewsPublic;
   pages: SitePage[];
+  portfolio: PortfolioItem[];
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: string) => string;
@@ -42,6 +43,7 @@ interface CacheData {
   news: News[];
   reviews: ReviewsPublic;
   pages?: SitePage[];
+  portfolio?: PortfolioItem[];
 }
 const CACHE_V = 3;
 function readCache(scope: string): CacheData | null {
@@ -74,10 +76,11 @@ async function loadAll(pv: boolean): Promise<Loaded> {
     supabase.from('site_news').select('*').eq('published', true).order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(30),
     supabase.rpc('site_reviews_public', { p_limit: 40 }),
     supabase.from('site_pages').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
+    supabase.from('site_portfolio').select('*').eq('visible', true).order('sort').order('created_at', { ascending: false }),
   ]);
   return toLoaded(res as Res[], pv);
 }
-function toLoaded([st, sec, tx, cat, pr, gal, nw, rv, pgs]: Res[], pv: boolean): Loaded {
+function toLoaded([st, sec, tx, cat, pr, gal, nw, rv, pgs, pf]: Res[], pv: boolean): Loaded {
   const firstErr = [st, sec, tx, cat, pr, gal].find((r) => r.error)?.error;
   const set = st.data as { value: unknown; draft: unknown } | null;
   return {
@@ -93,6 +96,7 @@ function toLoaded([st, sec, tx, cat, pr, gal, nw, rv, pgs]: Res[], pv: boolean):
       news: nw.error ? [] : ((nw.data as News[]) || []),
       reviews: rv.error ? EMPTY_REVIEWS : ((rv.data as ReviewsPublic) || EMPTY_REVIEWS),
       pages: pgs.error ? [] : ((pgs.data as SitePage[]) || []),
+      portfolio: !pf || pf.error ? [] : ((pf.data as PortfolioItem[]) || []),
     },
   };
 }
@@ -130,6 +134,7 @@ function initialData(scope: string): CacheData | null {
 }
 
 const normProducts = (list?: Product[] | null): Product[] => (list || []).map((p) => ({ ...p, images: Array.isArray(p.images) ? p.images : [] }));
+const normPortfolio = (list?: PortfolioItem[] | null): PortfolioItem[] => (list || []).map((x) => ({ ...x, images: Array.isArray(x.images) ? x.images.filter((u) => typeof u === 'string' && u) : [] }));
 const normReviews = (r?: ReviewsPublic | null): ReviewsPublic => (r && Array.isArray(r.items) ? r : EMPTY_REVIEWS);
 
 const coord = (x: unknown): number | null => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
@@ -185,6 +190,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   const [news, setNews] = useState<News[]>(() => init?.news || []);
   const [reviews, setReviews] = useState<ReviewsPublic>(() => normReviews(init?.reviews));
   const [pages, setPages] = useState<SitePage[]>(() => init?.pages || []);
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(() => normPortfolio(init?.portfolio));
   const [preview, setPreview] = useState(false);
   const [tick, setTick] = useState(0);
   const lastLoad = useRef(0);
@@ -217,6 +223,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
     setNews(d.news || []);
     setReviews(normReviews(d.reviews));
     setPages(d.pages || []);
+    setPortfolio(normPortfolio(d.portfolio));
     setPreview(pv);
     // tanlangan til sozlamalarda yo'q bo'lsa — standart tilga o'tamiz
     setLangState((cur) => (merged.languages.includes(cur) ? cur : merged.default_lang));
@@ -302,6 +309,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
       steps: main.steps?.length ? main.steps : fb.steps,
       quote: main.quote || fb.quote,
       quote_author: main.quote_author || fb.quote_author,
+      tagline: main.tagline || fb.tagline,
     };
   }, [lang]);
 
@@ -326,7 +334,7 @@ export function SiteProvider({ children, scope = 'site' }: { children: ReactNode
   }, [lang, settings, scope]);
 
   const value: SiteCtx = {
-    ready, error, settings, sections, categories, products, gallery, news, reviews, pages, lang, setLang, t, block, loc, preview,
+    ready, error, settings, sections, categories, products, gallery, news, reviews, pages, portfolio, lang, setLang, t, block, loc, preview,
     reload: () => setTick((x) => x + 1),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

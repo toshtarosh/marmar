@@ -169,6 +169,9 @@ function SectionEditor({ s, onClose, onSaved }: { s: Section; onClose: () => voi
       <div className="space-y-3">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{lang === 'uz' ? "O'zbekcha" : 'Русский'}</div>
         <Field label="Sarlavha"><input className="a-input" value={b.title || ''} onChange={(e) => setL(lang, { title: e.target.value })} /></Field>
+        {s.key === 'hero' && (
+          <Field label="Shior (sarlavha ostida)" hint="Masalan: Xotirani ehtirom bilan abadiylashtiramiz."><input className="a-input" value={b.tagline || ''} onChange={(e) => setL(lang, { tagline: e.target.value })} /></Field>
+        )}
         {['hero', 'products', 'gallery', 'contact', 'custom', 'process', 'timeline', 'stats'].includes(t) && (
           <Field label="Qo'shimcha matn"><textarea className="a-input min-h-[70px]" value={b.subtitle || ''} onChange={(e) => setL(lang, { subtitle: e.target.value })} /></Field>
         )}
@@ -216,7 +219,7 @@ function SectionEditor({ s, onClose, onSaved }: { s: Section; onClose: () => voi
       )}
       {['hero', 'about', 'custom', 'story'].includes(t) && (
         <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
-          <ImageField label="Rasm (kompyuter)" value={c.image} onChange={(url) => setC({ ...c, image: url })} folder={t === 'hero' ? 'hero' : 'general'} aspect={t === 'hero' ? 16 / 9 : 4 / 5} hint={t === 'hero' ? 'Tavsiya: 16:9, kamida 1920px' : undefined} />
+          <ImageField label="Rasm (kompyuter)" value={c.image} onChange={(url) => setC({ ...c, image: url })} folder={t === 'hero' ? 'hero' : 'general'} aspect={s.key === 'hero' ? 4 / 3 : t === 'hero' ? 16 / 9 : 4 / 5} hint={s.key === 'hero' ? "Real ish fotosi, 4:3, kamida 1200px. Marhum ismi va yuzi ko'rinmasin (yoki xiralashtirilsin)" : t === 'hero' ? 'Tavsiya: 16:9, kamida 1920px' : undefined} />
           <ImageField label="Rasm (telefon uchun, ixtiyoriy)" value={c.image_mobile} onChange={(url) => setC({ ...c, image_mobile: url })} folder={t === 'hero' ? 'hero' : 'general'} aspect={t === 'hero' ? 9 / 16 : 4 / 5} hint="Bo'sh bo'lsa kompyuter rasmi ishlatiladi" />
         </div>
       )}

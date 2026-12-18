@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mountain } from 'lucide-react';
+import { Mountain } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { money } from '../lib/format';
 import { productPath, type Product } from '../lib/types';
@@ -10,28 +10,31 @@ export function priceText(p: Product, currency: string, lang: 'uz' | 'ru', onReq
   return p.price ? money(p.price, currency, lang) : onRequest;
 }
 
-/** eager: birinchi ekrandagi kartalar (rasm kechiktirilmasdan yuklanadi) */
+/** eager: birinchi ekrandagi kartalar (rasm kechiktirilmasdan yuklanadi).
+ *  Rasm va nom — mahsulot sahifasiga; pastda "Batafsil" va "Buyurtma" (mahsulot formaga o'zi tushadi). */
 export default function ProductCard({ p, eager }: { p: Product; eager?: boolean }) {
   const { loc, t, settings, lang, categories } = useSite();
   const cat = categories.find((c) => c.id === p.category_id);
   const img = p.images[0];
+  const to = productPath(p);
+  const name = loc(p, 'name');
   return (
-    <Link to={productPath(p)} className="n-card group relative flex flex-col overflow-hidden transition hover:-translate-y-1">
-      <div className="relative aspect-[4/5] overflow-hidden" style={{ background: 'radial-gradient(120% 90% at 30% 20%, #f4f6f7 0%, #dfe5e9 55%, #c9d2d8 100%)' }}>
+    <div className="n-card group relative flex flex-col overflow-hidden">
+      <Link to={to} className="relative block aspect-[4/5] overflow-hidden bg-[color:var(--m-stone,#ebe7df)]" tabIndex={-1} aria-hidden="true">
         {img
-          ? <Img src={img} sizes={IMG_SIZES.card} alt={loc(p, 'name')} loading={eager ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-          : <div className="grid h-full w-full place-items-center text-[#8a97a3]"><Mountain size={44} strokeWidth={1.6} /></div>}
-        {p.featured && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[color:var(--acc-d)]">{t('catalog.featured')}</span>}
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        {cat && <div className="n-muted text-[12px] font-semibold">{loc(cat, 'name')}</div>}
-        <h3 className="mt-0.5 text-[16px] font-bold leading-snug">{loc(p, 'name')}</h3>
-        {p.size && <div className="n-muted mt-1 text-[12.5px] font-semibold">{t('product.size')}: {p.size}</div>}
-        <div className="mt-auto flex items-center justify-between pt-3">
-          <span className="n-acc text-[15px] font-extrabold">{priceText(p, settings.currency, lang, t('price.on_request'))}</span>
-          <span className="n-soft grid h-8 w-8 place-items-center rounded-full text-[color:var(--acc-d)] transition"><ArrowUpRight size={16} /></span>
+          ? <Img src={img} sizes={IMG_SIZES.card} alt={name} loading={eager ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+          : <span className="grid h-full w-full place-items-center text-[color:var(--ink3)]"><Mountain size={44} strokeWidth={1.6} /></span>}
+        {p.featured && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#7a5f2a]">{t('catalog.featured')}</span>}
+      </Link>
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        {(cat || p.size) && <div className="n-muted text-[12px] font-semibold">{[cat && loc(cat, 'name'), p.size].filter(Boolean).join(' · ')}</div>}
+        <h3 className="mt-0.5 text-[15.5px] font-bold leading-snug sm:text-[16px]"><Link to={to} className="hover:underline">{name}</Link></h3>
+        <div className="mt-auto pt-2.5 text-[15px] font-extrabold text-[color:var(--ink)]">{priceText(p, settings.currency, lang, t('price.on_request'))}</div>
+        <div className="mt-3 flex flex-col-reverse gap-1.5 sm:grid sm:grid-cols-2 sm:gap-2">
+          <Link to={to} className="inline-flex min-h-[40px] items-center justify-center rounded-[10px] border border-[color:var(--m-card-brd,#ddd6cb)] px-2 text-[13.5px] font-bold text-[color:var(--ink)]">{t('btn.details')}</Link>
+          <Link to={`/buyurtma?product=${encodeURIComponent(p.id)}`} className="m-card-btn !px-2 text-[13.5px]" aria-label={`${t('product.order')}: ${name}`}>{t('product.order')}</Link>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

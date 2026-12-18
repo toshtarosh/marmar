@@ -146,6 +146,7 @@ export interface LocalizedBlock {
   steps?: { t: string; d: string }[];
   quote?: string;
   quote_author?: string;
+  tagline?: string;        // bosh sahifa: sarlavha ostidagi qisqa shior
 }
 
 export interface StatItem { value: string; suffix?: string; uz: string; ru: string }
@@ -253,6 +254,28 @@ export interface SitePage {
   body_uz: string;
   body_ru: string;
   image: string;
+  visible: boolean;
+  sort: number;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Portfolio: tayyorlangan ish (site_portfolio jadvali) */
+export interface PortfolioItem {
+  id: string;
+  title_uz: string;
+  title_ru: string;
+  material_uz: string;
+  material_ru: string;
+  size: string;
+  design_uz: string;
+  design_ru: string;
+  region_uz: string;
+  region_ru: string;
+  images: string[];
+  alt_uz: string;
+  alt_ru: string;
+  product_id: string | null;
   visible: boolean;
   sort: number;
   created_at: string;

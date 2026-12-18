@@ -13,14 +13,14 @@ function newToken(): string {
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
 }
 
-export default function OrderForm({ productId }: { productId?: string }) {
+export default function OrderForm({ productId, initialComment }: { productId?: string; initialComment?: string }) {
   const { t, products, loc, lang, settings } = useSite();
   const dr = useDraft(lang, settings.currency);
   const [token, setToken] = useState(newToken);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+998 ');
   const [pid, setPid] = useState(productId || dr.draft?.calc?.productId || '');
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState(initialComment || '');
   const [files, setFiles] = useState<File[]>([]);
   // rozilik belgisini mijozning o'zi qo'yadi (oldindan belgilanmaydi)
   const [agree, setAgree] = useState(false);
@@ -34,6 +34,7 @@ export default function OrderForm({ productId }: { productId?: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { if (productId) setPid(productId); }, [productId]);
+  useEffect(() => { if (initialComment) setComment((c) => c || initialComment); }, [initialComment]);
 
   // ro'yxatdan o'tgan mijoz bo'lsa — ism va telefonni to'ldiramiz
   useEffect(() => {
@@ -152,6 +153,11 @@ export default function OrderForm({ productId }: { productId?: string }) {
       <button type="submit" disabled={busy} className="btn-gold w-full !py-3.5 text-base">
         {busy ? <><Loader2 size={18} className="animate-spin" />{t('order.sending')}</> : t('order.send')}
       </button>
+      {/* yuborilgandan keyin nima bo'ladi: javob vaqti, kelishuv, to'lov, muddat (matnlar admin "Matnlar"da) */}
+      <div className="border-t border-[color:var(--line)] pt-4">
+        <div className="text-[13.5px] font-bold text-[color:var(--ink)]">{t('order.next.title')}</div>
+        <ol className="m-next">{['order.next1', 'order.next2', 'order.next3', 'order.next4'].map((k) => <li key={k}>{t(k)}</li>)}</ol>
+      </div>
     </form>
   );
 }

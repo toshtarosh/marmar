@@ -15,6 +15,7 @@ export const BOOT_QUERIES = [
   ['nw', 'site_news?select=*&published=eq.true&order=pinned.desc,created_at.desc&limit=30'],
   ['rv', 'rpc/site_reviews_public?p_limit=40'],
   ['pgs', 'site_pages?select=*&visible=eq.true&order=sort.asc,created_at.desc'],
+  ['pf', 'site_portfolio?select=*&visible=eq.true&order=sort.asc,created_at.desc'],
 ];
 
 /** index.html <head> ga qo'yiladigan skript matni (ES5, kutubxonasiz) */
