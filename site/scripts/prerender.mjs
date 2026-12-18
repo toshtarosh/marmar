@@ -674,18 +674,20 @@ for (const lang of LANGS) {
       if (qa.length) lds.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: plain(x.a, 1000) } })) });
     }
     if (isArticle) {
-      // Muallif: hozircha kompaniya (usta haqida ma'lumot kelgach — Person bo'ladi)
+      // Muallif: ustaxona ustalari (kompaniya nomidan; usta ismi berilsa — Person bo'ladi)
       lds.push({
         '@context': 'https://schema.org', '@type': 'Article', headline: title.slice(0, 110), description: m.desc,
         ...(sp.image ? { image: [sp.image] } : {}),
         ...(sp.created_at ? { datePublished: sp.created_at } : {}), ...(sp.updated_at ? { dateModified: sp.updated_at } : {}),
         inLanguage: lang, mainEntityOfPage: abs(lang, route),
-        author: { '@type': 'Organization', name: site, url: ORIGIN + '/' },
+        author: { '@type': 'Organization', name: ru ? `мастера ${site}` : `${site} ustalari`, url: abs(lang, 'biz-haqimizda') },
         publisher: { '@type': 'Organization', '@id': ORIGIN + '/#org', name: site, logo: { '@type': 'ImageObject', url: LOGO } },
       });
     }
-    const dates = isArticle && sp.created_at
-      ? `<p><time datetime="${esc(sp.created_at)}">${w('published', lang)}: ${dmy(sp.created_at)}</time>${day(sp.updated_at) > day(sp.created_at) ? ` · <time datetime="${esc(sp.updated_at)}">${w('updated', lang)}: ${dmy(sp.updated_at)}</time>` : ''}</p>`
+    // muallif (ustaxona ustalari) va sanalar — React'dagi ArticleDates bilan bir xil
+    const author = `${ru ? 'Автор' : 'Muallif'}: <a href="${href(lang, 'biz-haqimizda')}">${esc(ru ? `мастера ${site}` : `${site} ustalari`)}</a>`;
+    const dates = isArticle
+      ? `<p>${author}${sp.created_at ? ` · <time datetime="${esc(sp.created_at)}">${w('published', lang)}: ${dmy(sp.created_at)}</time>` : ''}${sp.created_at && day(sp.updated_at) > day(sp.created_at) ? ` · <time datetime="${esc(sp.updated_at)}">${w('updated', lang)}: ${dmy(sp.updated_at)}</time>` : ''}</p>`
       : '';
     write(route, lang, {
       title: m.title, desc: m.desc, image: sp.image || ogDefault,
