@@ -19,7 +19,7 @@ export function Picture({ src, mobile, alt, className }: { src?: string; mobile?
   );
 }
 
-function SmartLink({ to, className, children }: { to: string; className: string; children: ReactNode }) {
+export function SmartLink({ to, className, children }: { to: string; className: string; children: ReactNode }) {
   if (!to) return null;
   if (/^(https?:|tel:|mailto:)/.test(to)) return <a href={to} className={className} target={to.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{children}</a>;
   const path = to.startsWith('#') ? '/' + to : to;
@@ -40,7 +40,7 @@ function Head({ title, subtitle, center }: { title?: string; subtitle?: string; 
 const Empty = ({ children }: { children: ReactNode }) => <p className="n-card n-muted p-10 text-center">{children}</p>;
 
 /** Bosh rasm o'rnida chiziladigan ravoq va yodgorlik (ranglar theme.css dagi .ha-* dan: kunduzi naqsh, tunda granit) */
-function HeroArt() {
+export function HeroArt() {
   return (
     <svg viewBox="0 0 300 290" className="h-full w-auto max-w-full" role="img" aria-label="Ravoq ichida yodgorlik tosh">
       <path className="ha-fill ha-frame" d="M30 290V120Q30 50 150 14Q270 50 270 120v170" strokeWidth="3" />

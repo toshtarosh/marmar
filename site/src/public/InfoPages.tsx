@@ -5,9 +5,15 @@ import { cls, phoneHref, telegramHref } from '../lib/format';
 import { Md, faqItems, plainText } from '../lib/md';
 import type { SitePage } from '../lib/types';
 import Breadcrumbs from './Breadcrumbs';
+import ProductCard from './ProductCard';
 
 /** Doimiy manzilli ma'lumot sahifalari (tartibi menyu va pastki ro'yxat uchun) */
 export const INFO_SLUGS = ['xizmatlar', 'uzoqdan-buyurtma', 'shartlar', 'portret', 'tosh-turlari', 'savollar'] as const;
+/**
+ * Hududiy sahifalar (/jizzax, /jizzax-viloyati, /dostlik): admin "Sahifalar"da shu slug bilan sahifa yaratilsa ochiladi,
+ * bo'lmasa — "topilmadi" (statik HTML ham yozilmaydi). Matndan keyin katalogdan mahsulotlar va filiallar chiqadi.
+ */
+export const REGION_SLUGS = ['jizzax', 'jizzax-viloyati', 'dostlik'] as const;
 
 function useT() {
   const { lang, loc } = useSite();
@@ -15,7 +21,7 @@ function useT() {
 }
 
 /** Sahifa ostidagi "buyurtma / Telegram / qo'ng'iroq" bloki */
-function Cta() {
+export function Cta() {
   const { settings } = useSite();
   const { ru } = useT();
   const phone = settings.phones[0];
@@ -69,9 +75,46 @@ export function InfoPage({ slug }: { slug: string }) {
       <h1 className="section-title">{title(p)}</h1>
       {p.image && <img src={p.image} alt={title(p)} className="mt-8 w-full rounded-2xl object-cover" loading="lazy" />}
       {p.kind === 'faq' ? <Faq text={body(p)} /> : <Md text={body(p)} className="n-muted mt-6" />}
+      {(REGION_SLUGS as readonly string[]).includes(p.slug) && <RegionExtra />}
       <Cta />
       <More except={p.slug} />
     </div>
+  );
+}
+
+/** Hududiy sahifa qo'shimchasi: katalogdan 4 ta mahsulot va filiallar (bazadagi real ma'lumot) */
+function RegionExtra() {
+  const { products, settings, t, lang } = useSite();
+  const list = [...products].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
+  const br = settings.branches.filter((b) => b.name_uz || b.address_uz);
+  const L = (v: string, ru: string) => (lang === 'ru' ? ru || v : v);
+  return (
+    <>
+      {list.length > 0 && (
+        <div className="mt-12">
+          <h2 className="font-display text-2xl font-semibold" style={{ color: 'var(--ink)' }}>{t('nav.catalog')}</h2>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5">{list.map((x) => <ProductCard key={x.id} p={x} />)}</div>
+          <Link to="/katalog" className="n-acc mt-4 inline-block font-semibold hover:underline">{t('btn.all_products')} →</Link>
+        </div>
+      )}
+      {br.length > 0 && (
+        <div className="mt-12">
+          <h2 className="font-display text-2xl font-semibold" style={{ color: 'var(--ink)' }}>{t('home.br.eyebrow')}</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {br.map((b) => {
+              const phone = b.phone || settings.phones[0] || '';
+              return (
+                <div key={b.id} className="n-card p-5">
+                  <div className="font-semibold">{L(b.name_uz, b.name_ru)}</div>
+                  {b.address_uz && <div className="n-muted mt-1 text-sm">{L(b.address_uz, b.address_ru)}</div>}
+                  {phone && <a href={phoneHref(phone)} className="mt-2 inline-flex items-center gap-2 font-bold"><Phone size={15} />{phone}</a>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

@@ -6,22 +6,22 @@
     <script>if(location.protocol==='http:'&&/(^|\.)toshtarosh\.uz$/.test(location.hostname))location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="7Z6l-V1HDqvfiC7EeBd05_gilA-EkEEzMK-wVfQ5cP8" />
-    <meta name="theme-color" content="#1d4f8a" />
+    <meta name="theme-color" content="#f5f3ef" />
     <script>try{if(!/^\/admin/.test(location.pathname)){var t=localStorage.getItem('marmar_theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(t==='dark'){document.querySelector('meta[name=theme-color]').setAttribute('content','#0b0b0c');document.documentElement.style.background='#0b0b0c'}}}catch(e){}</script>
     <!-- sayt ma'lumoti sahifa ochilishi bilan so'raladi (JS to'plamini kutmasdan): src/lib/bootQueries.js -->
     <!--boot-data-->
     <title>MARMAR — granit va marmar yodgorliklar</title>
     <meta name="description" content="Yodgorlik toshlarini tayyorlash, gravirovka va o'rnatish." />
     <link rel="icon" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- shriftlar saytning o'zida (src/fonts.css): asosiylari oldindan yuklanadi; ruscha sahifalarga kirill fayllari prerender qo'shadi -->
+    <link rel="preload" href="/fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!--fonts-ru-->
     <!-- sayt ma'lumotlari va rasmlari shu yerdan: ulanish oldindan ochiladi -->
     <link rel="preconnect" href="https://mjhthzxdctpdpsgpkawe.supabase.co" crossorigin />
     <!-- rasmlar alohida (cookie'li) ulanish orqali yuklanadi: uni ham oldindan ochamiz -->
     <link rel="preconnect" href="https://mjhthzxdctpdpsgpkawe.supabase.co" />
     <link rel="dns-prefetch" href="https://mjhthzxdctpdpsgpkawe.supabase.co" />
-    <!-- ommaviy sayt uchun 2 ta shrift: sarlavhalar Lora, matn Manrope (admin panel o'z shriftini o'zi yuklaydi) -->
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>
       // GitHub Pages 404.html dan qaytgan yo'lni tiklash
       (function () {
@@ -84,7 +84,7 @@
       }
     </script>
   </head>
-  <body style="background:#eef3f6">
+  <body style="background:#f5f3ef">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

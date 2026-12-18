@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
-import { useTheme, DARK_BG, DAY_BG, DAY_BAR } from '../lib/theme';
+import { useTheme, DARK_BG } from '../lib/theme';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
 import { metrikaHit } from '../lib/metrika';
 import SEO_PAGES from '../seo/pages.json';
-import { INFO_SLUGS } from './InfoPages';
+import { INFO_SLUGS, REGION_SLUGS } from './InfoPages';
 import { categoryMeta, findCat, productMeta, sitePageMeta, staticMeta } from '../seo/meta.js';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON } from '../app/season';
@@ -15,13 +15,16 @@ import Landscape from '../app/Landscape';
 import '../app/app.css';
 import '../app/dark.css';
 import '../app/theme.css';
+import './site-theme.css';
 import { findProduct } from '../lib/types';
 import { setLangLinks } from '../lib/langUrl';
+
+const SITE_DAY_BG = '#f5f3ef';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
 /** Ilovadagi barcha sahifa yo'llarining birinchi qismi (App.tsx) — qolganlari "topilmadi" */
-const ROUTES = new Set(['', 'katalog', 'mahsulot', 'buyurtma', 'kabinet', 'maxfiylik', 'maqolalar', 'konstruktor', 'kalkulyator', 'padakolnik', 'kuzatish', 'yangiliklar', 'sharhlar', ...INFO_SLUGS]);
+const ROUTES = new Set(['', 'katalog', 'mahsulot', 'buyurtma', 'kabinet', 'maxfiylik', 'maqolalar', 'konstruktor', 'kalkulyator', 'padakolnik', 'kuzatish', 'yangiliklar', 'sharhlar', 'portfolio', 'biz-haqimizda', 'aloqa', ...INFO_SLUGS, ...REGION_SLUGS]);
 
 /** <meta name="robots">: noindex bo'lsa qo'yiladi, aks holda olib tashlanadi */
 function setRobots(noindex: boolean) {
@@ -32,7 +35,7 @@ function setRobots(noindex: boolean) {
 }
 
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news, reviews, products, categories, pages, loc: loc0 } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news, reviews, products, categories, pages, portfolio, gallery, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -73,7 +76,7 @@ export default function PublicLayout() {
       const p = b ? findProduct(products, b) : undefined;
       found = !!p;
       if (p) m = productMeta(p, categories.find((c) => c.id === p.category_id), lang, site);
-    } else if ((INFO_SLUGS as readonly string[]).includes(a) || (a === 'maqolalar' && b)) {
+    } else if (([...INFO_SLUGS, ...REGION_SLUGS] as readonly string[]).includes(a) || (a === 'maqolalar' && b)) {
       const sp = pages.find((x) => x.slug === (b || a) && (a === 'maqolalar' ? x.kind === 'article' : x.kind !== 'article'));
       if (sp) m = sitePageMeta(sp, lang, site); else found = false;
     } else if (a === 'katalog' && b) {
@@ -82,14 +85,14 @@ export default function PublicLayout() {
     }
     if (!found) m = { title: `${ru ? 'Страница не найдена' : 'Sahifa topilmadi'} — ${site}`, desc: '' };
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (statik HTML'dagi bilan bir xil qoida)
-    const noindex = !found || a === 'kuzatish' || a === 'kabinet' || (a === 'sharhlar' && !reviews.count) || (a === 'yangiliklar' && !b && !news.length);
+    const noindex = !found || a === 'kuzatish' || a === 'kabinet' || (a === 'sharhlar' && !reviews.count) || (a === 'yangiliklar' && !b && !news.length) || (a === 'portfolio' && !portfolio.length);
     if (m.title) document.title = m.title;
     setLangLinks(loc.pathname, lang);
     setRobots(noindex);
     const md = document.querySelector('meta[name="description"]');
     if (md && m.desc) md.setAttribute('content', m.desc);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages, reviews.count, news.length]);
+  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages, reviews.count, news.length, portfolio.length]);
 
   // Cookie-oyna shriftlar yuklangach chiqadi: oldinroq chiqsa, shrift almashganda matni qayta joylashib
   // oyna siljiydi (CLS). Shrift umuman kelmasa — 4 soniyadan keyin baribir chiqadi.
@@ -112,13 +115,14 @@ export default function PublicLayout() {
 
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme.dark ? DARK_BG : DAY_BAR);
-    document.body.style.background = theme.dark ? DARK_BG : DAY_BG;
+    // ommaviy sayt: kunduzi och tosh rangi (ilova o'zining DAY_BAR/DAY_BG ranglarini saqlaydi)
+    if (m) m.setAttribute('content', theme.dark ? DARK_BG : SITE_DAY_BG);
+    document.body.style.background = theme.dark ? DARK_BG : SITE_DAY_BG;
   }, [theme.dark]);
 
   if (!ready) {
     // yuklanish paytida faqat tinch fon (manzara yo'q)
-    return <div className="nat min-h-screen" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /></div>;
+    return <div className="nat site min-h-screen" data-season={SEASON}><div className="n-backdrop" aria-hidden="true" /></div>;
   }
 
   if (error === 'NOT_CONFIGURED') {
@@ -143,25 +147,33 @@ export default function PublicLayout() {
   }
 
   // at: qaysi ekran kengligidan yuqori menyuda ko'rinadi; torroq ekranda "☰" menyuda
+  // Yuqori menyu (tasdiqlangan maket): Katalog, Xizmatlar, Portfolio, Narx va to'lov, Maqolalar, Aloqa.
+  // Sahifasi/ma'lumoti yo'q band menyuda turmaydi; qolgan sahifalar "☰" menyuda va futerda.
+  const hasPage = (slug: string) => pages.some((p) => p.slug === slug && p.kind !== 'article');
+  const hasArticles = pages.some((p) => p.kind === 'article');
   const nav = [
     { to: '/katalog', label: t('nav.catalog') },
-    { to: '/konstruktor', label: t('nav.constructor') },
-    settings.sill.enabled && { to: '/padakolnik', label: t('nav.sill') },
-    settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc'), at: 'xl' },
-    { to: '/#gallery', label: t('nav.gallery'), at: 'xl' },
-    news.length > 0 && { to: '/yangiliklar', label: t('nav.news'), at: '2xl' },
-    { to: '/#contact', label: t('nav.contact'), at: '2xl' },
+    hasPage('xizmatlar') && { to: '/xizmatlar', label: t('nav.services') },
+    portfolio.length > 0 ? { to: '/portfolio', label: t('nav.portfolio') } : gallery.length > 0 && { to: '/#gallery', label: t('nav.gallery') },
+    hasPage('shartlar') && { to: '/shartlar', label: t('nav.terms'), at: 'xl' },
+    hasArticles && { to: '/maqolalar', label: t('nav.articles'), at: 'xl' },
+    { to: '/aloqa', label: t('nav.contact') },
   ].filter(Boolean) as { to: string; label: string; at?: 'xl' | '2xl' }[];
   // admin paneldagi "Sahifalar"dan: Xizmatlar, Uzoqdan buyurtma, Shartlar, ... va Maqolalar
   const infoLinks = [
     ...INFO_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') })),
     ...(pages.some((p) => p.kind === 'article') ? [{ to: '/maqolalar', label: lang === 'ru' ? 'Статьи' : 'Maqolalar' }] : []),
   ];
+  const inNav = new Set(nav.map((n) => n.to));
   const more = [
-    { to: '/kuzatish', label: t('nav.track') },
+    settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc') },
+    { to: '/konstruktor', label: t('nav.constructor') },
+    settings.sill.enabled && { to: '/padakolnik', label: t('nav.sill') },
+    ...infoLinks.filter((l) => !inNav.has(l.to)),
+    news.length > 0 && { to: '/yangiliklar', label: t('nav.news') },
     { to: '/sharhlar', label: t('nav.reviews') },
-    ...infoLinks,
-    { to: '/#about', label: t('nav.about') },
+    { to: '/kuzatish', label: t('nav.track') },
+    { to: '/biz-haqimizda', label: t('nav.about') },
     // SMS kabinet faqat admin Sozlamalarda yoqilganda menyuda ko'rinadi
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
   ].filter(Boolean) as { to: string; label: string }[];
@@ -206,16 +218,14 @@ export default function PublicLayout() {
             {phone && <span className="hidden lg:block 2xl:hidden"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
             <Link to="/buyurtma" className="btn-gold hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
             <button onClick={theme.toggle} className="n-icon-btn" aria-label={lang === 'ru' ? 'Ночной режим' : 'Tungi rejim'} title={lang === 'ru' ? (theme.dark ? 'Дневной режим' : 'Ночной режим') : (theme.dark ? 'Kunduzgi rejim' : 'Tungi rejim')}>{theme.dark ? <Sun size={18} /> : <Moon size={18} />}</button>
-            {/* .n-icon-btn o'zi display beradi — shuning uchun ko'rinishni o'rab turgan span boshqaradi */}
-            <span className="2xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
+            <button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button>
           </div>
         </div>
       </header>
 
       {open && (
-        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] 2xl:hidden">
-          <Landscape season={SEASON} className="h-[180px]" particles={false} />
-          <div className="p-6 pt-4">
+        <div className="fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)]">
+          <div className="p-6 pt-5">
           <div className="flex items-center justify-between">
             <span className="n-serif text-[26px] font-semibold tracking-[0.14em]">{settings.site_name}</span>
             <button onClick={() => setOpen(false)} className="n-icon-btn" aria-label="Yopish"><X size={20} /></button>
@@ -232,8 +242,8 @@ export default function PublicLayout() {
 
       <main key={loc.pathname} className="n-page"><Outlet /></main>
 
-      {/* futer ustida naqsh tasmasi (ranglari theme.css da: kunduzi ko'k + terrakota, tunda granit + oltin) */}
-      <div className="naqsh-tasma mt-10" aria-hidden="true" />
+      {/* futer ustida naqsh tasmasi (ranglari: site-theme.css — grafit + oltin; bosh sahifada yakuniy to'q blokka yopishadi) */}
+      <div className={cls('naqsh-tasma', !['/', '/aloqa'].includes(loc.pathname) && 'mt-10')} aria-hidden="true" />
       <footer id="footer" className="bg-[#22303a] text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
           <div>
@@ -266,7 +276,7 @@ export default function PublicLayout() {
             )}
             {settings.map_link && !settings.branches.some((b) => b.name_uz) && <a href={settings.map_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-semibold text-white hover:text-white/80"><MapPin size={16} />{t('footer.map')}</a>}
             <div className="flex flex-col gap-2 pt-2">
-              {[{ to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, ...infoLinks, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }].map((l) => (
+              {[...(portfolio.length ? [{ to: '/portfolio', label: t('nav.portfolio') }] : []), { to: '/konstruktor', label: t('nav.constructor') }, { to: '/padakolnik', label: t('nav.sill') }, ...infoLinks, { to: '/kuzatish', label: t('nav.track') }, { to: '/sharhlar', label: t('nav.reviews') }, { to: '/yangiliklar', label: t('nav.news') }, { to: '/biz-haqimizda', label: t('nav.about') }, { to: '/aloqa', label: t('nav.contact') }].map((l) => (
                 <Link key={l.to} to={l.to} className="font-semibold text-white/80 hover:text-white">{l.label}</Link>
               ))}
             </div>
@@ -280,15 +290,22 @@ export default function PublicLayout() {
         </div>
       </footer>
 
-      {/* telefonda pastki tezkor panel */}
-      <div className="n-glass fixed inset-x-3 bottom-0 z-40 flex gap-2 rounded-[24px] p-2 sm:hidden" style={{ marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
-        {phone && <a href={phoneHref(phone)} className="btn-ghost shrink-0 whitespace-nowrap !px-4"><Phone size={16} />{t('btn.call')}</a>}
-        <Link to="/buyurtma" className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-3">{t('btn.order')}</Link>
-      </div>
+      {/* telefonda pastki tezkor panel: Qo'ng'iroq | Telegram | Buyurtma (buyurtma sahifasida — faqat birinchi ikkisi).
+          Futerning pastki chizig'ida (pb-40) panel uchun joy qoldirilgan — kontentni yopmaydi. */}
+      <nav className="m-bar" aria-label={lang === 'ru' ? 'Быстрая связь' : 'Tezkor aloqa'}>
+        {phone && <a href={phoneHref(phone)} className="o"><Phone size={16} />{t('bar.call')}</a>}
+        {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="o"><Send size={16} />{t('bar.tg')}</a>}
+        {loc.pathname !== '/buyurtma' && <Link to="/buyurtma" className="p">{t('bar.order')}</Link>}
+      </nav>
 
       {showBanner && (
         <div className="n-card fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg p-4 sm:bottom-4">
-          <p className="n-muted text-sm">{t('cookie.text')} <Link to="/maxfiylik" className="n-acc underline">{t('footer.privacy')}</Link></p>
+          {/* gaplar alohida blok: bitta katta matn bloki sekin sahifalarda LCP elementi bo'lib qolmasin (ko'rinish o'zgarmaydi) */}
+          <p className="n-muted text-sm">
+            {t('cookie.text').replace(/([.!?])\s+/g, '$1\n').split('\n').map((x, i, a) => (
+              <span key={i} className="block">{x}{i === a.length - 1 && <> <Link to="/maxfiylik" className="n-acc underline">{t('footer.privacy')}</Link></>}</span>
+            ))}
+          </p>
           <div className="mt-3 flex gap-2">
             <button className="btn-gold flex-1 !py-2" onClick={() => { setConsent('yes'); setC('yes'); }}>{t('cookie.accept')}</button>
             <button className="btn-ghost flex-1 !py-2" onClick={() => { setConsent('no'); setC('no'); }}>{t('cookie.decline')}</button>

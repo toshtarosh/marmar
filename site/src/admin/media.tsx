@@ -8,7 +8,7 @@ import { Empty, Loading, Modal, useToast } from './ui';
 
 export const FOLDERS: { key: string; label: string }[] = [
   { key: 'general', label: 'Umumiy' }, { key: 'hero', label: 'Bosh rasm' }, { key: 'product', label: 'Mahsulot' },
-  { key: 'gallery', label: 'Galereya' }, { key: 'logo', label: 'Logo / ikonka' },
+  { key: 'gallery', label: 'Galereya' }, { key: 'portfolio', label: 'Portfolio' }, { key: 'logo', label: 'Logo / ikonka' },
 ];
 
 function rid() {

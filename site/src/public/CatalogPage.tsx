@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { PRODUCT_TYPES } from '../lib/types';
 import { useSite } from '../lib/site';
 import { cls } from '../lib/format';
+import { Md } from '../lib/md';
 import { catSlug, findCat } from '../seo/meta.js';
 import ProductCard from './ProductCard';
 import Breadcrumbs from './Breadcrumbs';
@@ -26,6 +27,8 @@ export default function CatalogPage() {
       <Breadcrumbs items={cat ? [{ to: '/katalog', label: t('nav.catalog') }, { label: loc(cat, 'name') }] : [{ label: t('nav.catalog') }]} />
       <div className="gold-line mb-5" />
       <h1 className="section-title">{cat ? loc(cat, 'name') : t('nav.catalog')}</h1>
+      {/* toifa kirish matni (admin: Kategoriyalar → SEO); faqat shu tilda yozilgan bo'lsa */}
+      {cat && (lang === 'ru' ? cat.intro_ru : cat.intro_uz) && <Md text={(lang === 'ru' ? cat.intro_ru : cat.intro_uz) || ''} className="n-muted mt-4 max-w-3xl" />}
       {cats.length > 0 && (
         <div className="no-scrollbar -mx-4 mb-8 mt-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <Link to="/katalog" className={cls('n-chip', !cat && 'on')}>{t('catalog.all')}</Link>

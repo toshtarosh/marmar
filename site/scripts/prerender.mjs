@@ -108,19 +108,23 @@ const W = {
 };
 const w = (k, lang) => W[k][lang];
 
+// statik menyu (React'dagi yuqori menyu tartibida, keyin qolgan sahifalar); portfolio — faqat ish bo'lsa (pastda qo'shiladi)
 const NAV = [
-  ['', W.home], ['katalog', W.catalog], ['kalkulyator', T('Narx kalkulyatori', 'Калькулятор цены')], ['konstruktor', T('Konstruktor', 'Конструктор')],
-  ['padakolnik', T('Padakolnik', 'Подоконники')], ['xizmatlar', T('Xizmatlar', 'Услуги')], ['uzoqdan-buyurtma', T('Uzoqdan buyurtma', 'Заказ издалека')],
-  ['shartlar', T('Narx va shartlar', 'Цены и условия')], ['savollar', T('Savollar', 'Вопросы')], ['maqolalar', W.articles],
-  ['sharhlar', T('Sharhlar', 'Отзывы')], ['buyurtma', W.order],
+  ['', W.home], ['katalog', W.catalog], ['xizmatlar', T('Xizmatlar', 'Услуги')], ['portfolio', T('Portfolio', 'Портфолио')],
+  ['shartlar', T('Narx va toʻlov', 'Цены и оплата')], ['maqolalar', W.articles], ['aloqa', T('Aloqa', 'Контакты')],
+  ['kalkulyator', T('Narx kalkulyatori', 'Калькулятор цены')], ['konstruktor', T('Konstruktor', 'Конструктор')],
+  ['padakolnik', T('Padakolnik', 'Подоконники')], ['uzoqdan-buyurtma', T('Uzoqdan buyurtma', 'Заказ издалека')],
+  ['savollar', T('Savollar', 'Вопросы')], ['sharhlar', T('Sharhlar', 'Отзывы')], ['biz-haqimizda', T('Biz haqimizda', 'О нас')], ['buyurtma', W.order],
 ];
+// hududiy sahifalar (src/public/InfoPages.tsx REGION_SLUGS bilan bir xil)
+const REGION_SLUGS = ['jizzax', 'jizzax-viloyati', 'dostlik'];
 
 // ---------- ma'lumotlar ----------
 const [settingsRow] = await sb('settings', 'site_settings?select=value&key=eq.main');
 if (!settingsRow?.value) throw new Error('prerender: site_settings (main) topilmadi — yigʻish toʻxtatildi');
 const S = settingsRow.value;
 const seo = S.seo || {};
-const catsAll = (await sb('cats', 'site_categories?select=id,slug,name_uz,name_ru&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
+const catsAll = (await sb('cats', 'site_categories?select=*&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
 const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image,created_at,updated_at&visible=eq.true&order=sort');
 const articles = spages.filter((p) => p.kind === 'article' && /^[a-z0-9-]{2,60}$/.test(p.slug || ''));
 const prods = (await sb('prods', 'site_products?select=id,slug,category_id,name_uz,name_ru,desc_uz,desc_ru,price,images,size,material,updated_at&visible=eq.true&order=sort.asc,created_at.desc'))
@@ -129,6 +133,27 @@ const sections = (await sb('sections', 'site_sections?select=key,type,content,so
 const news = await sb('news', 'site_news?select=id,title_uz,title_ru,body_uz,body_ru,created_at&published=eq.true&order=created_at.desc&limit=20');
 const reviews = await sb('reviews', 'rpc/site_reviews_public', { p_limit: 1 });
 const reviewCount = Number((Array.isArray(reviews) ? reviews[0] : reviews)?.count) || 0;
+// ixtiyoriy ma'lumotlar: bo'lmasa (jadval yo'q / xato) — sayt baribir yig'iladi, shu qism chiqmaydi
+async function sbOptional(key, q) {
+  try { return await sb(key, q); } catch (e) { console.warn(`prerender: ${key} olinmadi (${e?.message || e}) — shu qism chiqmaydi`); return []; }
+}
+const dbTexts = await sbOptional('texts', 'site_texts?select=key,uz,ru');
+const portfolio = (await sbOptional('portfolio', 'site_portfolio?select=id,title_uz,title_ru,material_uz,material_ru,size,design_uz,design_ru,region_uz,region_ru,images,alt_uz,alt_ru,product_id,updated_at&visible=eq.true&order=sort.asc,created_at.desc'))
+  .map((x) => ({ ...x, images: Array.isArray(x.images) ? x.images.filter((u) => typeof u === 'string' && /^https:\/\//.test(u)) : [] }));
+
+/** Saytdagi qisqa matnlar: src/lib/texts.ts (standart) + admin "Matnlar"da o'zgartirilganlari — React bilan bir xil */
+if (!portfolio.length) NAV.splice(NAV.findIndex(([r]) => r === 'portfolio'), 1);
+
+function loadTexts(rows) {
+  const src = fs.readFileSync(path.resolve('src/lib/texts.ts'), 'utf8');
+  const start = src.indexOf('= {', src.indexOf('DEFAULT_TEXTS'));
+  const obj = Function(`"use strict"; return (${src.slice(start + 2, src.lastIndexOf('};') + 1)});`)();
+  for (const r of rows || []) if (r && r.key) obj[r.key] = { ...(obj[r.key] || {}), uz: r.uz || obj[r.key]?.uz || '', ru: r.ru || obj[r.key]?.ru || '' };
+  return obj;
+}
+const TX = loadTexts(dbTexts);
+/** matn (HTML uchun tayyor) */
+const tx = (k, lang) => esc((TX[k] && (TX[k][lang] || TX[k].uz)) || '');
 // mahsuloti bor toifalar — sahifa va menyu shulardan
 const cats = catsAll.filter((c) => prods.some((p) => p.category_id === c.id));
 const sec = (type) => sections.find((s) => s.type === type)?.content || {};
@@ -147,7 +172,10 @@ async function buildImageMap() {
   for (const f of [path.resolve('../img-map.json')]) {
     try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); prev = j.m || {}; pending = j.d || {}; break; } catch { /* yo'q */ }
   }
-  const want = [...new Set(prods.flatMap(imgs).filter((u) => u.startsWith(MEDIA) && !u.includes('?')).map((u) => u.slice(MEDIA.length)))];
+  // mahsulot, portfolio va bosh sahifa (hero) rasmlari
+  const heroC = sec('hero');
+  const all = [...prods.flatMap(imgs), ...portfolio.flatMap((x) => x.images), ...[heroC.image, heroC.image_mobile].filter((u) => typeof u === 'string')];
+  const want = [...new Set(all.filter((u) => u.startsWith(MEDIA) && !u.includes('?')).map((u) => u.slice(MEDIA.length)))];
   const map = {};
   let made = 0, kept = 0, skipped = 0;
   let sharp = null;
@@ -316,10 +344,16 @@ function fileFor(lang, route) {
 }
 
 /** noindex: true — sahifa ochiladi, lekin qidiruvga kirmaydi va sitemap'ga yozilmaydi */
-function write(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '', noindex = false }) {
+/** lead — sayt ko'rinishidagi birinchi ekran (hozircha bosh sahifa): React chizgan bilan bir xil o'lchamda bo'lgani uchun
+ *  LCP birinchi chizishdayoq hisoblanadi, sayt chizilganda sakrash ham bo'lmaydi */
+function write(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '', noindex = false, lead = '' }) {
   const url = abs(lang, route);
   let h = tpl;
   h = h.replace(/<html lang="[a-z]+"/, `<html lang="${lang}"`);
+  // ruscha sahifa: kirill shrift fayllari ham oldindan yuklanadi (src/fonts.css)
+  h = h.replace('<!--fonts-ru-->', lang === 'ru'
+    ? ['lora-cyrillic', 'manrope-cyrillic'].map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`).join('\n    ')
+    : '');
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
   // kompaniya va filiallar (Schema.org) — admin paneldagi filiallar ma'lumotidan
@@ -349,7 +383,10 @@ function write(route, lang, { title, desc, body, image, priority = '0.6', extraH
   const header = `<header><p><a href="${href(lang, '')}"><strong>${esc(site)}</strong></a> · <a href="${href(other, route)}" hreflang="${other}" lang="${other}">${other === 'ru' ? 'Русский' : 'Oʻzbekcha'}</a></p></header>`;
   const nav = `<nav><ul>${NAV.map(([r, n]) => `<li><a href="${href(lang, r)}">${esc(n[lang])}</a></li>`).join('')}</ul></nav>`;
   const pre = href(lang, route).replace(/(.)\/$/, '$1');
-  h = h.replace('<div id="root"></div>', `<div id="root"><div data-pre="${esc(pre)}" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#22303a;line-height:1.6">${header}<main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div>`);
+  const box = "max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#22303a;line-height:1.6";
+  h = h.replace('<div id="root"></div>', lead
+    ? `<div id="root"><div data-pre="${esc(pre)}">${lead}<div style="${box}"><main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div></div>`
+    : `<div id="root"><div data-pre="${esc(pre)}" style="${box}">${header}<main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div>`);
   for (const f of fileFor(lang, route)) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, h);
@@ -372,23 +409,113 @@ function redirect(fromRoute, toUrlPath, label) {
   written.add(fromRoute.split('/')[0]);
 }
 
+/** rasm bo'lmaganda hero chizmasi (src/public/sections.tsx HeroArt bilan bir xil) */
+const HERO_ART = '<svg viewBox="0 0 300 290" class="h-full w-auto max-w-full" role="img" aria-label="Ravoq ichida yodgorlik tosh"> <path class="ha-fill ha-frame" d="M30 290V120Q30 50 150 14Q270 50 270 120v170" stroke-width="3" /> <path class="ha-frame2" d="M46 290V124Q46 66 150 32Q254 66 254 124v166" fill="none" stroke-width="1.5" stroke-dasharray="2 5" /> <path class="ha-star" d="M150 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" /> <rect class="ha-base" x="70" y="268" width="160" height="22" rx="3" /> <path class="ha-stone" d="M92 268V120q0-34 58-34t58 34v148Z" /> <path class="ha-line" d="M102 258V124q0-26 48-26t48 26v134Z" fill="none" /> <path class="ha-moon" d="M156 108a8 8 0 1 0 0 13a6.5 6.5 0 1 1 0-13Z" /> <rect class="ha-ink" x="116" y="136" width="68" height="5" rx="2.5" /> <rect class="ha-ink" x="124" y="150" width="52" height="4" rx="2" opacity=".7" /> <rect class="ha-ink" x="130" y="166" width="40" height="3" rx="1.5" opacity=".55" /> <rect class="ha-ink" x="120" y="182" width="60" height="3" rx="1.5" opacity=".45" /> </svg>';
+const ICON_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+const ICON_SEND = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+/** bosh sahifaning birinchi ekrani: sarlavha paneli va hero (klasslar React'dagi bilan bir xil — src/public/HomeBlocks.tsx) */
+function homeLead(lang, hero, h1, tagline) {
+  const other = lang === 'ru' ? 'uz' : 'ru';
+  const c = sec('hero');
+  const img = c.image || c.image_mobile || '';
+  const nBr = BR.filter((b) => b.name_uz || b.address_uz).length;
+  const hours = lang === 'ru' ? S.hours_ru || S.hours_uz : S.hours_uz;
+  const rel = (u, d) => { const x = String(u || d); return /^https?:/.test(x) ? x : href(lang, x.replace(/^\//, '')); };
+  const brRu = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'филиал' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'филиала' : 'филиалов');
+  return `<div class="nat site" style="min-height:0">`
+    + `<header class="n-header"><div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-20">`
+    + `<a href="${href(lang, '')}" class="n-serif text-[24px] font-semibold tracking-[0.14em] text-[color:var(--ink)] md:text-[28px]">${esc(site)}</a>`
+    + `<a href="${href(other, '')}" hreflang="${other}" lang="${other}" class="text-sm font-bold">${other === 'ru' ? 'Русский' : 'Oʻzbekcha'}</a></div></header>`
+    + `<section class="m-dark m-hero"><div class="m-wrap m-hero-in"><div>`
+    + `<div class="m-eyebrow">${tx('home.eyebrow', lang)}</div><h1>${esc(h1)}</h1>`
+    + (tagline ? `<p class="m-tagline">${esc(tagline)}</p>` : '') + (hero.subtitle ? `<p class="m-desc">${esc(hero.subtitle)}</p>` : '')
+    + `<div class="m-cta">`
+    + (hero.btn1 ? `<a href="${rel(c.btn1_link, '/katalog')}" class="m-btn m-btn-light">${esc(hero.btn1)}${ICON_ARROW}</a>` : '')
+    + (hero.btn2 ? `<a href="${rel(c.btn2_link, '/kalkulyator')}" class="m-btn m-btn-line">${esc(hero.btn2)}</a>` : '')
+    + (S.telegram ? `<a href="https://t.me/${esc(String(S.telegram).replace(/^@/, ''))}" class="m-btn m-btn-gold">${ICON_SEND}${tx('home.tg', lang)}</a>` : '')
+    + `</div><div class="m-facts"><span>${tx('home.fact.workshop', lang)}</span>`
+    + (nBr ? `<span>${lang === 'ru' ? `${nBr} ${brRu(nBr)}` : `${nBr} ta filial`}</span>` : '')
+    + (hours ? `<span>${tx('home.fact.daily', lang)} ${esc(hours)}</span>` : '')
+    + `</div></div>`
+    + `<div class="m-hero-art${img ? ' photo' : ''}">${img ? `<img ${imgAttr(img, '(min-width: 900px) 560px, 92vw')} alt="${esc(h1)}" fetchpriority="high" decoding="sync">` : HERO_ART}</div>`
+    + `</div></section></div>`;
+}
+
 const articleLi = (a, lang, withDesc) => `<li><a href="${href(lang, 'maqolalar/' + a.slug)}">${esc(L(a, 'title', lang))}</a>${withDesc ? ` — ${esc(L(a, 'desc', lang) || plain(L(a, 'body', lang), 120))}` : ''}</li>`;
+
+// /portfolio: har bir ish — foto (ALT bilan), nomi, materiali, o'lchami, dizayni, hududi
+const pfRows = (x, lang) => [['pf.material', L(x, 'material', lang)], ['pf.size', x.size], ['pf.design', L(x, 'design', lang)], ['pf.region', L(x, 'region', lang)]].filter((r) => r[1]);
+function portfolioHtml(lang) {
+  return portfolio.map((x, i) => {
+    const pic = imgs(x)[0];
+    const rows = pfRows(x, lang);
+    return `<article><h2>${esc(L(x, 'title', lang))}</h2>`
+      + (pic ? `<img ${imgAttr(pic, '(min-width: 1000px) 400px, (min-width: 640px) 46vw, 92vw')} alt="${esc(L(x, 'alt', lang) || L(x, 'title', lang))}" loading="${i < 3 ? 'eager' : 'lazy'}" style="max-width:100%;height:auto;display:block;margin:12px 0">` : '')
+      + (rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${tx(k, lang)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '')
+      + `<p><a href="${href(lang, 'buyurtma')}">${tx('pf.order', lang)}</a></p></article>`;
+  }).join('');
+}
+// /biz-haqimizda: "about" bo'limi matni, nima uchun MARMAR, xizmatlar, ish bosqichlari
+function aboutHtml(lang) {
+  const about = sec('about')[lang] || {}, proc = sec('process')[lang] || {};
+  const page = pages['biz-haqimizda'];
+  return `<h1>${esc(about.title || L(page, 'h1', lang))}</h1>${about.body ? `<p>${esc(about.body)}</p>` : ''}`
+    + `<h2>${tx('home.why.title', lang)}</h2><ol>${[1, 2, 3, 4, 5, 6].filter((i) => TX[`home.why${i}.t`]).map((i) => `<li><strong>${tx(`home.why${i}.t`, lang)}</strong> — ${tx(`home.why${i}.d`, lang)}</li>`).join('')}</ol>`
+    + `<h2>${tx('home.svc.title', lang)}</h2><ul>${[1, 2, 3, 4].map((i) => `<li><strong>${tx(`home.svc${i}.t`, lang)}</strong> — ${tx(`home.svc${i}.d`, lang)}</li>`).join('')}</ul>`
+    + (Array.isArray(proc.steps) && proc.steps.length ? `<h2>${esc(proc.title || tx('home.steps.eyebrow', lang))}</h2><ol>${proc.steps.map((x) => `<li><strong>${esc(x.t)}</strong> — ${esc(x.d)}</li>`).join('')}</ol>` : '')
+    + `<p><a href="${href(lang, 'aloqa')}">${w('branches', lang)}</a> · <a href="${href(lang, 'buyurtma')}">${w('order', lang)}</a></p>`;
+}
+// /aloqa: telefonlar, Telegram, ish vaqti (filiallar — pastki qismda, branchesHtml), ariza
+function contactHtml(lang) {
+  const tg = String(S.telegram || '').replace(/^@/, '');
+  const hours = L(S, 'hours', lang);
+  return `<ul>${(S.phones || []).map((p) => `<li>${w('phone', lang)}: <a href="tel:${e164(p)}">${esc(p)}</a></li>`).join('')}`
+    + (tg ? `<li>${w('tg', lang)}: <a href="https://t.me/${esc(tg)}">${esc(S.telegram)}</a></li>` : '')
+    + (hours ? `<li>${w('hours', lang)}: ${esc(hours)}</li>` : '') + '</ul>'
+    + `<h2>${tx('order.next.title', lang)}</h2><ol>${[1, 2, 3, 4].map((i) => `<li>${tx(`order.next${i}`, lang)}</li>`).join('')}</ol>`
+    + `<p><a href="${href(lang, 'buyurtma')}">${w('order', lang)}</a></p>`;
+}
 
 // ---------- sahifalar (har biri ikki tilda) ----------
 for (const lang of LANGS) {
   const ru = lang === 'ru';
-  // Bosh sahifa
+  // Bosh sahifa: React'dagi tuzilma bilan bir xil (src/public/HomePage.tsx): hero va 12 bo'lim
   const home = pages[''];
   const hero = sec('hero')[lang] || {}, prodSec = sec('products')[lang] || {}, proc = sec('process')[lang] || {}, about = sec('about')[lang] || {};
+  const galSec = sec('gallery')[lang] || {}, contactSec = sec('contact')[lang] || {};
+  const hmUz = sec('hero').uz || {};
+  const h1 = hero.title || hmUz.title || L(home, 'h1', lang);
+  const tagline = hero.tagline || hmUz.tagline || '';
+  const has = (slug) => spages.some((x) => x.slug === slug && x.kind !== 'article');
+  const svc = [['svc1', 'katalog'], ['svc2', has('portret') ? 'portret' : 'xizmatlar'], ['svc3', has('xizmatlar') ? 'xizmatlar' : 'buyurtma'], ...(S.sill?.enabled !== false ? [['svc4', 'padakolnik']] : [])];
+  const faqPage = spages.find((x) => x.kind === 'faq' && faqItems(x.body_uz).length);
+  const faqList = faqPage ? faqItems(L(faqPage, 'body', lang)).slice(0, 5) : [];
   const hm0 = staticMeta(home, lang, seo);
   write('', lang, {
     title: hm0.title, desc: hm0.desc, image: ogDefault, priority: '1.0',
-    body: pageText(home, lang)
-      + (hero.title ? `<h2>${esc(hero.title)}</h2>${hero.subtitle ? `<p>${esc(hero.subtitle)}</p>` : ''}` : '')
-      + `<section><h2>${esc(prodSec.title || w('catalog', lang))}</h2>${prodSec.subtitle ? `<p>${esc(prodSec.subtitle)}</p>` : ''}${cats.length ? `<h3>${w('cats', lang)}</h3>${catList(lang)}` : ''}<h3>${w('products', lang)}</h3>${prodList(prods, lang)}</section>`
-      + (Array.isArray(proc.steps) && proc.steps.length ? `<section><h2>${esc(proc.title || '')}</h2><ol>${proc.steps.map((s) => `<li><strong>${esc(s.t)}</strong> — ${esc(s.d)}</li>`).join('')}</ol></section>` : '')
-      + (about.body ? `<section><h2>${esc(about.title || '')}</h2><p>${esc(about.body)}</p></section>` : '')
-      + (articles.length ? `<section><h2>${w('articles', lang)}</h2><ul>${articles.map((a) => articleLi(a, lang, false)).join('')}</ul></section>` : ''),
+    lead: homeLead(lang, hero, h1, tagline),
+    // 1. katalog
+    body: `<section><h2>${esc(prodSec.subtitle || prodSec.title || w('catalog', lang))}</h2><p>${tx('home.cat.note', lang)}</p>${cats.length ? `<h3>${w('cats', lang)}</h3>${catList(lang)}` : ''}<h3>${w('products', lang)}</h3>${prodList(prods, lang)}</section>`
+      // 2. xizmatlar
+      + `<section><h2>${tx('home.svc.title', lang)}</h2><p>${tx('home.svc.sub', lang)}</p><ul>${svc.map(([k, r]) => `<li><a href="${href(lang, r)}"><strong>${tx(`home.${k}.t`, lang)}</strong></a> — ${tx(`home.${k}.d`, lang)}</li>`).join('')}</ul></section>`
+      // 3. nima uchun MARMAR
+      + `<section><h2>${tx('home.why.title', lang)}</h2>${about.body ? `<p>${esc(about.body)}</p>` : ''}<ol>${[1, 2, 3, 4, 5, 6].filter((i) => TX[`home.why${i}.t`]).map((i) => `<li><strong>${tx(`home.why${i}.t`, lang)}</strong> — ${tx(`home.why${i}.d`, lang)}</li>`).join('')}</ol></section>`
+      // 4. portfolio (faqat ish bo'lsa)
+      + (portfolio.length ? `<section><h2>${esc(galSec.title || tx('home.pf.eyebrow', lang))}</h2><ul>${portfolio.slice(0, 3).map((x) => `<li><strong>${esc(L(x, 'title', lang))}</strong>${[L(x, 'material', lang), x.size, L(x, 'region', lang)].filter(Boolean).length ? ` — ${esc([L(x, 'material', lang), x.size, L(x, 'region', lang)].filter(Boolean).join(', '))}` : ''}</li>`).join('')}</ul></section>` : '')
+      // 5. kalkulyator
+      + `<section><h2>${tx('home.calc.title', lang)}</h2><p>${tx('home.calc.sub', lang)}</p><p>${S.calc?.enabled !== false ? `<a href="${href(lang, 'kalkulyator')}">${tx('home.calc.btn', lang)}</a> · ` : ''}<a href="${href(lang, 'konstruktor')}">${tx('home.calc.con', lang)}</a></p></section>`
+      // 6. buyurtma bosqichlari
+      + `<section><h2>${esc(proc.title || tx('home.steps.eyebrow', lang))}</h2>${Array.isArray(proc.steps) && proc.steps.length ? `<ol>${proc.steps.map((x) => `<li><strong>${esc(x.t)}</strong> — ${esc(x.d)}</li>`).join('')}</ol>` : ''}<ul>${[1, 2, 3].map((i) => `<li><strong>${tx(`home.term${i}.b`, lang)}</strong> — ${tx(`home.term${i}.s`, lang)}</li>`).join('')}</ul></section>`
+      // 7. masofaviy buyurtma
+      + `<section><h2>${tx('home.remote.title', lang)}</h2><p>${tx('home.remote.sub', lang)}</p><ol>${[1, 2, 3, 4].map((i) => `<li><strong>${tx(`home.remote${i}.t`, lang)}</strong> — ${tx(`home.remote${i}.d`, lang)}</li>`).join('')}</ol>${has('uzoqdan-buyurtma') ? `<p><a href="${href(lang, 'uzoqdan-buyurtma')}">${tx('home.remote.more', lang)}</a></p>` : ''}</section>`
+      // 8. sharhlar — faqat real sharh bo'lsa (statik HTML'da havola)
+      + (reviewCount ? `<section><h2>${tx('rev.title', lang)}</h2><p><a href="${href(lang, 'sharhlar')}">${tx('rev.all', lang)}</a></p></section>` : '')
+      // 9. maqolalar
+      + (articles.length ? `<section><h2>${tx('home.art.title', lang)}</h2><ul>${articles.slice(0, 3).map((a) => articleLi(a, lang, true)).join('')}</ul></section>` : '')
+      // 10. savollar
+      + (faqList.length ? `<section><h2>${esc(L(faqPage, 'title', lang))}</h2>${faqList.map((x) => `<h3>${esc(x.q)}</h3>${mdHtml(x.a, lang)}`).join('')}<p><a href="${href(lang, faqPage.slug)}">${tx('home.faq.more', lang)}</a></p></section>` : '')
+      // 11 (filiallar) — pastki qismda (branchesHtml); 12. ariza
+      + `<section><h2>${esc(contactSec.title || tx('order.title', lang))}</h2>${contactSec.subtitle ? `<p>${esc(contactSec.subtitle)}</p>` : ''}<ol>${[1, 2, 3, 4].map((i) => `<li>${tx(`order.next${i}`, lang)}</li>`).join('')}</ol><p><a href="${href(lang, 'buyurtma')}">${w('order', lang)}</a></p></section>`,
   });
 
   for (const [route, p] of Object.entries(pages)) {
@@ -397,11 +524,15 @@ for (const lang of LANGS) {
     if (route === 'maqolalar') body += `<ul>${articles.map((a) => articleLi(a, lang, true)).join('')}</ul>`;
     if (route === 'katalog') body += `${cats.length ? `<h2>${w('cats', lang)}</h2>${catList(lang)}` : ''}<h2>${w('products', lang)}</h2>${prodList(prods, lang)}`;
     if (route === 'yangiliklar' && news.length) body += `<ul>${news.map((n) => `<li><strong>${esc(L(n, 'title', lang))}</strong>${L(n, 'body', lang) ? ` — ${esc(plain(L(n, 'body', lang), 200))}` : ''}</li>`).join('')}</ul>`;
+    if (route === 'portfolio') body += portfolio.length ? portfolioHtml(lang) : `<p>${tx('pf.page.empty', lang)}</p><p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`;
+    if (route === 'biz-haqimizda') body = aboutHtml(lang);
+    if (route === 'aloqa') body += contactHtml(lang);
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (yupqa sahifa), lekin ochiladi
-    const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length);
+    const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length) || (route === 'portfolio' && !portfolio.length);
     const lowPrio = ['buyurtma', 'maxfiylik'].includes(route);
     const m = staticMeta(p, lang);
-    write(route, lang, { title: m.title, desc: m.desc, body, image: ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
+    const pfImg = route === 'portfolio' ? firstImg(portfolio[0]) : '';
+    write(route, lang, { title: m.title, desc: m.desc, body, image: pfImg || ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
   }
 
   for (const c of cats) {
@@ -413,7 +544,7 @@ for (const lang of LANGS) {
     write(route, lang, {
       title: m.title, desc: m.desc,
       image: firstImg(list[0]) || ogDefault, priority: '0.8', extraHead: [cardPreload(list), ldScript(crumbsLd(lang, items))].filter(Boolean).join('\n    '),
-      body: crumbs(lang, items) + `<h1>${esc(name)}</h1>${prodList(list, lang)}<p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`,
+      body: crumbs(lang, items) + `<h1>${esc(name)}</h1>${c[`intro_${lang}`] ? mdHtml(c[`intro_${lang}`], lang) : ''}${prodList(list, lang)}<p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`,
     });
   }
 
@@ -485,7 +616,8 @@ for (const lang of LANGS) {
       title: m.title, desc: m.desc, image: sp.image || ogDefault,
       extraHead: lds.map(ldScript).join('\n    '),
       priority: isArticle ? '0.6' : '0.8', lastmod: day(sp.updated_at),
-      body: crumbs(lang, items) + `<h1>${esc(title)}</h1>${dates}${mdHtml(bodyMd, lang)}`,
+      body: crumbs(lang, items) + `<h1>${esc(title)}</h1>${dates}${mdHtml(bodyMd, lang)}`
+        + (REGION_SLUGS.includes(sp.slug) && prods.length ? `<h2>${w('catalog', lang)}</h2>${prodList([...prods].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 4), lang)}` : ''),
     });
   }
 }

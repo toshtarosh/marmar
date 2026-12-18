@@ -8,7 +8,8 @@ import ProductPage from './public/ProductPage';
 import OrderPage from './public/OrderPage';
 import AccountPage from './public/AccountPage';
 import PrivacyPage from './public/PrivacyPage';
-import { ArticlePage, ArticlesPage, INFO_SLUGS, InfoPage } from './public/InfoPages';
+import { ArticlePage, ArticlesPage, INFO_SLUGS, InfoPage, REGION_SLUGS } from './public/InfoPages';
+import { AboutPage, ContactPage, PortfolioPage } from './public/CompanyPages';
 import NotFound from './public/NotFound';
 
 // Admin panel va yangi sahifalar alohida yuklanadi — mijozlar uchun sayt tezroq ochiladi
@@ -50,7 +51,10 @@ export default function App() {
         <Route path="buyurtma" element={<OrderPage />} />
         <Route path="kabinet" element={<AccountPage />} />
         <Route path="maxfiylik" element={<PrivacyPage />} />
-        {INFO_SLUGS.map((s) => <Route key={s} path={s} element={<InfoPage slug={s} />} />)}
+        {[...INFO_SLUGS, ...REGION_SLUGS].map((s) => <Route key={s} path={s} element={<InfoPage slug={s} />} />)}
+        <Route path="portfolio" element={<PortfolioPage />} />
+        <Route path="biz-haqimizda" element={<AboutPage />} />
+        <Route path="aloqa" element={<ContactPage />} />
         <Route path="maqolalar" element={<ArticlesPage />} />
         <Route path="maqolalar/:slug" element={<ArticlePage />} />
         <Route path="konstruktor" element={L(<ConstructorPage />)} />
