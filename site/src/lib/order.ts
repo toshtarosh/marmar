@@ -1,4 +1,4 @@
-import { metrikaGoal } from './metrika';
+import { trackEvent } from './analytics';
 import { ORDER_BUCKET, supabase } from './supabase';
 import { safeFileName, shrinkForUpload } from './image';
 import { trackingIds } from './tracking';
@@ -48,6 +48,7 @@ export async function submitOrder(o: {
     },
   });
   if (error) throw error;
-  if (!(data as { duplicate?: boolean })?.duplicate) metrikaGoal('order');
+  const res = data as { no?: number; duplicate?: boolean } | null;
+  if (!res?.duplicate) trackEvent('generate_lead', { event_id: res?.no ? `order-${res.no}` : undefined, form: o.sill ? 'padakolnik' : 'buyurtma' }, String(res?.no ?? ''));
   return data as { no: number; duplicate: boolean };
 }

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { errMsg, supabase } from '../lib/supabase';
 import { mergeSettings } from '../lib/site';
+import { GA4_RE, GTM_RE } from '../lib/analytics';
 import type { Lang, SiteSettings } from '../lib/types';
 import { ImageField } from './media';
 import SillEditor, { cleanSill } from './SillEditor';
@@ -47,6 +48,8 @@ export default function SettingsPage() {
       calc: { ...s.calc, extras: s.calc.extras.filter((x) => x.uz.trim()).map((x) => ({ ...x, uz: x.uz.trim(), ru: x.ru.trim() })) },
       sill: cleanSill(s.sill),
       branches: cleanBranches(s.branches),
+      // noto'g'ri formatdagi GA4/GTM identifikatori saqlanmaydi (saytda baribir yuklanmas edi)
+      analytics: { ...s.analytics, ga4_id: GA4_RE.test(s.analytics.ga4_id) ? s.analytics.ga4_id : '', gtm_id: GTM_RE.test(s.analytics.gtm_id) ? s.analytics.gtm_id : '' },
     };
     const { error } = await supabase.from('site_settings').upsert({ key: 'main', value: clean });
     setBusy(false);
@@ -132,6 +135,14 @@ export default function SettingsPage() {
           </Field>
           <Field label="Yandex Metrika hisoblagich raqami" hint="metrika.yandex.ru'da yaratilgan hisoblagich raqami (faqat raqamlar). Bo'sh qoldirilsa Metrika o'chiq.">
             <input className="a-input" inputMode="numeric" placeholder="masalan, 98765432" value={s.analytics.metrika_id} onChange={(e) => set({ analytics: { ...s.analytics, metrika_id: e.target.value.replace(/\D/g, '').slice(0, 12) } })} />
+          </Field>
+          <Field label="Google Analytics 4 — o'lchov identifikatori" hint="analytics.google.com → Administrator → Ma'lumotlar oqimlari → G- bilan boshlanadigan identifikator. Bo'sh bo'lsa GA4 o'chiq. Yoqsangiz: (1) Maxfiylik siyosati matniga Google Analytics'ni qo'shing; (2) oqim sozlamalarida «Kengaytirilgan o'lchov → Sahifa ko'rishlari → Brauzer tarixi hodisalari»ni o'chiring — sayt sahifa ko'rilishini o'zi yuboradi, aks holda ikki marta hisoblanadi.">
+            <input className="a-input" placeholder="G-XXXXXXXXXX" value={s.analytics.ga4_id} onChange={(e) => set({ analytics: { ...s.analytics, ga4_id: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20) } })} />
+            {!!s.analytics.ga4_id && !GA4_RE.test(s.analytics.ga4_id) && <p className="mt-1 text-xs text-rose-600">Format: G-XXXXXXXXXX</p>}
+          </Field>
+          <Field label="Google Tag Manager — konteyner identifikatori" hint="Ixtiyoriy. Kiritilsa, GA4 sayt kodidan yuklanmaydi — GA4 tegini GTM ichida sozlang (sahifa ko'rilishi: «virtual_page_view» hodisasi). Yandex Metrika tegini GTM'ga qo'shmang: u sayt kodidan yuklanadi, aks holda ikki marta hisoblanadi.">
+            <input className="a-input" placeholder="GTM-XXXXXXX" value={s.analytics.gtm_id} onChange={(e) => set({ analytics: { ...s.analytics, gtm_id: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 15) } })} />
+            {!!s.analytics.gtm_id && !GTM_RE.test(s.analytics.gtm_id) && <p className="mt-1 text-xs text-rose-600">Format: GTM-XXXXXXX</p>}
           </Field>
           <Toggle checked={s.analytics.webvisor} onChange={(v) => set({ analytics: { ...s.analytics, webvisor: v } })} label="Vebvizor (tashrifchilar harakatini video kabi yozib olish). Yoqsangiz, Maxfiylik siyosati matnining 3-bandini ham yangilang" />
         </Box>
