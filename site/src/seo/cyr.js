@@ -30,7 +30,7 @@ const DICT = {
   kalkulyator: 'калькулятор', model: 'модель', padakolnik: 'подоконник',
   yanvar: 'январь', fevral: 'февраль', aprel: 'апрель', iyun: 'июнь', iyul: 'июль',
   sentabr: 'сентябрь', oktabr: 'октябрь', noyabr: 'ноябрь', dekabr: 'декабрь',
-  sement: 'цемент', aksiya: 'акция', stansiya: 'станция',
+  sement: 'цемент', aksiya: 'акция', stansiya: 'станция', kompyuter: 'компьютер',
 };
 /** O'zgarmaydigan so'zlar (brend va xizmat nomlari — foydalanuvchi tanlovi: lotincha qoladi). MARMAR — alohida (katta harfda). */
 const KEEP = new Set(['telegram', 'click', 'payme', 'instagram', 'google', 'yandex', 'whatsapp', 'youtube', 'facebook', 'sms']);
