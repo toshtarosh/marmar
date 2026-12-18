@@ -17,7 +17,8 @@ import '../app/dark.css';
 import '../app/theme.css';
 import './site-theme.css';
 import { findProduct } from '../lib/types';
-import { setLangLinks } from '../lib/langUrl';
+import { CYR_MODE, goCyr, setLangLinks } from '../lib/langUrl';
+import { cyr, isCyrRoute } from '../seo/cyr.js';
 
 const SITE_DAY_BG = '#f5f3ef';
 
@@ -40,6 +41,14 @@ export default function PublicLayout() {
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const [consent, setC] = useState<Consent>(getConsent());
+  // o'zbekcha kirill yozuvi (sozlamalarda yoqilgan bo'lsa) va shu sahifaning kirill varianti bormi
+  const cyrOn = settings.cyrillic !== false && settings.languages.includes('uz');
+  const cyrHere = cyrOn && isCyrRoute(loc.pathname);
+
+  // kirill yozuvi o'chirilgan yoki bu sahifaning kirill varianti yo'q — lotin yozuvidagi sahifa ochiladi
+  useEffect(() => {
+    if (ready && CYR_MODE && !cyrHere) location.replace(loc.pathname + loc.search + loc.hash);
+  }, [ready, cyrHere, loc.pathname, loc.search, loc.hash]);
 
   // har sahifa almashganda: menyuni yopish, hash bo'yicha scroll, tashrifni yozish
   useEffect(() => {
@@ -56,7 +65,7 @@ export default function PublicLayout() {
     if (!ready || preview) return;
     setTrackingEnabled(settings.analytics.enabled);
     const m = loc.pathname.match(/^\/mahsulot\/([^/]+)/);
-    trackPage((lang === 'ru' ? '/ru' : '') + loc.pathname, m ? findProduct(products, decodeURIComponent(m[1]))?.id : undefined, lang);
+    trackPage((lang === 'ru' ? '/ru' : CYR_MODE ? '/uz-cyrl' : '') + loc.pathname, m ? findProduct(products, decodeURIComponent(m[1]))?.id : undefined, lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
 
@@ -79,6 +88,10 @@ export default function PublicLayout() {
     } else if (([...INFO_SLUGS, ...REGION_SLUGS] as readonly string[]).includes(a) || (a === 'maqolalar' && b)) {
       const sp = pages.find((x) => x.slug === (b || a) && (a === 'maqolalar' ? x.kind === 'article' : x.kind !== 'article'));
       if (sp) m = sitePageMeta(sp, lang, site); else found = false;
+    } else if (a === 'biz-haqimizda') {
+      // admin "Sahifalar"dagi "biz-haqimizda" yozuvi bo'lsa — uning sarlavhasi va izohi (statik HTML bilan bir xil)
+      const sp = pages.find((x) => x.slug === 'biz-haqimizda' && x.kind !== 'article');
+      if (sp) m = sitePageMeta(sp, lang, site);
     } else if (a === 'katalog' && b) {
       const c = findCat(categories.filter((x) => products.some((p) => p.category_id === x.id)), b);
       if (c) m = categoryMeta(c, lang, site);
@@ -86,13 +99,14 @@ export default function PublicLayout() {
     if (!found) m = { title: `${ru ? 'Страница не найдена' : 'Sahifa topilmadi'} — ${site}`, desc: '' };
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (statik HTML'dagi bilan bir xil qoida)
     const noindex = !found || a === 'kuzatish' || a === 'kabinet' || (a === 'sharhlar' && !reviews.count) || (a === 'yangiliklar' && !b && !news.length) || (a === 'portfolio' && !portfolio.length);
-    if (m.title) document.title = m.title;
-    setLangLinks(loc.pathname, lang);
+    const sc = (x: string) => (CYR_MODE ? cyr(x) : x);
+    if (m.title) document.title = sc(m.title);
+    setLangLinks(loc.pathname, lang, cyrOn);
     setRobots(noindex);
     const md = document.querySelector('meta[name="description"]');
-    if (md && m.desc) md.setAttribute('content', m.desc);
+    if (md && m.desc) md.setAttribute('content', sc(m.desc));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages, reviews.count, news.length, portfolio.length]);
+  }, [ready, loc.pathname, lang, cyrOn, settings.seo, products, categories, pages, reviews.count, news.length, portfolio.length]);
 
   // Cookie-oyna shriftlar yuklangach chiqadi: oldinroq chiqsa, shrift almashganda matni qayta joylashib
   // oyna siljiydi (CLS). Shrift umuman kelmasa — 4 soniyadan keyin baribir chiqadi.
@@ -164,6 +178,8 @@ export default function PublicLayout() {
     ...INFO_SLUGS.map((s) => pages.find((p) => p.slug === s)).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') })),
     ...(pages.some((p) => p.kind === 'article') ? [{ to: '/maqolalar', label: lang === 'ru' ? 'Статьи' : 'Maqolalar' }] : []),
   ];
+  // hududiy sahifalar (Jizzax, Jizzax viloyati, Do'stlik) — bazada sahifasi bo'lsagina futerda chiqadi
+  const regionLinks = REGION_SLUGS.map((s) => pages.find((p) => p.slug === s && p.kind !== 'article')).filter((p) => !!p).map((p) => ({ to: `/${p!.slug}`, label: loc0(p!, 'title') }));
   const inNav = new Set(nav.map((n) => n.to));
   const more = [
     settings.calc.enabled && { to: '/kalkulyator', label: t('nav.calc') },
@@ -205,11 +221,17 @@ export default function PublicLayout() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {settings.languages.length > 1 && (
-              <div className="flex rounded-[14px] border border-white/80 bg-white/55 p-1 text-xs font-bold shadow-[inset_0_1px_0_#fff]">
-                {settings.languages.map((l) => (
-                  <button key={l} onClick={() => setLang(l)} className={cls('rounded-[10px] px-2.5 py-1.5 transition', lang === l ? 'bg-[color:var(--ink)] text-white' : 'text-[color:var(--ink2)]')}>
-                    {l === 'uz' ? "O'z" : 'Ру'}
+            {(settings.languages.length > 1 || cyrHere) && (
+              // data-latn: tugmalar yozuvi kirill sahifada ham o'zgarmaydi (src/lib/cyrDom.ts)
+              <div data-latn className="flex rounded-[14px] border border-white/80 bg-white/55 p-1 text-xs font-bold shadow-[inset_0_1px_0_#fff]">
+                {[
+                  ...settings.languages.filter((l) => l === 'uz').map((l) => ({ k: 'uz', label: "O'z", title: 'Oʻzbekcha (lotin)', on: lang === l && !CYR_MODE, go: () => setLang(l) })),
+                  ...(cyrHere ? [{ k: 'cyrl', label: 'Ўз', title: 'Ўзбекча (кирилл)', on: CYR_MODE, go: () => goCyr(loc.pathname) }] : []),
+                  ...settings.languages.filter((l) => l === 'ru').map((l) => ({ k: 'ru', label: 'Ру', title: 'Русский', on: lang === l, go: () => setLang(l) })),
+                ].map((b) => (
+                  <button key={b.k} onClick={b.on ? undefined : b.go} title={b.title} lang={b.k === 'cyrl' ? 'uz-Cyrl' : b.k} aria-current={b.on ? 'true' : undefined}
+                    className={cls('rounded-[10px] py-1.5 transition', cyrHere ? 'px-2 sm:px-2.5' : 'px-2.5', b.on ? 'bg-[color:var(--ink)] text-white' : 'text-[color:var(--ink2)]')}>
+                    {b.label}
                   </button>
                 ))}
               </div>
@@ -262,6 +284,9 @@ export default function PublicLayout() {
             )}
             {(lang === 'ru' ? settings.hours_ru : settings.hours_uz) && (
               <div><div className="label !text-white/55">{t('footer.hours')}</div><div className="whitespace-pre-line text-white/80">{lang === 'ru' ? settings.hours_ru : settings.hours_uz}</div></div>
+            )}
+            {regionLinks.length > 0 && (
+              <div><div className="label !text-white/55">{t('footer.regions')}</div>{regionLinks.map((l) => <Link key={l.to} to={l.to} className="block font-semibold text-white/80 hover:text-white">{l.label}</Link>)}</div>
             )}
           </div>
           <div className="space-y-4 text-sm">

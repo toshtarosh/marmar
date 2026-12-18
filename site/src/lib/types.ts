@@ -52,6 +52,8 @@ export interface SiteSettings {
   notifications: { sound: boolean; browser: boolean };
   privacy: { cookie_banner: boolean; policy_uz: string; policy_ru: string };
   sms_login: boolean;
+  /** o'zbekcha kirill yozuvidagi sahifalar (/uz-cyrl/...): bosh sahifa, katalog va boshqa 7 ta sahifa (src/seo/cyr.js) */
+  cyrillic: boolean;
   calc: CalcSettings;
   sill: SillSettings;
   branches: Branch[];
@@ -130,6 +132,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notifications: { sound: true, browser: true },
   privacy: { cookie_banner: true, policy_uz: '', policy_ru: '' },
   sms_login: false,
+  cyrillic: true,
   calc: DEFAULT_CALC,
   sill: DEFAULT_SILL,
   branches: [],

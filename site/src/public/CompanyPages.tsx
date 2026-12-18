@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Phone, Send } from 'lucide-react';
 import { useSite } from '../lib/site';
 import { phoneHref, telegramHref } from '../lib/format';
+import { Md } from '../lib/md';
 import Breadcrumbs from './Breadcrumbs';
 import PortfolioCard from './PortfolioCard';
 import { Cta } from './InfoPages';
@@ -56,14 +57,19 @@ export function PortfolioPage() {
 
 /* ---------------- /biz-haqimizda ---------------- */
 export function AboutPage() {
-  const { sections, block, t, ready } = useSite();
+  const { sections, block, t, ready, pages, loc } = useSite();
   if (!ready) return null;
   const about = sections.find((s) => s.type === 'about');
   const process = sections.find((s) => s.type === 'process');
   const b = about ? block(about) : null;
+  // admin "Sahifalar"dagi "biz-haqimizda" yozuvi (to'liq matn) bo'lsa — sarlavha va matn shundan; bo'lmasa avvalgidek
+  const sp = pages.find((p) => p.slug === 'biz-haqimizda' && p.kind !== 'article');
+  const body = sp ? loc(sp, 'body') : '';
   return (
     <div className="m-home">
-      <PageTop label={t('nav.about')} title={b?.title || t('nav.about')} lead={b?.body} />
+      <PageTop label={t('nav.about')} title={(sp && loc(sp, 'title')) || b?.title || t('nav.about')} lead={b?.body}>
+        {body && <Md text={body} className="n-muted mt-6 max-w-3xl" />}
+      </PageTop>
       <HomeWhy stone />
       <HomeServices />
       {process && <HomeSteps s={process} stone />}
@@ -87,7 +93,7 @@ export function ContactPage() {
           {settings.telegram && <a href={telegramHref(settings.telegram)} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Send size={16} />Telegram: {settings.telegram}</a>}
         </div>
       </PageTop>
-      <HomeBranches s={contact} stone />
+      <HomeBranches s={contact} stone regions />
       <HomeFinal s={contact} />
     </div>
   );

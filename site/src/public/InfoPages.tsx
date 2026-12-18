@@ -164,13 +164,17 @@ export function ArticlesPage() {
 /** 2026-12-10T08:06:41Z -> 10.12.2026 */
 const dmy = (s?: string) => { const d = String(s || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : ''; };
 
-/** Maqola sanalari (statik HTML va Schema.org Article bilan bir xil) */
+/** Maqola muallifi va sanalari (statik HTML va Schema.org Article bilan bir xil).
+ *  Muallif — ustaxona ustalari (foydalanuvchi tanlovi; usta ismi berilsa, shu yerga qo'shiladi) */
 function ArticleDates({ p, ru }: { p: SitePage; ru: boolean }) {
-  if (!dmy(p.created_at)) return null;
+  const { settings } = useSite();
+  const site = settings.site_name || 'MARMAR';
+  const author = <>{ru ? 'Автор' : 'Muallif'}: <Link to="/biz-haqimizda" className="hover:underline">{ru ? `мастера ${site}` : `${site} ustalari`}</Link></>;
+  if (!dmy(p.created_at)) return <p className="n-muted mt-3 text-sm">{author}</p>;
   const upd = String(p.updated_at || '').slice(0, 10) > String(p.created_at).slice(0, 10);
   return (
     <p className="n-muted mt-3 text-sm">
-      <time dateTime={p.created_at}>{ru ? 'Опубликовано' : 'Eʼlon qilingan'}: {dmy(p.created_at)}</time>
+      {author} · <time dateTime={p.created_at}>{ru ? 'Опубликовано' : 'Eʼlon qilingan'}: {dmy(p.created_at)}</time>
       {upd && <> · <time dateTime={p.updated_at}>{ru ? 'Обновлено' : 'Yangilangan'}: {dmy(p.updated_at)}</time></>}
     </p>
   );
