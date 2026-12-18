@@ -7,11 +7,20 @@
 //
 // Tillar: o'zbekcha — /katalog, ruscha — /ru/katalog (har biri alohida sahifa, hreflang bilan bog'langan).
 // Mahsulotlar: /mahsulot/<slug>; eski /mahsulot/<uuid> manzillari yangisiga yo'naltiriladi.
+// Toifalar: /katalog/granit (o'zbekcha manzil, src/seo/meta.js), eski /katalog/granite — yo'naltiriladi.
+// Mahsulotsiz toifalar sahifa sifatida chiqmaydi (yupqa sahifa bo'lmasin), ularning eski manzili /katalog ga.
 // Shuningdek: filiallar uchun LocalBusiness (Schema.org), sitemap.xml (hreflang bilan) va robots.txt.
 //
+// Ma'lumot olinmasa yig'ish XATO bilan to'xtaydi (sayt bo'sh katalog bilan joylanib ketmasin).
 // Sinov uchun: PRERENDER_FIXTURE=fayl.json — ma'lumot bazadan emas, shu fayldan olinadi.
+//
+// Rasmlar: SUPABASE_SERVICE_KEY berilgan bo'lsa (faqat GitHub Actions'da), mahsulot rasmlarining kichik WebP
+// nusxalari (400/720/1080 px) yasalib, site-media/v/ ga yuklanadi; ro'yxati img-map.json va sahifadagi
+// window.__IMG da. Avvalgi yig'ishda yasalganlari qayta yuklanmaydi (Supabase trafigi tejaladi).
+// Kalit bo'lmasa — yangi nusxa yasalmaydi, sayt asl rasmlarni ko'rsataveradi.
 import fs from 'node:fs';
 import path from 'node:path';
+import { CAT_ALIAS, catSlug, categoryMeta, plain, productMeta, sitePageMeta, staticMeta, fmtSom, imgVariants, IMG_SIZES, variantPath } from '../src/seo/meta.js';
 
 const ORIGIN = 'https://toshtarosh.uz';
 const DIST = path.resolve('dist');
@@ -19,25 +28,42 @@ const SB_URL = 'https://mjhthzxdctpdpsgpkawe.supabase.co';
 // ommaviy (anon) kalit — saytning o'zida ham shu turadi
 const SB_KEY = (fs.readFileSync('src/lib/supabase.ts', 'utf8').match(/DEFAULT_ANON = '([^']+)'/) || [])[1];
 const FIXTURE = process.env.PRERENDER_FIXTURE ? JSON.parse(fs.readFileSync(process.env.PRERENDER_FIXTURE, 'utf8')) : null;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || '';
+// faqat mahalliy sinov uchun: nusxalar Supabase'ga emas, shu papkaga yoziladi
+const IMG_DIR = process.env.PRERENDER_IMG_DIR || '';
 const LANGS = ['uz', 'ru'];
 
 const pages = JSON.parse(fs.readFileSync('src/seo/pages.json', 'utf8'));
-const tpl = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+let tpl = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+// shablon — vite build chiqargan toza index.html bo'lishi shart (prerender ikki marta ketma-ket ishlasa, bosh sahifa shablon bo'lib qoladi)
+if (!tpl.includes('<div id="root"></div>') || tpl.includes('data-pre=')) {
+  throw new Error('prerender: dist/index.html allaqachon qayta ishlangan — avval "vite build" ni ishga tushiring');
+}
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const som = (n, lang = 'uz') => `${Math.round(Number(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ')} ${lang === 'ru' ? 'сум' : 'soʻm'}`;
+const som = (n, lang = 'uz') => fmtSom(n, lang);
 const ldScript = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function sb(key, q) {
+/** Supabase REST: 3 marta urinadi, baribir bo'lmasa — xato (yig'ish to'xtaydi) */
+async function sb(key, q, body) {
   if (FIXTURE) return FIXTURE[key] ?? [];
-  if (!SB_KEY) return [];
-  try {
-    const r = await fetch(`${SB_URL}/rest/v1/${q}`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, signal: AbortSignal.timeout(15000) });
-    return r.ok ? await r.json() : [];
-  } catch (e) {
-    console.warn('prerender: maʼlumot olinmadi:', q.split('?')[0], e.message);
-    return [];
+  if (!SB_KEY) throw new Error('prerender: anon kalit topilmadi (src/lib/supabase.ts)');
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${q}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(20000),
+      });
+      if (r.ok) return await r.json();
+      last = new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+    } catch (e) { last = e; }
+    await sleep(1500 * (i + 1));
   }
+  throw new Error(`prerender: maʼlumot olinmadi (${q.split('?')[0]}): ${last?.message || last}`);
 }
 
 function mdInline(s, lang) {
@@ -61,10 +87,6 @@ function mdHtml(text, lang) {
     : b.t === 'ul' || b.t === 'ol' ? `<${b.t}>${b.lines.map((x) => `<li>${mdInline(x, lang)}</li>`).join('')}</${b.t}>`
     : `<${b.t}>${mdInline(b.lines[0], lang)}</${b.t}>`).join('');
 }
-const plain = (s, max = 160) => {
-  const t = String(s || '').replace(/^#+\s+/gm, '').replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/^[-•]\s+/gm, '').replace(/\s+/g, ' ').trim();
-  return t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : t;
-};
 const faqItems = (text) => String(text || '').replace(/\r/g, '').split(/^##\s+/m).map((s) => s.trim()).filter(Boolean)
   .map((s) => { const nl = s.indexOf('\n'); return nl < 0 ? { q: s, a: '' } : { q: s.slice(0, nl).trim(), a: s.slice(nl + 1).trim() }; });
 
@@ -82,7 +104,7 @@ const W = {
   products: T('Mahsulotlar', 'Изделия'), cats: T('Boʻlimlar', 'Разделы'), more: T('Shu boʻlimdagi boshqa mahsulotlar', 'Другие изделия этого раздела'),
   empty: T('Hozircha bu boʻlimda mahsulot yoʻq — narx va modellarni telefon orqali soʻrang.', 'Пока в этом разделе нет изделий — уточните модели и цены по телефону.'),
   articles: T('Foydali maqolalar', 'Полезные статьи'), news: T('Yangiliklar', 'Новости'), lang: T('Tilni tanlang', 'Выберите язык'),
-  tg: T('Telegram', 'Telegram'),
+  tg: T('Telegram', 'Telegram'), published: T('Eʼlon qilingan', 'Опубликовано'), updated: T('Yangilangan', 'Обновлено'),
 };
 const w = (k, lang) => W[k][lang];
 
@@ -95,21 +117,114 @@ const NAV = [
 
 // ---------- ma'lumotlar ----------
 const [settingsRow] = await sb('settings', 'site_settings?select=value&key=eq.main');
-const S = settingsRow?.value || {};
+if (!settingsRow?.value) throw new Error('prerender: site_settings (main) topilmadi — yigʻish toʻxtatildi');
+const S = settingsRow.value;
 const seo = S.seo || {};
-const cats = await sb('cats', 'site_categories?select=id,slug,name_uz,name_ru&visible=eq.true&order=sort');
-const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image&visible=eq.true&order=sort');
-const articles = spages.filter((p) => p.kind === 'article');
-const prods = (await sb('prods', 'site_products?select=id,slug,category_id,name_uz,name_ru,desc_uz,desc_ru,price,images,size,material,updated_at&visible=eq.true&order=sort'))
+const catsAll = (await sb('cats', 'site_categories?select=id,slug,name_uz,name_ru&visible=eq.true&order=sort')).filter((c) => /^[a-z0-9-]+$/.test(c.slug || ''));
+const spages = await sb('spages', 'site_pages?select=slug,kind,title_uz,title_ru,desc_uz,desc_ru,body_uz,body_ru,image,created_at,updated_at&visible=eq.true&order=sort');
+const articles = spages.filter((p) => p.kind === 'article' && /^[a-z0-9-]{2,60}$/.test(p.slug || ''));
+const prods = (await sb('prods', 'site_products?select=id,slug,category_id,name_uz,name_ru,desc_uz,desc_ru,price,images,size,material,updated_at&visible=eq.true&order=sort.asc,created_at.desc'))
   .filter((p) => /^[a-z0-9][a-z0-9-]{0,99}$/.test(p.slug || ''));
 const sections = (await sb('sections', 'site_sections?select=key,type,content,sort&enabled=eq.true&order=sort')).filter((s) => (s.sort ?? 0) < 100);
 const news = await sb('news', 'site_news?select=id,title_uz,title_ru,body_uz,body_ru,created_at&published=eq.true&order=created_at.desc&limit=20');
+const reviews = await sb('reviews', 'rpc/site_reviews_public', { p_limit: 1 });
+const reviewCount = Number((Array.isArray(reviews) ? reviews[0] : reviews)?.count) || 0;
+// mahsuloti bor toifalar — sahifa va menyu shulardan
+const cats = catsAll.filter((c) => prods.some((p) => p.category_id === c.id));
 const sec = (type) => sections.find((s) => s.type === type)?.content || {};
-const firstImg = (p) => (Array.isArray(p?.images) ? p.images.find((x) => typeof x === 'string' && /^https:\/\//.test(x)) : '') || '';
 const imgs = (p) => (Array.isArray(p?.images) ? p.images.filter((x) => typeof x === 'string' && /^https:\/\//.test(x)) : []);
+const firstImg = (p) => imgs(p)[0] || '';
 const ogDefault = firstImg(prods[0]);
-const catOf = (p) => cats.find((c) => c.id === p.category_id);
+const catOf = (p) => catsAll.find((c) => c.id === p.category_id);
 const site = S.site_name || 'MARMAR';
+
+// ---------- rasmlar: kichik WebP nusxalar ----------
+const MEDIA = `${SB_URL}/storage/v1/object/public/site-media/`;
+const WIDTHS = [400, 720, 1080];
+/** { "product/2026/x.png": [asl eni, asl bo'yi, [nusxa enlari]] } */
+async function buildImageMap() {
+  let prev = {}, pending = {};
+  for (const f of [path.resolve('../img-map.json')]) {
+    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); prev = j.m || {}; pending = j.d || {}; break; } catch { /* yo'q */ }
+  }
+  const want = [...new Set(prods.flatMap(imgs).filter((u) => u.startsWith(MEDIA) && !u.includes('?')).map((u) => u.slice(MEDIA.length)))];
+  const map = {};
+  let made = 0, kept = 0, skipped = 0;
+  let sharp = null;
+  if ((SERVICE_KEY || IMG_DIR) && !FIXTURE) {
+    try { sharp = (await import('sharp')).default; } catch (e) { console.warn('prerender: sharp yuklanmadi, rasm nusxalari yasalmaydi:', e.message); }
+  }
+  for (const key of want) {
+    if (Array.isArray(prev[key])) { map[key] = prev[key]; kept++; continue; }
+    if (!sharp) { skipped++; continue; }
+    try {
+      const r = await fetch(MEDIA + key.split('/').map(encodeURIComponent).join('/'), { signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error(`yuklab olinmadi: ${r.status}`);
+      const buf = Buffer.from(await r.arrayBuffer());
+      const meta = await sharp(buf).rotate().metadata();
+      const ow = meta.autoOrient?.width || meta.width, oh = meta.autoOrient?.height || meta.height;
+      if (!ow || !oh) throw new Error('oʻlchami aniqlanmadi');
+      const ws = WIDTHS.filter((x) => x < ow);
+      if (!ws.length || ws[ws.length - 1] < ow * 0.9) ws.push(Math.min(ow, WIDTHS[WIDTHS.length - 1]));
+      const widths = [...new Set(ws)].filter((x) => x <= WIDTHS[WIDTHS.length - 1]);
+      for (const wd of widths) {
+        const out = await sharp(buf).rotate().resize({ width: wd, withoutEnlargement: true }).webp({ quality: 66, effort: 5 }).toBuffer();
+        await uploadVariant(variantPath(key, wd), out);
+      }
+      map[key] = [ow, oh, widths];
+      made++;
+    } catch (e) {
+      console.warn(`prerender: rasm nusxasi yasalmadi (${key}):`, e.message);
+      skipped++;
+    }
+  }
+  // Saytda endi ishlatilmaydigan rasmlarning nusxalari o'chiriladi (masalan, xodimlar rasmni almashtirsa:
+  // eski rasm nusxasi ochiq qolmasligi kerak). Kalit bo'lmasa yoki o'chirish o'xshamasa — ro'yxat
+  // img-map.json ning "d" qismida qoladi va keyingi yig'ishda yana urinib ko'riladi.
+  const gone = { ...pending };
+  for (const [k, e] of Object.entries(prev)) if (!want.includes(k) && Array.isArray(e?.[2])) gone[k] = e[2];
+  for (const k of want) delete gone[k];
+  const left = {};
+  let removed = 0;
+  for (const [k, widths] of Object.entries(gone)) {
+    const paths = (Array.isArray(widths) ? widths : []).map((w) => variantPath(k, w));
+    if (!paths.length) continue;
+    if (!(SERVICE_KEY || IMG_DIR) || FIXTURE) { left[k] = widths; continue; }
+    try { await deleteVariants(paths); removed++; } catch (e) { console.warn(`prerender: eski nusxa oʻchirilmadi (${k}):`, e.message); left[k] = widths; }
+  }
+  console.log(`prerender: rasmlar — ${made} ta yangi, ${kept} ta avvalgidan, ${skipped} ta asl holida, ${removed} ta eski rasm nusxalari oʻchirildi${Object.keys(left).length ? `, ${Object.keys(left).length} tasi navbatda` : ''}`);
+  return { m: map, d: left };
+}
+
+async function deleteVariants(paths) {
+  if (IMG_DIR) { for (const p of paths) fs.rmSync(path.join(IMG_DIR, p), { force: true }); return; }
+  const headers = { apikey: SERVICE_KEY, 'Content-Type': 'application/json' };
+  if (!SERVICE_KEY.startsWith('sb_')) headers.Authorization = `Bearer ${SERVICE_KEY}`;
+  const r = await fetch(`${SB_URL}/storage/v1/object/site-media`, { method: 'DELETE', headers, body: JSON.stringify({ prefixes: paths }), signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+
+async function uploadVariant(objPath, buf) {
+  if (IMG_DIR) { const f = path.join(IMG_DIR, objPath); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); return; }
+  const headers = { apikey: SERVICE_KEY, 'Content-Type': 'image/webp', 'cache-control': 'max-age=31536000', 'x-upsert': 'true' };
+  if (!SERVICE_KEY.startsWith('sb_')) headers.Authorization = `Bearer ${SERVICE_KEY}`;
+  const r = await fetch(`${SB_URL}/storage/v1/object/site-media/${objPath}`, { method: 'POST', headers, body: buf, signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`yuklanmadi ${objPath}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+const { m: IMG_M, d: IMG_D } = await buildImageMap();
+const IMG = { b: MEDIA, m: IMG_M };
+const imgMapJson = JSON.stringify(IMG).replace(/</g, '\\u003c');
+// React ham shu ro'yxatdan foydalanadi (src/lib/img.tsx) — har bir sahifaga qo'shiladi
+tpl = tpl.replace('</head>', `  <script>window.__IMG=${imgMapJson}</script>\n  </head>`);
+/** <img> uchun srcset/sizes/width/height atributlari (nusxa bo'lmasa — faqat src) */
+/** ro'yxat sahifalari: birinchi qatordagi 2 ta karta rasmi oldindan (faqat kichik nusxa bo'lsa — asl rasm og'ir) */
+function cardPreload(list) {
+  return list.slice(0, 2).map((p) => { const u = firstImg(p); const v = u && imgVariants(u, IMG); return v ? `<link rel="preload" as="image" href="${esc(u)}" imagesrcset="${esc(v.srcset)}" imagesizes="${esc(IMG_SIZES.card)}" />` : ''; }).filter(Boolean).join('\n    ');
+}
+function imgAttr(u, sizes) {
+  const v = imgVariants(u, IMG);
+  return v ? `src="${esc(u)}" srcset="${esc(v.srcset)}" sizes="${esc(sizes)}" width="${v.w}" height="${v.h}"` : `src="${esc(u)}"`;
+}
 
 // ---------- filiallar: ko'rinadigan matn va LocalBusiness ----------
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -142,11 +257,11 @@ function postal(addr, lang) {
     addressCountry: 'UZ',
   };
 }
+const LOGO = S.logo && /^https:\/\//.test(S.logo) ? S.logo : ORIGIN + '/favicon.png';
 function bizGraph(lang) {
-  const logo = S.logo && /^https:\/\//.test(S.logo) ? S.logo : ORIGIN + '/favicon.png';
   const tg = String(S.telegram || '').replace(/^@/, '');
   const org = {
-    '@type': 'Organization', '@id': ORIGIN + '/#org', name: site, url: ORIGIN + '/', logo,
+    '@type': 'Organization', '@id': ORIGIN + '/#org', name: site, url: ORIGIN + '/', logo: LOGO,
     description: lang === 'ru' ? 'Памятники из гранита и мрамора, гравировка, установка, подоконники.' : 'Granit va marmar yodgorlik toshlari, gravirovka, oʻrnatish, padakolniklar.',
     ...(e164((S.phones || [])[0]) ? { telephone: e164(S.phones[0]) } : {}),
     ...(tg ? { sameAs: [`https://t.me/${tg}`] } : {}),
@@ -157,7 +272,7 @@ function bizGraph(lang) {
     return {
       '@type': 'LocalBusiness', '@id': `${ORIGIN}/#${b.id}`,
       name: `${site} — ${L(b, 'name', lang)}`,
-      url: abs(lang, ''), image: ogDefault || logo, logo,
+      url: abs(lang, ''), image: ogDefault || LOGO, logo: LOGO,
       ...(tel ? { telephone: tel } : {}),
       parentOrganization: { '@id': ORIGIN + '/#org' },
       address: postal(L(b, 'address', lang), lang),
@@ -181,10 +296,12 @@ function branchesHtml(lang) {
 // ---------- umumiy qismlar ----------
 const prodLi = (p, lang) => `<li><a href="${href(lang, 'mahsulot/' + p.slug)}">${esc(L(p, 'name', lang))}</a>${p.size ? ` — ${w('size', lang).toLowerCase()} ${esc(p.size)}` : ''} — ${p.price ? som(p.price, lang) : w('onRequest', lang)}</li>`;
 const prodList = (list, lang) => list.length ? `<ul>${list.map((p) => prodLi(p, lang)).join('')}</ul>` : `<p>${w('empty', lang)}</p>`;
-const catList = (lang) => `<ul>${cats.filter((c) => /^[a-z0-9-]+$/.test(c.slug || '')).map((c) => `<li><a href="${href(lang, 'katalog/' + c.slug)}">${esc(L(c, 'name', lang))}</a></li>`).join('')}</ul>`;
+const catList = (lang) => cats.length ? `<ul>${cats.map((c) => `<li><a href="${href(lang, 'katalog/' + catSlug(c))}">${esc(L(c, 'name', lang))}</a></li>`).join('')}</ul>` : '';
 const crumbs = (lang, items) => `<nav aria-label="breadcrumb"><p>${items.map(([r, n], i) => i === items.length - 1 ? esc(n) : `<a href="${href(lang, r)}">${esc(n)}</a>`).join(' › ')}</p></nav>`;
 const crumbsLd = (lang, items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([r, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(lang, r) })) });
 const pageText = (p, lang) => `<h1>${esc(L(p, 'h1', lang))}</h1>${L(p, 'text', lang) ? `<p>${esc(L(p, 'text', lang))}</p>` : ''}`;
+const day = (s) => String(s || '').slice(0, 10);
+const dmy = (s) => { const d = day(s); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : ''; };
 
 const written = new Set();
 const sitemap = new Map(); // route -> { priority, lastmod }
@@ -198,17 +315,18 @@ function fileFor(lang, route) {
   return files;
 }
 
-function write(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '' }) {
+/** noindex: true — sahifa ochiladi, lekin qidiruvga kirmaydi va sitemap'ga yozilmaydi */
+function write(route, lang, { title, desc, body, image, priority = '0.6', extraHead = '', lastmod = '', noindex = false }) {
   const url = abs(lang, route);
   let h = tpl;
   h = h.replace(/<html lang="[a-z]+"/, `<html lang="${lang}"`);
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}" />`);
-  if (seo.keywords) h = h.replace(/<meta name="keywords"[^>]*>\s*/, '').replace('</title>', `</title>\n    <meta name="keywords" content="${esc(seo.keywords)}" />`);
   // kompaniya va filiallar (Schema.org) — admin paneldagi filiallar ma'lumotidan
   const LD_RE = /<!-- Google va Yandex uchun[^>]*-->\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/;
   h = LD_RE.test(h) ? h.replace(LD_RE, ldScript(bizGraph(lang))) : h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ldScript(bizGraph(lang)));
   const head = [
+    ...(noindex ? ['<meta name="robots" content="noindex, follow" />'] : []),
     `<link rel="canonical" href="${url}" />`,
     `<link rel="alternate" hreflang="uz" href="${abs('uz', route)}" />`,
     `<link rel="alternate" hreflang="ru" href="${abs('ru', route)}" />`,
@@ -224,26 +342,28 @@ function write(route, lang, { title, desc, body, image, priority = '0.6', extraH
     '<meta name="twitter:card" content="summary_large_image" />',
   ].join('\n    ');
   h = h.replace('</head>', `    ${head}${extraHead ? '\n    ' + extraHead : ''}\n  </head>`);
-  // JavaScriptsiz ham o'qiladigan matn (React yuklanganda createRoot uni almashtiradi)
+  // JavaScriptsiz ham o'qiladigan matn. data-pre — shu HTML qaysi manzil uchun yozilgani:
+  // manzil mos kelsa, sayt ma'lumot kelguncha shu matnni ko'rsatib turadi (bo'sh ekran o'rniga), src/main.tsx.
+  // Tizim shrifti va margin o'rniga padding: veb-shrift almashganda va sayt chizilganda sahifa siljimaydi (CLS).
   const other = lang === 'ru' ? 'uz' : 'ru';
   const header = `<header><p><a href="${href(lang, '')}"><strong>${esc(site)}</strong></a> · <a href="${href(other, route)}" hreflang="${other}" lang="${other}">${other === 'ru' ? 'Русский' : 'Oʻzbekcha'}</a></p></header>`;
   const nav = `<nav><ul>${NAV.map(([r, n]) => `<li><a href="${href(lang, r)}">${esc(n[lang])}</a></li>`).join('')}</ul></nav>`;
-  h = h.replace('<div id="root"></div>', `<div id="root"><div style="max-width:860px;margin:32px auto;padding:0 20px;font-family:Manrope,system-ui,sans-serif;color:#22303a;line-height:1.6">${header}<main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div>`);
+  const pre = href(lang, route).replace(/(.)\/$/, '$1');
+  h = h.replace('<div id="root"></div>', `<div id="root"><div data-pre="${esc(pre)}" style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#22303a;line-height:1.6">${header}<main>${body}</main>${nav}<footer>${branchesHtml(lang)}</footer></div></div>`);
   for (const f of fileFor(lang, route)) {
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, h);
   }
   const top = lang === 'ru' ? 'ru' : route.split('/')[0];
   if (top) { written.add(top); if (lang === 'ru' || !route.includes('/')) written.add(`${top}.html`); }
-  const sm = sitemap.get(route) || { priority, lastmod };
-  sitemap.set(route, sm);
+  if (!noindex && !sitemap.has(route)) sitemap.set(route, { priority, lastmod });
 }
 
 /** eski manzil -> yangi manzil (GitHub Pages 301 bera olmaydi: canonical + darhol yo'naltirish) */
 function redirect(fromRoute, toUrlPath, label) {
   const to = ORIGIN + toUrlPath;
-  const h = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>${esc(label)} — ${esc(site)}</title>`
-    + `<link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0; url=${toUrlPath}">`
+  const h = `<!doctype html><html lang="${toUrlPath.startsWith("/ru") ? "ru" : "uz"}"><head><meta charset="utf-8"><title>${esc(label)} — ${esc(site)}</title>`
+    + `<link rel="canonical" href="${to}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${toUrlPath}">`
     + `<script>location.replace(${JSON.stringify(toUrlPath)}+location.search+location.hash)</script></head>`
     + `<body><p><a href="${toUrlPath}">${esc(label)}</a></p></body></html>`;
   const f = path.join(DIST, `${fromRoute}.html`);
@@ -252,42 +372,47 @@ function redirect(fromRoute, toUrlPath, label) {
   written.add(fromRoute.split('/')[0]);
 }
 
+const articleLi = (a, lang, withDesc) => `<li><a href="${href(lang, 'maqolalar/' + a.slug)}">${esc(L(a, 'title', lang))}</a>${withDesc ? ` — ${esc(L(a, 'desc', lang) || plain(L(a, 'body', lang), 120))}` : ''}</li>`;
+
 // ---------- sahifalar (har biri ikki tilda) ----------
 for (const lang of LANGS) {
   const ru = lang === 'ru';
   // Bosh sahifa
   const home = pages[''];
   const hero = sec('hero')[lang] || {}, prodSec = sec('products')[lang] || {}, proc = sec('process')[lang] || {}, about = sec('about')[lang] || {};
+  const hm0 = staticMeta(home, lang, seo);
   write('', lang, {
-    title: (ru ? seo.title_ru : seo.title_uz) || L(home, 'title', lang), desc: (ru ? seo.desc_ru : seo.desc_uz) || L(home, 'desc', lang),
-    image: ogDefault, priority: '1.0',
+    title: hm0.title, desc: hm0.desc, image: ogDefault, priority: '1.0',
     body: pageText(home, lang)
       + (hero.title ? `<h2>${esc(hero.title)}</h2>${hero.subtitle ? `<p>${esc(hero.subtitle)}</p>` : ''}` : '')
-      + `<section><h2>${esc(prodSec.title || w('catalog', lang))}</h2>${prodSec.subtitle ? `<p>${esc(prodSec.subtitle)}</p>` : ''}<h3>${w('cats', lang)}</h3>${catList(lang)}<h3>${w('products', lang)}</h3>${prodList(prods, lang)}</section>`
+      + `<section><h2>${esc(prodSec.title || w('catalog', lang))}</h2>${prodSec.subtitle ? `<p>${esc(prodSec.subtitle)}</p>` : ''}${cats.length ? `<h3>${w('cats', lang)}</h3>${catList(lang)}` : ''}<h3>${w('products', lang)}</h3>${prodList(prods, lang)}</section>`
       + (Array.isArray(proc.steps) && proc.steps.length ? `<section><h2>${esc(proc.title || '')}</h2><ol>${proc.steps.map((s) => `<li><strong>${esc(s.t)}</strong> — ${esc(s.d)}</li>`).join('')}</ol></section>` : '')
       + (about.body ? `<section><h2>${esc(about.title || '')}</h2><p>${esc(about.body)}</p></section>` : '')
-      + (articles.length ? `<section><h2>${w('articles', lang)}</h2><ul>${articles.filter((a) => /^[a-z0-9-]{2,60}$/.test(a.slug || '')).map((a) => `<li><a href="${href(lang, 'maqolalar/' + a.slug)}">${esc(L(a, 'title', lang))}</a></li>`).join('')}</ul></section>` : ''),
+      + (articles.length ? `<section><h2>${w('articles', lang)}</h2><ul>${articles.map((a) => articleLi(a, lang, false)).join('')}</ul></section>` : ''),
   });
 
   for (const [route, p] of Object.entries(pages)) {
     if (!route) continue;
     let body = pageText(p, lang);
-    if (route === 'maqolalar') body += `<ul>${articles.filter((a) => /^[a-z0-9-]{2,60}$/.test(a.slug || '')).map((a) => `<li><a href="${href(lang, 'maqolalar/' + a.slug)}">${esc(L(a, 'title', lang))}</a> — ${esc(L(a, 'desc', lang) || plain(L(a, 'body', lang), 120))}</li>`).join('')}</ul>`;
-    if (route === 'katalog') body += `<h2>${w('cats', lang)}</h2>${catList(lang)}<h2>${w('products', lang)}</h2>${prodList(prods, lang)}`;
+    if (route === 'maqolalar') body += `<ul>${articles.map((a) => articleLi(a, lang, true)).join('')}</ul>`;
+    if (route === 'katalog') body += `${cats.length ? `<h2>${w('cats', lang)}</h2>${catList(lang)}` : ''}<h2>${w('products', lang)}</h2>${prodList(prods, lang)}`;
     if (route === 'yangiliklar' && news.length) body += `<ul>${news.map((n) => `<li><strong>${esc(L(n, 'title', lang))}</strong>${L(n, 'body', lang) ? ` — ${esc(plain(L(n, 'body', lang), 200))}` : ''}</li>`).join('')}</ul>`;
-    const noIndexish = ['kuzatish', 'buyurtma', 'maxfiylik'].includes(route);
-    write(route, lang, { title: L(p, 'title', lang), desc: L(p, 'desc', lang), body, image: ogDefault, priority: route === 'katalog' ? '0.9' : noIndexish ? '0.3' : '0.7' });
+    // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (yupqa sahifa), lekin ochiladi
+    const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length);
+    const lowPrio = ['buyurtma', 'maxfiylik'].includes(route);
+    const m = staticMeta(p, lang);
+    write(route, lang, { title: m.title, desc: m.desc, body, image: ogDefault, noindex, priority: route === 'katalog' ? '0.9' : lowPrio ? '0.3' : '0.7', extraHead: route === 'katalog' ? cardPreload(prods) : '' });
   }
 
   for (const c of cats) {
-    if (!/^[a-z0-9-]+$/.test(c.slug || '')) continue;
     const name = L(c, 'name', lang);
     const list = prods.filter((p) => p.category_id === c.id);
-    const items = [['', w('home', lang)], ['katalog', w('catalog', lang)], [`katalog/${c.slug}`, name]];
-    write(`katalog/${c.slug}`, lang, {
-      title: `${name} — ${ru ? 'каталог' : 'katalog'} | ${site}`,
-      desc: ru ? `${name}: памятники из гранита и мрамора, фото и цены. ${site}, Джизак и Дустлик.` : `${name}: granit va marmar mahsulotlari, rasmlar va narxlar. ${site}, Jizzax va Doʻstlik.`,
-      image: firstImg(list[0]) || ogDefault, priority: '0.8', extraHead: ldScript(crumbsLd(lang, items)),
+    const route = `katalog/${catSlug(c)}`;
+    const items = [['', w('home', lang)], ['katalog', w('catalog', lang)], [route, name]];
+    const m = categoryMeta(c, lang, site);
+    write(route, lang, {
+      title: m.title, desc: m.desc,
+      image: firstImg(list[0]) || ogDefault, priority: '0.8', extraHead: [cardPreload(list), ldScript(crumbsLd(lang, items))].filter(Boolean).join('\n    '),
       body: crumbs(lang, items) + `<h1>${esc(name)}</h1>${prodList(list, lang)}<p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`,
     });
   }
@@ -295,10 +420,12 @@ for (const lang of LANGS) {
   for (const p of prods) {
     const name = L(p, 'name', lang), desc0 = L(p, 'desc', lang), cat = catOf(p);
     const price = p.price ? som(p.price, lang) : w('onRequest', lang);
-    const extra = String(desc0 || '').replace(/\s+/g, ' ').trim() || (ru ? 'Изготовление, гравировка и установка.' : 'Tayyorlash, gravirovka va oʻrnatish.');
-    const sizeTxt = p.size ? (ru ? `, размер ${p.size}` : `, oʻlchami ${p.size}`) : '';
-    const items = [['', w('home', lang)], ['katalog', w('catalog', lang)], ...(cat && /^[a-z0-9-]+$/.test(cat.slug || '') ? [[`katalog/${cat.slug}`, L(cat, 'name', lang)]] : []), [`mahsulot/${p.slug}`, name]];
+    const meta = productMeta(p, cat, lang, site);
+    const catShown = cat && cats.includes(cat);
+    const items = [['', w('home', lang)], ['katalog', w('catalog', lang)], ...(catShown ? [[`katalog/${catSlug(cat)}`, L(cat, 'name', lang)]] : []), [`mahsulot/${p.slug}`, name]];
     const pics = imgs(p);
+    const sizeTxt = p.size ? (ru ? `, размер ${p.size}` : `, oʻlchami ${p.size}`) : '';
+    const extra = String(desc0 || '').replace(/\s+/g, ' ').trim() || (ru ? 'Изготовление, гравировка и установка.' : 'Tayyorlash, gravirovka va oʻrnatish.');
     const ld = {
       '@context': 'https://schema.org', '@type': 'Product', name, url: abs(lang, `mahsulot/${p.slug}`), sku: p.slug,
       ...(pics.length ? { image: pics } : {}), description: plain(`${name}${sizeTxt}. ${extra}`, 500), brand: { '@type': 'Brand', name: site },
@@ -308,13 +435,15 @@ for (const lang of LANGS) {
     };
     const related = prods.filter((x) => x.id !== p.id && x.category_id === p.category_id).slice(0, 6);
     const tel = (BR[0] && BR[0].phone) || (S.phones || [])[0];
+    // asosiy rasm (LCP) oldindan yuklanadi — React ham aynan shu srcset/sizes bilan chizadi
+    const v0 = pics[0] && imgVariants(pics[0], IMG);
+    const preload = pics[0] ? `<link rel="preload" as="image" href="${esc(pics[0])}"${v0 ? ` imagesrcset="${esc(v0.srcset)}" imagesizes="${esc(IMG_SIZES.main)}"` : ''} fetchpriority="high" />` : '';
     write(`mahsulot/${p.slug}`, lang, {
-      title: ru ? `${name} — памятник, ${price} | ${site}` : `${name} qabr toshi — ${price} | ${site}`,
-      desc: (ru ? `${name} — памятник${sizeTxt}, цена ${price}. ${extra}` : `${name} — qabr toshi${sizeTxt}, narxi ${price}. ${extra}`).slice(0, 160),
-      image: firstImg(p) || ogDefault, priority: '0.8', lastmod: String(p.updated_at || '').slice(0, 10),
-      extraHead: ldScript(ld) + '\n    ' + ldScript(crumbsLd(lang, items)),
+      title: meta.title, desc: meta.desc,
+      image: firstImg(p) || ogDefault, priority: '0.8', lastmod: day(p.updated_at),
+      extraHead: [preload, ldScript(ld), ldScript(crumbsLd(lang, items))].filter(Boolean).join('\n    '),
       body: crumbs(lang, items) + `<h1>${esc(name)}</h1>`
-        + pics.map((u, i) => `<img src="${esc(u)}" alt="${esc(name)}${i ? ` — ${i + 1}` : ''}" loading="${i ? 'lazy' : 'eager'}" style="max-width:100%;height:auto;display:block;margin:12px 0">`).join('')
+        + pics.map((u, i) => `<img ${imgAttr(u, IMG_SIZES.main)} alt="${esc(name)}${i ? ` — ${i + 1}` : ''}" loading="${i ? 'lazy' : 'eager'}" style="max-width:100%;height:auto;display:block;margin:12px 0">`).join('')
         + `<p><strong>${w('price', lang)}:</strong> ${esc(price)}</p>`
         + (p.size || p.material ? `<dl>${p.size ? `<dt>${w('size', lang)}</dt><dd>${esc(p.size)}</dd>` : ''}${p.material ? `<dt>${w('material', lang)}</dt><dd>${esc(p.material)}</dd>` : ''}</dl>` : '')
         + (desc0 ? `<div>${mdHtml(desc0, lang)}</div>` : '')
@@ -326,24 +455,58 @@ for (const lang of LANGS) {
   // Admin paneldagi "Sahifalar": Xizmatlar, Uzoqdan buyurtma, ... va maqolalar
   for (const sp of spages) {
     if (!/^[a-z0-9-]{2,60}$/.test(sp.slug || '')) continue;
-    const route = sp.kind === 'article' ? `maqolalar/${sp.slug}` : sp.slug;
-    if (sp.kind !== 'article' && Object.prototype.hasOwnProperty.call(pages, sp.slug)) continue;
+    const isArticle = sp.kind === 'article';
+    const route = isArticle ? `maqolalar/${sp.slug}` : sp.slug;
+    if (!isArticle && Object.prototype.hasOwnProperty.call(pages, sp.slug)) continue;
     const bodyMd = L(sp, 'body', lang);
-    let extraHead = '';
+    const title = L(sp, 'title', lang);
+    const m = sitePageMeta(sp, lang, site);
+    const items = [['', w('home', lang)], ...(isArticle ? [['maqolalar', w('articles', lang)]] : []), [route, title]];
+    const lds = [crumbsLd(lang, items)];
     if (sp.kind === 'faq') {
-      const items = faqItems(bodyMd).filter((x) => x.q && x.a);
-      if (items.length) extraHead = ldScript({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: plain(x.a, 1000) } })) });
+      const qa = faqItems(bodyMd).filter((x) => x.q && x.a);
+      if (qa.length) lds.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: plain(x.a, 1000) } })) });
     }
+    if (isArticle) {
+      // Muallif: hozircha kompaniya (usta haqida ma'lumot kelgach — Person bo'ladi)
+      lds.push({
+        '@context': 'https://schema.org', '@type': 'Article', headline: title.slice(0, 110), description: m.desc,
+        ...(sp.image ? { image: [sp.image] } : {}),
+        ...(sp.created_at ? { datePublished: sp.created_at } : {}), ...(sp.updated_at ? { dateModified: sp.updated_at } : {}),
+        inLanguage: lang, mainEntityOfPage: abs(lang, route),
+        author: { '@type': 'Organization', name: site, url: ORIGIN + '/' },
+        publisher: { '@type': 'Organization', '@id': ORIGIN + '/#org', name: site, logo: { '@type': 'ImageObject', url: LOGO } },
+      });
+    }
+    const dates = isArticle && sp.created_at
+      ? `<p><time datetime="${esc(sp.created_at)}">${w('published', lang)}: ${dmy(sp.created_at)}</time>${day(sp.updated_at) > day(sp.created_at) ? ` · <time datetime="${esc(sp.updated_at)}">${w('updated', lang)}: ${dmy(sp.updated_at)}</time>` : ''}</p>`
+      : '';
     write(route, lang, {
-      title: `${L(sp, 'title', lang)} — ${site}`, desc: L(sp, 'desc', lang) || plain(bodyMd), image: sp.image || ogDefault, extraHead,
-      priority: sp.kind === 'article' ? '0.6' : '0.8',
-      body: `<h1>${esc(L(sp, 'title', lang))}</h1>${mdHtml(bodyMd, lang)}`,
+      title: m.title, desc: m.desc, image: sp.image || ogDefault,
+      extraHead: lds.map(ldScript).join('\n    '),
+      priority: isArticle ? '0.6' : '0.8', lastmod: day(sp.updated_at),
+      body: crumbs(lang, items) + `<h1>${esc(title)}</h1>${dates}${mdHtml(bodyMd, lang)}`,
     });
   }
 }
 
 // eski /mahsulot/<uuid> havolalari -> /mahsulot/<slug>
 for (const p of prods) if (/^[0-9a-f-]{36}$/i.test(p.id || '')) redirect(`mahsulot/${p.id}`, `/mahsulot/${p.slug}`, p.name_uz);
+// eski toifa manzillari (/katalog/granite) -> /katalog/granit; mahsulotsiz toifa -> /katalog
+for (const c of catsAll) {
+  const shown = cats.includes(c);
+  for (const lang of LANGS) {
+    const pre = lang === 'ru' ? 'ru/' : '';
+    const target = href(lang, shown ? `katalog/${catSlug(c)}` : 'katalog');
+    if (catSlug(c) !== c.slug) redirect(`${pre}katalog/${c.slug}`, target, L(c, 'name', lang));
+    if (!shown) redirect(`${pre}katalog/${catSlug(c)}`, target, L(c, 'name', lang));
+  }
+}
+// bazadan o'chirilgan, lekin ilgari sitemap'da bo'lgan inglizcha manzillar ham /katalog ga
+for (const old of Object.keys(CAT_ALIAS)) {
+  if (catsAll.some((c) => c.slug === old)) continue;
+  for (const lang of LANGS) redirect(`${lang === 'ru' ? 'ru/' : ''}katalog/${old}`, href(lang, 'katalog'), w('catalog', lang));
+}
 
 // sitemap.xml (har bir sahifa ikki tilda, hreflang bilan) va robots.txt
 const alt = (route) => LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${abs(l, route)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs('uz', route)}"/>`;
@@ -364,8 +527,11 @@ Disallow: /ru/kabinet
 
 Sitemap: ${ORIGIN}/sitemap.xml
 `);
+// keyingi yig'ish qaysi rasm nusxalari tayyorligini shu fayldan biladi
+fs.writeFileSync(path.join(DIST, 'img-map.json'), JSON.stringify({ ...IMG, ...(Object.keys(IMG_D).length ? { d: IMG_D } : {}) }) + '\n');
 written.add('sitemap.xml');
 written.add('robots.txt');
+written.add('img-map.json');
 // ish jarayoni (workflow) qaysi fayllarni ildizga qo'shishini bilishi uchun
 fs.writeFileSync(path.join(DIST, '.seo-files'), [...written].sort().join('\n') + '\n');
-console.log(`prerender: ${sitemap.size} sahifa × ${LANGS.length} til, ${cats.length} toifa, ${prods.length} mahsulot, ${BR.length} filial`);
+console.log(`prerender: ${sitemap.size} sahifa (sitemap) × ${LANGS.length} til, ${cats.length}/${catsAll.length} toifa (mahsuloti borlari), ${prods.length} mahsulot, ${articles.length} maqola, ${BR.length} filial`);

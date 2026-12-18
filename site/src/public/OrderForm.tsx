@@ -22,7 +22,11 @@ export default function OrderForm({ productId }: { productId?: string }) {
   const [pid, setPid] = useState(productId || dr.draft?.calc?.productId || '');
   const [comment, setComment] = useState('');
   const [files, setFiles] = useState<File[]>([]);
-  const [agree, setAgree] = useState(true);
+  // rozilik belgisini mijozning o'zi qo'yadi (oldindan belgilanmaydi)
+  const [agree, setAgree] = useState(false);
+  // spam-botlarga qarshi: ko'rinmas maydon (odam to'ldirmaydi) va forma ochilgan vaqt
+  const [hp, setHp] = useState('');
+  const openedAt = useRef(Date.now());
   const [branch, setBranch] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -59,6 +63,11 @@ export default function OrderForm({ productId }: { productId?: string }) {
     if (!agree) return setErr(t('order.consent'));
     setBusy(true);
     try {
+      // bot: ko'rinmas maydon to'ldirilgan — buyurtma yuborilmaydi, xodimlarga bildirishnoma ham ketmaydi
+      if (hp.trim()) { await new Promise((r) => setTimeout(r, 1200)); setDone(0); return; }
+      // juda tez (2,5 soniyadan oldin) yuborilsa — biroz kutib, keyin yuboriladi (odam uchun sezilmaydi)
+      const wait = 2500 - (Date.now() - openedAt.current);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       const p = products.find((x) => x.id === pid) || null;
       const full = [dr.commentPrefix(), comment.trim()].filter(Boolean).join('\n\n').slice(0, 3000);
       const r = await submitOrder({
@@ -80,9 +89,9 @@ export default function OrderForm({ productId }: { productId?: string }) {
       <div className="rounded-2xl n-card p-8 text-center">
         <CheckCircle2 className="mx-auto n-acc" size={48} />
         <h3 className="mt-4 section-title !text-2xl">{t('order.success_title')}</h3>
-        <p className="mt-2 text-[color:var(--ink2)]">{t('order.success_body')} <b className="n-acc">№{done}</b></p>
+        <p className="mt-2 text-[color:var(--ink2)]">{t('order.success_body')} {done > 0 && <b className="n-acc">№{done}</b>}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to={`/kuzatish?no=${done}`} className="btn-gold"><PackageSearch size={17} />{t('nav.track')}</Link>
+          {done > 0 && <Link to={`/kuzatish?no=${done}`} className="btn-gold"><PackageSearch size={17} />{t('nav.track')}</Link>}
           <button className="btn-ghost" onClick={() => setDone(null)}>OK</button>
         </div>
       </div>
@@ -101,6 +110,11 @@ export default function OrderForm({ productId }: { productId?: string }) {
           <label className="label" htmlFor="of-phone">{t('order.phone')} *</label>
           <input id="of-phone" className="field" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required />
         </div>
+      </div>
+      {/* ko'rinmas maydon (spam-botlar uchun tuzoq): odamlar ko'rmaydi va to'ldirmaydi */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor="of-hp">Leave empty</label>
+        <input id="of-hp" name="hp_field" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
       </div>
       <BranchPicker value={branch} onChange={setBranch} labelClass="label" />
       <div>

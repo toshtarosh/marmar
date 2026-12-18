@@ -65,7 +65,7 @@ export const DEFAULT_TEXTS: Record<string, { grp: string; uz: string; ru: string
   'footer.privacy': { grp: 'Pastki qism', uz: 'Maxfiylik siyosati', ru: 'Политика конфиденциальности' },
   'footer.map': { grp: 'Pastki qism', uz: "Xaritada ko'rish", ru: 'Открыть на карте' },
 
-  'cookie.text': { grp: 'Maxfiylik', uz: "Saytni yaxshilash uchun anonim statistika yig'amiz (mamlakat, qurilma). Shaxsiy ma'lumot yig'ilmaydi.", ru: 'Мы собираем анонимную статистику (страна, устройство) для улучшения сайта. Личные данные не собираются.' },
+  'cookie.text': { grp: 'Maxfiylik', uz: "Roziligingiz bilan sayt Yandex Metrika (cookie) orqali tashriflar statistikasini yig'adi. Ism va telefon raqamingiz unga yuborilmaydi.", ru: 'С вашего согласия сайт собирает статистику посещений через Яндекс Метрику (cookie). Имя и телефон туда не передаются.' },
   'cookie.accept': { grp: 'Maxfiylik', uz: 'Roziman', ru: 'Согласен' },
   'cookie.decline': { grp: 'Maxfiylik', uz: 'Rad etish', ru: 'Отказаться' },
   'privacy.title': { grp: 'Maxfiylik', uz: 'Maxfiylik siyosati', ru: 'Политика конфиденциальности' },

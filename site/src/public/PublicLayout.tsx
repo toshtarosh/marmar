@@ -8,7 +8,7 @@ import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } f
 import { metrikaHit } from '../lib/metrika';
 import SEO_PAGES from '../seo/pages.json';
 import { INFO_SLUGS } from './InfoPages';
-import { plainText } from '../lib/md';
+import { categoryMeta, findCat, productMeta, sitePageMeta, staticMeta } from '../seo/meta.js';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON } from '../app/season';
 import Landscape from '../app/Landscape';
@@ -20,8 +20,19 @@ import { setLangLinks } from '../lib/langUrl';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
+/** Ilovadagi barcha sahifa yo'llarining birinchi qismi (App.tsx) — qolganlari "topilmadi" */
+const ROUTES = new Set(['', 'katalog', 'mahsulot', 'buyurtma', 'kabinet', 'maxfiylik', 'maqolalar', 'konstruktor', 'kalkulyator', 'padakolnik', 'kuzatish', 'yangiliklar', 'sharhlar', ...INFO_SLUGS]);
+
+/** <meta name="robots">: noindex bo'lsa qo'yiladi, aks holda olib tashlanadi */
+function setRobots(noindex: boolean) {
+  let m = document.head.querySelector('meta[name="robots"]');
+  if (!noindex) { m?.remove(); return; }
+  if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'robots'); document.head.appendChild(m); }
+  m.setAttribute('content', 'noindex, follow');
+}
+
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news, products, categories, pages, loc: loc0 } = useSite();
+  const { ready, error, settings, t, lang, setLang, preview, news, reviews, products, categories, pages, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -46,35 +57,50 @@ export default function PublicLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, loc.pathname]);
 
-  // Har bir sahifaning sarlavhasi va izohi (qidiruv tizimlari va brauzer yorlig'i uchun)
+  // Har bir sahifaning sarlavhasi, izohi va robots (qidiruv tizimlari va brauzer yorlig'i uchun).
+  // Matnlar src/seo/meta.js dan — statik HTML (scripts/prerender.mjs) bilan bir xil.
   useEffect(() => {
     if (!ready) return;
     const ru = lang === 'ru';
-    const parts = loc.pathname.split('/').filter(Boolean);
-    const page = (SEO_PAGES as Record<string, SeoPage>)[parts[0] || ''];
-    let title = parts.length ? (page ? (ru ? page.title_ru : page.title_uz) : '') : (ru ? settings.seo.title_ru : settings.seo.title_uz);
-    let desc = parts.length ? (page ? (ru ? page.desc_ru : page.desc_uz) : '') : (ru ? settings.seo.desc_ru : settings.seo.desc_uz);
-    if (parts[0] === 'mahsulot' && parts[1]) {
-      const p = findProduct(products, decodeURIComponent(parts[1]));
-      if (p) { title = `${loc0(p, 'name')} — MARMAR`; desc = loc0(p, 'desc').slice(0, 160) || desc; }
-    } else if ((INFO_SLUGS as readonly string[]).includes(parts[0]) || (parts[0] === 'maqolalar' && parts[1])) {
-      const sp = pages.find((x) => x.slug === (parts[1] || parts[0]));
-      if (sp) { title = `${loc0(sp, 'title')} — MARMAR`; desc = (ru ? sp.desc_ru : sp.desc_uz) || plainText(loc0(sp, 'body')); }
-    } else if (parts[0] === 'katalog' && parts[1]) {
-      const c = categories.find((x) => x.slug === parts[1]);
-      if (c) title = `${loc0(c, 'name')} — ${ru ? 'каталог' : 'katalog'} | MARMAR`;
+    const site = settings.site_name || 'MARMAR';
+    const parts = loc.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+    const [a = '', b] = parts;
+    const page = (SEO_PAGES as Record<string, SeoPage>)[a];
+    let m = page ? staticMeta(page, lang, a ? null : settings.seo) : { title: '', desc: '' };
+    // ikkinchi qismi bo'ladigan yo'llar: /katalog/<toifa>, /mahsulot/<slug>, /maqolalar/<slug>, /yangiliklar/<id>
+    let found = ROUTES.has(a) && parts.length <= 2 && (!b || ['katalog', 'mahsulot', 'maqolalar', 'yangiliklar'].includes(a));
+    if (a === 'mahsulot') {
+      const p = b ? findProduct(products, b) : undefined;
+      found = !!p;
+      if (p) m = productMeta(p, categories.find((c) => c.id === p.category_id), lang, site);
+    } else if ((INFO_SLUGS as readonly string[]).includes(a) || (a === 'maqolalar' && b)) {
+      const sp = pages.find((x) => x.slug === (b || a) && (a === 'maqolalar' ? x.kind === 'article' : x.kind !== 'article'));
+      if (sp) m = sitePageMeta(sp, lang, site); else found = false;
+    } else if (a === 'katalog' && b) {
+      const c = findCat(categories.filter((x) => products.some((p) => p.category_id === x.id)), b);
+      if (c) m = categoryMeta(c, lang, site);
     }
-    if (title) document.title = title;
+    if (!found) m = { title: `${ru ? 'Страница не найдена' : 'Sahifa topilmadi'} — ${site}`, desc: '' };
+    // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (statik HTML'dagi bilan bir xil qoida)
+    const noindex = !found || a === 'kuzatish' || a === 'kabinet' || (a === 'sharhlar' && !reviews.count) || (a === 'yangiliklar' && !b && !news.length);
+    if (m.title) document.title = m.title;
     setLangLinks(loc.pathname, lang);
+    setRobots(noindex);
     const md = document.querySelector('meta[name="description"]');
-    if (md && desc) md.setAttribute('content', desc);
-    if (settings.seo.keywords) {
-      let mk = document.querySelector('meta[name="keywords"]');
-      if (!mk) { mk = document.createElement('meta'); mk.setAttribute('name', 'keywords'); document.head.appendChild(mk); }
-      mk.setAttribute('content', settings.seo.keywords);
-    }
+    if (md && m.desc) md.setAttribute('content', m.desc);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages]);
+  }, [ready, loc.pathname, lang, settings.seo, products, categories, pages, reviews.count, news.length]);
+
+  // Cookie-oyna shriftlar yuklangach chiqadi: oldinroq chiqsa, shrift almashganda matni qayta joylashib
+  // oyna siljiydi (CLS). Shrift umuman kelmasa — 4 soniyadan keyin baribir chiqadi.
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const done = () => { if (alive) setFontsReady(true); };
+    const tm = window.setTimeout(done, 4000);
+    if (document.fonts?.ready) document.fonts.ready.then(done, done); else done();
+    return () => { alive = false; window.clearTimeout(tm); };
+  }, []);
 
   // Yandex Metrika (sarlavha yangilanishi uchun biroz kutib yuboriladi)
   useEffect(() => {
@@ -140,7 +166,7 @@ export default function PublicLayout() {
     settings.sms_login && { to: '/kabinet', label: t('nav.account') },
   ].filter(Boolean) as { to: string; label: string }[];
   const phone = settings.phones[0];
-  const showBanner = settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id) && consent === 'unset';
+  const showBanner = fontsReady && settings.privacy.cookie_banner && (settings.analytics.enabled || !!settings.analytics.metrika_id) && consent === 'unset';
 
   return (
     <div className="nat site min-h-screen" data-season={SEASON}>

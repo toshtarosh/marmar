@@ -110,7 +110,7 @@ export default function SettingsPage() {
           <Field label="SEO title (Ruscha)"><input className="a-input" value={s.seo.title_ru} onChange={(e) => set({ seo: { ...s.seo, title_ru: e.target.value } })} /></Field>
           <Field label="SEO description (O'zbekcha)"><textarea className="a-input" rows={2} value={s.seo.desc_uz} onChange={(e) => set({ seo: { ...s.seo, desc_uz: e.target.value } })} /></Field>
           <Field label="SEO description (Ruscha)"><textarea className="a-input" rows={2} value={s.seo.desc_ru} onChange={(e) => set({ seo: { ...s.seo, desc_ru: e.target.value } })} /></Field>
-          <Field label="Kalit so'zlar" hint="Vergul bilan ajrating. Saytda ko'rinmaydi, Yandex hisobga oladi. 30–50 ta eng muhim so'z yetarli — ko'p yozish foyda bermaydi.">
+          <Field label="Kalit so'zlar (saqlanadi, saytga chiqarilmaydi)" hint="Bu ro'yxat endi sahifalarga meta keywords sifatida yozilmaydi: Google bu tegni hisobga olmaydi, qidiruvda sahifa matni va sarlavhalari muhim. Ro'yxatni maqola va sahifa matnlarini yozishda yo'l-yo'riq sifatida ishlatish mumkin.">
             <textarea className="a-input" rows={5} value={s.seo.keywords} onChange={(e) => set({ seo: { ...s.seo, keywords: e.target.value } })} />
           </Field>
         </Box>
@@ -131,7 +131,7 @@ export default function SettingsPage() {
           <Field label="Yandex Metrika hisoblagich raqami" hint="metrika.yandex.ru'da yaratilgan hisoblagich raqami (faqat raqamlar). Bo'sh qoldirilsa Metrika o'chiq.">
             <input className="a-input" inputMode="numeric" placeholder="masalan, 98765432" value={s.analytics.metrika_id} onChange={(e) => set({ analytics: { ...s.analytics, metrika_id: e.target.value.replace(/\D/g, '').slice(0, 12) } })} />
           </Field>
-          <Toggle checked={s.analytics.webvisor} onChange={(v) => set({ analytics: { ...s.analytics, webvisor: v } })} label="Vebvizor (tashrifchilar harakatini video kabi yozib olish)" />
+          <Toggle checked={s.analytics.webvisor} onChange={(v) => set({ analytics: { ...s.analytics, webvisor: v } })} label="Vebvizor (tashrifchilar harakatini video kabi yozib olish). Yoqsangiz, Maxfiylik siyosati matnining 3-bandini ham yangilang" />
         </Box>
 
         <Box title="Narx kalkulyatori" desc="Asosiy narx katalogdagi mahsulot narxidan olinadi. Bu yerda — qo'shimchalar. Narx 0 bo'lsa «kelishiladi» deb chiqadi.">
