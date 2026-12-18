@@ -1,0 +1,20 @@
+name: Zaxira kalitlarini tekshirish (vaqtinchalik)
+# Faqat github-pages muhitida kalit BOR yoki YO'Qligini yozadi. Qiymatlar logga chiqmaydi. Tekshiruvdan keyin o'chiriladi.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pages-env:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: github-pages environment secrets
+        env:
+          S_DB: ${{ secrets.SUPABASE_DB_URL }}
+          S_PW: ${{ secrets.BACKUP_PASSWORD }}
+          S_SK: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          V_DB: ${{ vars.SUPABASE_DB_URL }}
+          V_PW: ${{ vars.BACKUP_PASSWORD }}
+        run: |
+          for n in S_DB S_PW S_SK V_DB V_PW; do if [ -n "${!n}" ]; then echo "$n: BOR"; else echo "$n: yo'q"; fi; done
