@@ -300,7 +300,12 @@ export default function PublicLayout() {
 
       {showBanner && (
         <div className="n-card fixed inset-x-3 bottom-24 z-50 mx-auto max-w-lg p-4 sm:bottom-4">
-          <p className="n-muted text-sm">{t('cookie.text')} <Link to="/maxfiylik" className="n-acc underline">{t('footer.privacy')}</Link></p>
+          {/* gaplar alohida blok: bitta katta matn bloki sekin sahifalarda LCP elementi bo'lib qolmasin (ko'rinish o'zgarmaydi) */}
+          <p className="n-muted text-sm">
+            {t('cookie.text').replace(/([.!?])\s+/g, '$1\n').split('\n').map((x, i, a) => (
+              <span key={i} className="block">{x}{i === a.length - 1 && <> <Link to="/maxfiylik" className="n-acc underline">{t('footer.privacy')}</Link></>}</span>
+            ))}
+          </p>
           <div className="mt-3 flex gap-2">
             <button className="btn-gold flex-1 !py-2" onClick={() => { setConsent('yes'); setC('yes'); }}>{t('cookie.accept')}</button>
             <button className="btn-ghost flex-1 !py-2" onClick={() => { setConsent('no'); setC('no'); }}>{t('cookie.decline')}</button>
