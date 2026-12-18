@@ -533,6 +533,13 @@ for (const lang of LANGS) {
     if (route === 'portfolio') body += portfolio.length ? portfolioHtml(lang) : `<p>${tx('pf.page.empty', lang)}</p><p><a href="${href(lang, 'katalog')}">${w('catalog', lang)}</a></p>`;
     if (route === 'biz-haqimizda') body = aboutHtml(lang);
     if (route === 'aloqa') body += contactHtml(lang);
+    // kalkulyator va padakolnik: vosita ostidagi matn — admin "Sahifalar"dagi shu slug'li yozuv (React'dagi ToolText bilan bir xil);
+    // faqat joriy tildagi matn (ruscha bo'sh bo'lsa /ru/ sahifaga o'zbekcha matn qo'yilmaydi)
+    if (route === 'kalkulyator' || route === 'padakolnik') {
+      const tp = spages.find((x) => x.slug === route && x.kind !== 'article');
+      const tb = tp ? String(tp[`body_${lang}`] || '') : '';
+      if (tb) body += mdHtml(tb, lang);
+    }
     // bo'sh yoki xizmat sahifalari qidiruvga kirmaydi (yupqa sahifa), lekin ochiladi
     const noindex = route === 'kuzatish' || (route === 'sharhlar' && !reviewCount) || (route === 'yangiliklar' && !news.length) || (route === 'portfolio' && !portfolio.length);
     const lowPrio = ['buyurtma', 'maxfiylik'].includes(route);
