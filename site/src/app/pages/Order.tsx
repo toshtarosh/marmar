@@ -5,11 +5,9 @@ import { useSite } from '../../lib/site';
 import { errMsg } from '../../lib/supabase';
 import { newClientToken, submitOrder } from '../../lib/order';
 import { phoneHref, telegramHref } from '../../lib/format';
-import Landscape from '../Landscape';
 import { useDraft } from '../../features/useDraft';
 import Branches, { BranchPicker } from '../../features/Branches';
 import DraftAttachment from '../../features/DraftAttachment';
-import { SEASON } from '../season';
 
 /** "Aloqa" bo'limi: tezkor aloqa, ariza va biz haqimizda */
 export default function Order() {
@@ -78,13 +76,10 @@ export default function Order() {
 
   return (
     <div className="pt-1">
-      <div className="relative mx-3 overflow-hidden rounded-[28px]" style={{ boxShadow: 'var(--shadow)' }}>
-        <Landscape season={SEASON} className="h-[150px]" particles={false} />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/85 to-transparent px-5 pb-4 pt-10">
-          <h1 className="n-title text-[27px]">{contact.title || t('app.tab.contact')}</h1>
-        </div>
+      <div className="nq-hero nq-hero-app">
+        <h1 className="n-title text-[27px]">{contact.title || t('app.tab.contact')}</h1>
+        {contact.subtitle && <p className="n-muted mt-2 text-[15px] leading-relaxed">{contact.subtitle}</p>}
       </div>
-      {contact.subtitle && <p className="n-muted mx-5 mt-3 text-[15px] leading-relaxed">{contact.subtitle}</p>}
 
       {/* tezkor aloqa */}
       <div className="mt-4 grid grid-cols-2 gap-2.5 px-4">

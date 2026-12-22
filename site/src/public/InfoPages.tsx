@@ -66,7 +66,7 @@ export function InfoPage({ slug }: { slug: string }) {
       <div className="gold-line mb-5" />
       <h1 className="section-title">{title(p)}</h1>
       {p.image && <img src={p.image} alt={title(p)} className="mt-8 w-full rounded-2xl object-cover" loading="lazy" />}
-      {p.kind === 'faq' ? <Faq text={body(p)} /> : <Md text={body(p)} className="n-muted mt-6" />}
+      {p.kind === 'faq' ? <Faq text={body(p)} /> : <Md text={body(p)} className="n-card nq-prose mt-6" />}
       <Cta />
       <More except={p.slug} />
     </div>
@@ -127,7 +127,7 @@ export function ArticlePage() {
       <Link to="/maqolalar" className="n-muted text-sm hover:underline">← {ru ? 'Все статьи' : 'Barcha maqolalar'}</Link>
       <h1 className="section-title mt-4">{title(p)}</h1>
       {p.image && <img src={p.image} alt={title(p)} className="mt-8 w-full rounded-2xl object-cover" loading="lazy" />}
-      <Md text={body(p)} className="n-muted mt-6" />
+      <Md text={body(p)} className="n-card nq-prose mt-6" />
       <Cta />
       {others.length > 0 && (
         <div className="mt-12">

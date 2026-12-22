@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Brush, Calculator, Gem, Hammer, Images, Leaf, Mountain, Newspaper, PackageSearch, PenLine, PenTool, Phone, Ruler, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { Brush, Calculator, Gem, Hammer, Images, Mountain, Newspaper, PackageSearch, PenLine, PenTool, Phone, Ruler, Search, Send, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { useSite } from '../../lib/site';
 import { phoneHref, telegramHref } from '../../lib/format';
 import { Empty, ProductTile, Reveal, SectionHead } from '../ui';
-import Landscape from '../Landscape';
-import { SEASON, SEASON_NAME, greeting } from '../season';
+import { greeting } from '../season';
 import { NewsStrip } from '../../features/News';
 import { ReviewsBlock } from '../../features/Reviews';
 
@@ -18,23 +17,16 @@ function Hero() {
   const b = block(sections.find((s) => s.key === 'app_hero'));
   const go = (e: FormEvent) => { e.preventDefault(); nav(q.trim() ? `/katalog?q=${encodeURIComponent(q.trim())}` : '/katalog'); };
   return (
-    <section className="relative">
-      <div className="relative mx-3 mt-1 overflow-hidden rounded-[30px]" style={{ boxShadow: 'var(--shadow)' }}>
-        <Landscape season={SEASON} className="h-[330px]" />
-        <div className="absolute inset-x-0 top-0 px-5 pt-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-[12px] font-bold text-[color:var(--ink)] backdrop-blur">
-            <Leaf size={13} className="n-acc" />{greeting(lang)} · {SEASON_NAME[SEASON][lang]}
-          </div>
-          {b.title && <h1 className="n-title mt-3 max-w-[16ch] text-[31px] [text-shadow:0_1px_18px_rgba(255,255,255,.65)]">{b.title}</h1>}
-        </div>
-      </div>
-      <form onSubmit={go} className="relative z-10 -mt-7 px-6">
+    <section className="nq-hero nq-hero-app">
+      <div className="nq-hi">{greeting(lang)}</div>
+      {b.title && <h1 className="n-title mt-3 text-[31px]">{b.title}</h1>}
+      {b.subtitle && <p className="n-muted mt-2 text-[15px] leading-relaxed">{b.subtitle}</p>}
+      <form onSubmit={go} className="mt-5">
         <label className="n-search">
-          <Search size={20} className="shrink-0 text-[color:var(--ink3)]" />
+          <Search size={20} className="shrink-0" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('app.search_ph')} enterKeyHint="search" aria-label={t('app.search_ph')} />
         </label>
       </form>
-      {b.subtitle && <p className="n-muted mx-6 mt-4 text-[15px] leading-relaxed">{b.subtitle}</p>}
     </section>
   );
 }

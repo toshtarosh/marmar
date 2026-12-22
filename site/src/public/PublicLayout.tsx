@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
-import { useTheme, DARK_BG, DAY_BG, DAY_BAR } from '../lib/theme';
+import { ChevronRight, Eye, Instagram, MapPin, Menu, Moon, Phone, Send, Sun, X } from 'lucide-react';
+import { useTheme, DARK_BG, DAY_BG } from '../lib/theme';
+import { useTopTint } from '../lib/topTint';
 import { mapHref } from '../features/branchMap';
 import { useSite } from '../lib/site';
 import { getConsent, setConsent, setTrackingEnabled, trackPage, type Consent } from '../lib/tracking';
@@ -11,17 +12,19 @@ import { INFO_SLUGS } from './InfoPages';
 import { plainText } from '../lib/md';
 import { cls, instagramHref, phoneHref, telegramHref } from '../lib/format';
 import { SEASON } from '../app/season';
-import Landscape from '../app/Landscape';
+import LangSwitch from '../features/LangSwitch';
+import Maintenance from '../features/Maintenance';
 import '../app/app.css';
 import '../app/dark.css';
 import '../app/theme.css';
+import '../app/glass.css';
 import { findProduct } from '../lib/types';
 import { setLangLinks } from '../lib/langUrl';
 
 type SeoPage = { title_uz: string; title_ru: string; desc_uz: string; desc_ru: string };
 
 export default function PublicLayout() {
-  const { ready, error, settings, t, lang, setLang, preview, news, products, categories, pages, loc: loc0 } = useSite();
+  const { ready, error, settings, t, lang, preview, news, products, categories, pages, loc: loc0 } = useSite();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -85,10 +88,9 @@ export default function PublicLayout() {
   }, [ready, loc.pathname, loc.search, consent, settings.analytics.metrika_id]);
 
   useEffect(() => {
-    const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme.dark ? DARK_BG : DAY_BAR);
     document.body.style.background = theme.dark ? DARK_BG : DAY_BG;
   }, [theme.dark]);
+  useTopTint(theme.dark, ready, loc.pathname);
 
   if (!ready) {
     // yuklanish paytida faqat tinch fon (manzara yo'q)
@@ -103,18 +105,7 @@ export default function PublicLayout() {
     );
   }
 
-  if (settings.maintenance && !preview) {
-    return (
-      <div className="nat min-h-screen" data-season={SEASON}>
-        <Landscape season={SEASON} className="h-[50vh]" />
-        <div className="mx-auto max-w-md p-6 text-center">
-          {settings.logo ? <img src={settings.logo} alt={settings.site_name} className="mx-auto mb-6 h-16 object-contain" /> : <div className="section-title">{settings.site_name}</div>}
-          <p className="n-muted mt-4">{lang === 'ru' ? settings.maintenance_ru : settings.maintenance_uz}</p>
-          {settings.phones[0] && <a href={phoneHref(settings.phones[0])} className="btn-gold mt-8"><Phone size={16} />{settings.phones[0]}</a>}
-        </div>
-      </div>
-    );
-  }
+  if (settings.maintenance && !preview) return <Maintenance />;
 
   // at: qaysi ekran kengligidan yuqori menyuda ko'rinadi; torroq ekranda "☰" menyuda
   const nav = [
@@ -152,33 +143,25 @@ export default function PublicLayout() {
         </div>
       )}
 
-      <header className="n-header border-b border-[color:var(--line)]" style={preview ? { top: 28 } : undefined}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:h-20">
-          <Link to="/" className="flex items-center gap-3">
+      <header className="n-header" style={preview ? { top: 28 } : undefined}>
+        <div className="n-bar mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" className="n-pill n-pill-logo">
             {settings.logo
               ? <img src={settings.logo} alt={settings.site_name} className="h-9 w-auto object-contain md:h-11" />
-              : <span className="n-serif text-[24px] font-semibold tracking-[0.14em] text-[color:var(--ink)] md:text-[28px]">{settings.site_name}</span>}
+              : <span className="n-serif">{settings.site_name}</span>}
           </Link>
 
-          <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
+          <nav className="n-pill n-pill-nav hidden items-center gap-5 lg:flex xl:gap-7">
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} className={cls('whitespace-nowrap text-[15px] font-semibold text-[color:var(--ink2)] transition hover:text-[color:var(--acc)]', n.at === 'xl' && 'hidden xl:inline', n.at === '2xl' && 'hidden 2xl:inline')}>{n.label}</NavLink>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {settings.languages.length > 1 && (
-              <div className="flex rounded-[14px] border border-white/80 bg-white/55 p-1 text-xs font-bold shadow-[inset_0_1px_0_#fff]">
-                {settings.languages.map((l) => (
-                  <button key={l} onClick={() => setLang(l)} className={cls('rounded-[10px] px-2.5 py-1.5 transition', lang === l ? 'bg-[color:var(--ink)] text-white' : 'text-[color:var(--ink2)]')}>
-                    {l === 'uz' ? "O'z" : 'Ру'}
-                  </button>
-                ))}
-              </div>
-            )}
-            {phone && <a href={phoneHref(phone)} className="hidden items-center gap-2 whitespace-nowrap text-[15px] font-bold text-[color:var(--ink)] hover:text-[color:var(--acc)] md:flex lg:hidden 2xl:flex"><Phone size={16} className="n-acc" />{phone}</a>}
-            {phone && <span className="hidden lg:block 2xl:hidden"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
-            <Link to="/buyurtma" className="btn-gold hidden whitespace-nowrap !px-5 !py-2.5 sm:inline-flex">{t('nav.order')}</Link>
+          <div className="n-pill n-pill-tools flex items-center">
+            <LangSwitch />
+            {phone && <a href={phoneHref(phone)} className="hidden items-center gap-2 whitespace-nowrap text-[15px] font-bold text-[color:var(--ink)] hover:text-[color:var(--acc)] md:flex lg:hidden"><Phone size={16} className="n-acc" />{phone}</a>}
+            {phone && <span className="hidden lg:block"><a href={phoneHref(phone)} className="n-icon-btn" aria-label={t('btn.call')} title={phone}><Phone size={18} className="n-acc" /></a></span>}
+            <Link to="/buyurtma" className="btn-gold nq-order hidden whitespace-nowrap sm:inline-flex">{t('nav.order')}</Link>
             <button onClick={theme.toggle} className="n-icon-btn" aria-label={lang === 'ru' ? 'Ночной режим' : 'Tungi rejim'} title={lang === 'ru' ? (theme.dark ? 'Дневной режим' : 'Ночной режим') : (theme.dark ? 'Kunduzgi rejim' : 'Tungi rejim')}>{theme.dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             {/* .n-icon-btn o'zi display beradi — shuning uchun ko'rinishni o'rab turgan span boshqaradi */}
             <span className="2xl:hidden"><button onClick={() => setOpen(true)} className="n-icon-btn" aria-label="Menu"><Menu size={20} /></button></span>
@@ -187,19 +170,16 @@ export default function PublicLayout() {
       </header>
 
       {open && (
-        <div className="n-page fixed inset-0 z-[70] overflow-y-auto bg-[color:var(--bg)] 2xl:hidden">
-          <Landscape season={SEASON} className="h-[180px]" particles={false} />
-          <div className="p-6 pt-4">
-          <div className="flex items-center justify-between">
-            <span className="n-serif text-[26px] font-semibold tracking-[0.14em]">{settings.site_name}</span>
+        <div className="nq-menu n-page fixed inset-0 z-[70] overflow-y-auto 2xl:hidden">
+          <div className="n-bar flex items-center justify-between px-4 sm:px-6">
+            <span className="n-pill n-pill-logo"><span className="n-serif">{settings.site_name}</span></span>
             <button onClick={() => setOpen(false)} className="n-icon-btn" aria-label="Yopish"><X size={20} /></button>
           </div>
-          <nav className="mt-10 flex flex-col gap-1">
-            {nav.map((n) => <Link key={n.to} to={n.to} className="n-serif border-b border-[color:var(--line)] py-3.5 text-[26px] font-semibold">{n.label}</Link>)}
-            {more.map((n) => <Link key={n.to} to={n.to} className="n-serif border-b border-[color:var(--line)] py-3.5 text-[26px] font-semibold">{n.label}</Link>)}
-          </nav>
-          <Link to="/buyurtma" className="btn-gold mt-8 w-full">{t('nav.order')}</Link>
-          {phone && <a href={phoneHref(phone)} className="btn-ghost mt-3 w-full"><Phone size={16} />{phone}</a>}
+          <div className="mx-auto max-w-xl px-4 pt-2">
+            <nav className="nq-list n-card">{nav.map((n) => <Link key={n.to} to={n.to}>{n.label}<ChevronRight size={18} /></Link>)}</nav>
+            <nav className="nq-list n-card mt-4">{more.map((n) => <Link key={n.to} to={n.to}>{n.label}<ChevronRight size={18} /></Link>)}</nav>
+            <Link to="/buyurtma" className="btn-gold mt-6 w-full">{t('nav.order')}</Link>
+            {phone && <a href={phoneHref(phone)} className="btn-ghost mt-3 w-full"><Phone size={16} />{phone}</a>}
           </div>
         </div>
       )}
@@ -255,7 +235,7 @@ export default function PublicLayout() {
       </footer>
 
       {/* telefonda pastki tezkor panel */}
-      <div className="n-glass fixed inset-x-3 bottom-0 z-40 flex gap-2 rounded-[24px] p-2 sm:hidden" style={{ marginBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
+      <div className="n-glass nq-dock fixed z-40 flex gap-2 sm:hidden">
         {phone && <a href={phoneHref(phone)} className="btn-ghost shrink-0 whitespace-nowrap !px-4"><Phone size={16} />{t('btn.call')}</a>}
         <Link to="/buyurtma" className="btn-gold min-w-0 flex-1 whitespace-nowrap !px-3">{t('btn.order')}</Link>
       </div>

@@ -42,7 +42,7 @@ export default function Catalog() {
       </div>
 
       {categories.length > 0 && (
-        <div className="no-scrollbar sticky top-[calc(56px+env(safe-area-inset-top))] z-30 mt-3 flex gap-2 overflow-x-auto px-4 py-2.5" style={{ background: 'color-mix(in srgb, var(--bg) 85%, transparent)', backdropFilter: 'blur(14px)' }}>
+        <div className="nq-cats no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4 py-2.5">
           {[{ id: '', label: t('catalog.all') }, ...categories.map((c) => ({ id: c.id, label: loc(c, 'name') }))].map((c) => (
             <button key={c.id} onClick={() => setCat(c.id)} className={cls('n-chip', cat === c.id && 'on')}>{c.label}</button>
           ))}

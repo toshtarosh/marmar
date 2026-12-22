@@ -117,32 +117,6 @@ select.n-input { background-image: linear-gradient(45deg, transparent 50%, var(-
 }
 .n-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 600 16px Manrope, system-ui, sans-serif; color: var(--ink); }
 
-/* ---------- manzara ---------- */
-.n-scene { position: relative; overflow: hidden; }
-.n-cloud { animation: n-drift 38s linear infinite alternate; }
-.n-cloud-b { animation-duration: 52s; animation-direction: alternate-reverse; }
-@keyframes n-drift { from { transform: translateX(-18px); } to { transform: translateX(26px); } }
-.n-birds { animation: n-birds 14s ease-in-out infinite alternate; }
-@keyframes n-birds { from { transform: translate(-30px, 6px); } to { transform: translate(60px, -4px); } }
-.n-scene[data-off] .n-cloud, .n-scene[data-off] .n-birds, .n-scene[data-off] .n-particles span { animation-play-state: paused; }
-
-.n-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.n-particles span { position: absolute; top: -12px; border-radius: 50%; opacity: 0; animation-name: n-fall; animation-iteration-count: infinite; animation-timing-function: linear; }
-.n-p-winter span { background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .9); }
-.n-p-spring span { background: #f7c6d6; border-radius: 80% 0 80% 0; }
-.n-p-autumn span { background: #d9822f; border-radius: 0 80% 0 80%; }
-.n-p-summer span { width: 4px !important; height: 4px !important; background: #fff7c2; box-shadow: 0 0 8px #fff3a0; animation-name: n-float; }
-@keyframes n-fall {
-  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
-  10% { opacity: .95; }
-  100% { transform: translate(34px, 330px) rotate(300deg); opacity: 0; }
-}
-@keyframes n-float {
-  0% { transform: translate(0, 220px); opacity: 0; }
-  30% { opacity: .9; }
-  100% { transform: translate(-20px, 60px); opacity: 0; }
-}
-
 /* ---------- pastki menyu (suzuvchi shisha) ---------- */
 .n-tabbar {
   position: fixed; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50;
@@ -238,8 +212,6 @@ html.lite .n-glass, html.lite .n-header, html.lite .n-tabbar, html.lite .n-searc
   .n-card, .n-glass, .n-header, .n-tabbar, .n-input, .n-chip, .g-opt, .g-pick { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .n-cloud, .n-birds, .n-particles span { animation: none !important; }
-  .n-particles { display: none; }
   .n-reveal { opacity: 1; transform: none; transition: none; }
   .n-page, .g-mini { animation: none; }
 }

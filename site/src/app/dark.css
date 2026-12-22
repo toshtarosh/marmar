@@ -53,7 +53,9 @@ html[data-theme='dark'] .g-steps li.done .g-dot{background:var(--acc);color:#fff
 
 /* ---------- qo'lda: ranglar, tugmalar, Tailwind oq fonlari, tungi manzara ---------- */
 html[data-theme='dark'] { color-scheme: dark; }
-html[data-theme='dark'] body { background: #0b0b0c !important; }
+/* rang html'da (theme.ts): body bo'yalsa, granit fonni (.n-backdrop) yopib qo'yadi */
+html[data-theme='dark'] { background: #0b0b0c; }
+html[data-theme='dark'] body { background: transparent !important; }
 html[data-theme='dark'] .nat {
   --ink: #f2f0ea; --ink2: #b3b3bb; --ink3: #8d8d96; --line: rgba(255,255,255,.09); --card: rgba(22,22,26,.72); --cloud: #18181c; --stone-l: #26262c;
   --glass-brd: rgba(255,255,255,.09); --glass-hi: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(255,255,255,.01);
@@ -82,6 +84,4 @@ html[data-theme='dark'] .nat .bg-\[color\:var\(--ink\)\].text-white { color: #0b
 html[data-theme='dark'] .nat .n-search.\!bg-white { background: rgba(22,22,26,.85) !important; }
 html[data-theme='dark'] .nat .h-1\.5.bg-white { background-color: #fff; }
 html[data-theme='dark'] .nat .h-1\.5.bg-white\/60 { background-color: rgba(255,255,255,.6); }
-html[data-theme='dark'] .nat .n-scene svg { filter: brightness(.4) saturate(.72) contrast(1.06); }
-html[data-theme='dark'] .nat .n-scene::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 52%; pointer-events: none; background-image: radial-gradient(1.6px 1.6px at 8% 22%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 17% 9%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.8px 1.8px at 26% 30%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.1px 1.1px at 35% 14%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.5px 1.5px at 47% 6%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 55% 26%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.9px 1.9px at 63% 12%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.1px 1.1px at 71% 33%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.4px 1.4px at 84% 18%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 92% 8%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.6px 1.6px at 12% 40%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.1px 1.1px at 40% 38%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.3px 1.3px at 58% 44%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 77% 46%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.5px 1.5px at 96% 30%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.0px 1.0px at 3% 10%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.2px 1.2px at 30% 48%,rgba(255,255,255,.95) 50%,transparent 52%),radial-gradient(1.0px 1.0px at 88% 40%,rgba(255,255,255,.95) 50%,transparent 52%); opacity: .85; }
 html[data-theme='dark'] .nat img { filter: none; }
