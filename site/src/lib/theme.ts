@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 
 export type ThemePref = 'light' | 'dark' | 'auto';
-/** tungi: qora granit; kunduzgi: sharqona naqsh (qum fon, ko'k sarlavha) */
+/** tungi: qora granit; kunduzgi: doʻppi naqshi (qum fon, qora sarlavha) */
 export const DARK_BG = '#0b0b0c';
 export const DAY_BG = '#f3ece0';
-export const DAY_BAR = '#1d4f8a';
+export const DAY_BAR = '#141416';
 const KEY = 'marmar_theme';
 const EVT = 'marmar-theme';
 

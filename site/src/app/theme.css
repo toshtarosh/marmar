@@ -32,7 +32,7 @@ html:not([data-theme='dark']) .nat .n-skel { background: linear-gradient(90deg, 
 html:not([data-theme='dark']) .nat .g-ico { background: #e3ecf7; border-color: transparent; color: #1d4f8a; box-shadow: none; }
 
 /* katta karta (konstruktor): ko'k, ichida och matn */
-html:not([data-theme='dark']) .nat .g-hero-card { background: #1d4f8a; border-color: #1d4f8a; color: #fffaf2; --ink: #fffaf2; --ink2: #d3def0; --ink3: #b9c9e2; --acc: #f1c27d; --acc-d: #f1c27d; }
+html:not([data-theme='dark']) .nat .g-hero-card { background: #141416; border-color: #141416; color: #fffaf2; --ink: #fffaf2; --ink2: #d2cfc8; --ink3: #b8b5ae; --acc: #f1c27d; --acc-d: #f1c27d; }
 html:not([data-theme='dark']) .nat .g-hero-card .g-ico { background: rgba(241, 194, 125, .18); color: #f1c27d; }
 
 /* tugmalar: asosiy — terrakota, ikkinchi darajali — ko'k chiziqli */
@@ -49,7 +49,7 @@ html:not([data-theme='dark']) .nat :is(.n-input, .field) { background-color: #ff
 html:not([data-theme='dark']) .nat :is(.n-input, .field):focus { background-color: #fff; border-color: #1d4f8a; }
 
 /* pastki qism */
-html:not([data-theme='dark']) .nat #footer { background: #173f6e; }
+html:not([data-theme='dark']) .nat #footer { background: #141416; }
 
 /* ======================= TUNGI: QORA GRANIT VA OLTIN ======================= */
 html[data-theme='dark'] .nat :is(.n-btn, .btn-gold) { background: linear-gradient(180deg, #ecd08f 0%, #e2bf72 55%, #cfa956 100%); color: #1a1408; border-color: transparent; box-shadow: 0 12px 26px -14px rgba(226, 191, 114, .55); }
@@ -66,17 +66,17 @@ html[data-theme='dark'] .nat #footer { background: #111113; border-top: 1px soli
 /* bosh rasm: ravoq va yodgorlik */
 .nat .ha-box { background: #e9dfcd; }
 .nat .ha-fill { fill: #fffaf2; } .nat .ha-frame { stroke: #1d4f8a; } .nat .ha-frame2 { stroke: rgba(29, 79, 138, .35); }
-.nat .ha-star { fill: #a2471f; } .nat .ha-base { fill: #b9ae9c; } .nat .ha-stone { fill: #5d6068; } .nat .ha-line { stroke: rgba(233, 223, 205, .5); }
+.nat .ha-doppi { fill: #a2471f; } .nat .ha-base { fill: #b9ae9c; } .nat .ha-stone { fill: #5d6068; } .nat .ha-line { stroke: rgba(233, 223, 205, .5); }
 .nat .ha-moon { fill: #f1c27d; } .nat .ha-ink { fill: #fffaf2; }
 html[data-theme='dark'] .nat .ha-box { background: #141417; border: 1px solid rgba(255, 255, 255, .06); }
 html[data-theme='dark'] .nat .ha-fill { fill: #1b1b20; } html[data-theme='dark'] .nat .ha-frame { stroke: rgba(226, 191, 114, .75); } html[data-theme='dark'] .nat .ha-frame2 { stroke: rgba(226, 191, 114, .3); }
-html[data-theme='dark'] .nat .ha-star { fill: #e2bf72; } html[data-theme='dark'] .nat .ha-base { fill: #26262c; } html[data-theme='dark'] .nat .ha-stone { fill: #0f0f11; stroke: #2c2c33; stroke-width: 2; }
+html[data-theme='dark'] .nat .ha-doppi { fill: #e2bf72; } html[data-theme='dark'] .nat .ha-base { fill: #26262c; } html[data-theme='dark'] .nat .ha-stone { fill: #0f0f11; stroke: #2c2c33; stroke-width: 2; }
 html[data-theme='dark'] .nat .ha-line { stroke: rgba(226, 191, 114, .45); } html[data-theme='dark'] .nat .ha-moon { fill: #e2bf72; } html[data-theme='dark'] .nat .ha-ink { fill: #e2bf72; }
 
 /* "Uydan chiqmasdan": konstruktor kartasi + ro'yxat */
-.nat .nq-feat { background: #1d4f8a; color: #fffaf2; box-shadow: 0 14px 30px -20px rgba(23, 63, 110, .8); }
+.nat .nq-feat { background: #141416; color: #fffaf2; box-shadow: 0 14px 30px -20px rgba(0, 0, 0, .6); }
 .nat .nq-feat-ico { background: rgba(241, 194, 125, .18); color: #f1c27d; }
-.nat .nq-feat-sub { color: #d3def0; }
+.nat .nq-feat-sub { color: #d2cfc8; }
 .nat .nq-row-ico { color: #a2471f; }
 html[data-theme='dark'] .nat .nq-feat { background: linear-gradient(180deg, #ecd08f, #e2bf72 55%, #cfa956); color: #1a1408; box-shadow: 0 14px 30px -20px rgba(226, 191, 114, .5); }
 html[data-theme='dark'] .nat .nq-feat-ico { background: rgba(0, 0, 0, .1); color: #1a1408; }
@@ -87,7 +87,7 @@ html[data-theme='dark'] .nat .nq-row-ico { color: #e2bf72; }
 .nat .nq-cta { border-radius: 24px; padding: 22px 18px; }
 @media (min-width: 640px) { .nat .nq-cta { padding: 30px 28px; } }
 html .nat .nq-cta .n-card, html:not([data-theme='dark']) .nat .nq-cta .n-card { background: transparent; border: 0; box-shadow: none; padding: 0; }
-html:not([data-theme='dark']) .nat .nq-cta { background: #1d4f8a; color: #fffaf2; --ink: #fffaf2; --ink2: #d3def0; --line: rgba(255, 255, 255, .15); --acc: #f1c27d; box-shadow: 0 16px 34px -22px rgba(23, 63, 110, .8); }
+html:not([data-theme='dark']) .nat .nq-cta { background: #141416; color: #fffaf2; --ink: #fffaf2; --ink2: #d2cfc8; --line: rgba(255, 255, 255, .15); --acc: #f1c27d; box-shadow: 0 16px 34px -22px rgba(0, 0, 0, .6); }
 html:not([data-theme='dark']) .nat .nq-cta .field { color: #22283a; }
 html:not([data-theme='dark']) .nat .nq-cta .field::placeholder { color: #8a857c; }
 html[data-theme='dark'] .nat .nq-cta { background: #16161a; border: 1px solid rgba(226, 191, 114, .25); }
@@ -96,12 +96,12 @@ html:not([data-theme='dark']) .nat .nq-cta button[aria-pressed='false'] { backgr
 
 /* ======================= FUTER USTIDAGI NAQSH TASMASI ======================= */
 /* naqsh rangi maska orqali beriladi — shuning uchun ranglar o'zgaruvchilardan olinadi */
-.nat { --nq-blue: #1d4f8a; --tasma-bg: var(--nq-blue); --tasma-line: var(--terra, #a2471f); }
-html[data-theme='dark'] .nat { --tasma-bg: #141417; --tasma-line: #e2bf72; }
-.nat .naqsh-tasma { position: relative; height: 28px; background-color: var(--tasma-bg); }
+.nat { --nq-blue: #1d4f8a; --tasma-bg: #141416; --tasma-line: #fff; }
+html[data-theme='dark'] .nat { --tasma-bg: #141417; --tasma-line: #fff; }
+.nat .naqsh-tasma { position: relative; height: 36px; background-color: var(--tasma-bg); }
 .nat .naqsh-tasma::before {
   content: ''; position: absolute; inset: 0; background-color: var(--tasma-line);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='8' y='8' width='12' height='12'/%3E%3Crect x='8' y='8' width='12' height='12' transform='rotate(45 14 14)'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / 28px 28px;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Crect x='8' y='8' width='12' height='12'/%3E%3Crect x='8' y='8' width='12' height='12' transform='rotate(45 14 14)'/%3E%3C/g%3E%3C/svg%3E") repeat-x center / 28px 28px;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='53' height='36'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath d='M2.4 32.4A24.1 24.1 0 0 1 50.6 32.4M0 33.8H53' stroke-width='4.3'/%3E%3Cpath d='M9.2 32.4A17.3 17.3 0 0 1 43.8 32.4' stroke-width='2.3'/%3E%3Cpath d='M10.4 28H42.6M13.8 21.8H21.2M31.8 21.8H39.2M23.5 21.8a3 3 0 1 0 6 0a3 3 0 1 0-6 0' stroke-width='1.8'/%3E%3C/g%3E%3Cpath d='M-2.3 6.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M50.7 6.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0' fill='%23000'/%3E%3C/svg%3E") repeat-x center / 53px 36px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='53' height='36'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath d='M2.4 32.4A24.1 24.1 0 0 1 50.6 32.4M0 33.8H53' stroke-width='4.3'/%3E%3Cpath d='M9.2 32.4A17.3 17.3 0 0 1 43.8 32.4' stroke-width='2.3'/%3E%3Cpath d='M10.4 28H42.6M13.8 21.8H21.2M31.8 21.8H39.2M23.5 21.8a3 3 0 1 0 6 0a3 3 0 1 0-6 0' stroke-width='1.8'/%3E%3C/g%3E%3Cpath d='M-2.3 6.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M50.7 6.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0' fill='%23000'/%3E%3C/svg%3E") repeat-x center / 53px 36px;
 }
 html[data-theme='dark'] .nat .naqsh-tasma { border-top: 1px solid rgba(226, 191, 114, .22); }

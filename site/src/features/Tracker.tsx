@@ -102,7 +102,7 @@ export default function Tracker() {
           {res.product && <div className="mt-0.5 text-[15px] font-semibold">{res.product}</div>}
           {res.kind === 'sill'
             ? <div className="n-acc mt-1 text-[13px] font-bold">▭ {t('track.sill')}{res.sill_rows ? ` · ${res.sill_rows} ${t('sill.win')}` : ''}</div>
-            : res.has_design && <div className="n-acc mt-1 text-[13px] font-bold">✦ {t('track.design')}</div>}
+            : res.has_design && <div className="n-acc mt-1 text-[13px] font-bold">{t('track.design')}</div>}
 
           {cancelled ? (
             <div className="mt-5 flex items-center gap-2 rounded-[16px] bg-red-50/90 px-4 py-3 font-semibold text-red-700"><XCircle size={18} />{t('track.cancelled')}</div>
