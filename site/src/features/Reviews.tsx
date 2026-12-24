@@ -104,7 +104,8 @@ export function ReviewForm({ onDone }: { onDone?: () => void }) {
 /** Reyting + sharhlar + "Fikr qoldirish" */
 export function ReviewsBlock({ limit = 6, link = true, className }: { limit?: number; link?: boolean; className?: string }) {
   const { reviews, t } = useSite();
-  const [form, setForm] = useState(false);
+  // ustaxonadan yuborilgan havola (/sharhlar?yoz=1) — forma darrov ochiq turadi
+  const [form, setForm] = useState(() => !link && new URLSearchParams(location.search).has('yoz'));
   const items = reviews.items.slice(0, limit);
   return (
     <section className={className}>

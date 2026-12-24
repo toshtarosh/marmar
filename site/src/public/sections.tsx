@@ -152,7 +152,8 @@ export function GallerySection({ s }: { s: Section }) {
       ) : <Empty>{t('gallery.empty')}</Empty>}
       {cur && open !== null && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0f171d]/95 p-4" onClick={() => setOpen(null)}>
-          <img src={cur.url} alt="" className="max-h-[88vh] max-w-full rounded-xl object-contain" onClick={(e) => e.stopPropagation()} />
+          <img src={cur.url} alt={(lang === 'ru' ? cur.alt_ru : cur.alt_uz) || ''} className="max-h-[82vh] max-w-full rounded-xl object-contain" onClick={(e) => e.stopPropagation()} />
+          {(lang === 'ru' ? cur.alt_ru : cur.alt_uz) && <div className="pointer-events-none absolute inset-x-0 bottom-4 px-6 text-center text-[14px] font-semibold text-white/85">{lang === 'ru' ? cur.alt_ru : cur.alt_uz}</div>}
           <button className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white" aria-label="Yopish"><X /></button>
           {gallery.length > 1 && <>
             <button onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + gallery.length) % gallery.length); }} className="absolute left-3 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white" aria-label="Oldingi"><ChevronLeft /></button>

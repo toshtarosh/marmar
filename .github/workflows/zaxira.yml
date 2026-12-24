@@ -16,6 +16,10 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Sozlangan bo'lsa zaxira yopiq repoga (marmar-zaxira) tushadi, bu ochiq repoda hech narsa qolmaydi
+      YOPIQ: ${{ secrets.BACKUP_REPO_TOKEN != '' }}
+      ZAXIRA_REPO: toshtarosh/marmar-zaxira
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +48,31 @@ jobs:
           BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
         run: python scripts/backup.py
 
+      - name: Yopiq repoga saqlash (90 kun)
+        if: env.YOPIQ == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh api "repos/$ZAXIRA_REPO" -q .private)" != "true" ]; then
+            echo "::error::$ZAXIRA_REPO yopiq emas — zaxira yuklanmadi"; exit 1
+          fi
+          F=$(ls out/*.zip | head -1); N=$(basename "$F"); TAG="z-${N#marmar-zaxira-}"; TAG="${TAG%.zip}"
+          gh release create "$TAG" "$F" -R "$ZAXIRA_REPO" --title "Zaxira ${TAG#z-}" --notes "Shifrlangan kunlik zaxira (AES-256 ZIP)."
+          SIZE=$(gh api "repos/$ZAXIRA_REPO/releases/tags/$TAG" -q '.assets[0].size')
+          [ "$SIZE" = "$(stat -c %s "$F")" ] || { echo "::error::Zaxira to'liq yuklanmadi"; exit 1; }
+          echo "Yopiq repoga saqlandi: $TAG ($SIZE bayt)"
+          # 90 kundan eskilarini olib tashlash — faqat kamida 30 ta yangi nusxa bo'lsa
+          LIM=$(date -u -d '90 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$ZAXIRA_REPO/releases?per_page=100" -q '.[] | select(.tag_name|startswith("z-")) | [.created_at,.published_at,.tag_name] | @tsv' > /tmp/rel.tsv
+          NEW=$(awk -F'\t' -v l="$LIM" '$2>=l' /tmp/rel.tsv | wc -l)
+          if [ "$NEW" -ge 30 ]; then
+            awk -F'\t' -v l="$LIM" '$2<l{print $3}' /tmp/rel.tsv | while read -r T; do gh release delete "$T" -R "$ZAXIRA_REPO" --yes --cleanup-tag; done
+          fi
+
+      # Kalit hali qo'yilmagan bo'lsa — eskicha (shifrlangan fayl shu repoda qoladi), zaxira uzilib qolmasin
       - name: Zaxirani saqlash (90 kun)
+        if: env.YOPIQ != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: marmar-zaxira-${{ github.run_number }}
